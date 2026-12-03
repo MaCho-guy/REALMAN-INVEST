@@ -2311,13 +2311,16 @@ def render_picks_tab(use_demo: bool, *, market: str = "kr") -> None:
         _render_growth_picks(cands, meta, market)
         return
     picks, out = integrate.split(cands)
-    st.markdown(ui.render_notice(
+    # 12/03: 폰에서는 앞 두 줄만 보이고 누르면 펼칩니다(넓은 화면은 그대로 전부). 그래서
+    # 접혀도 보여야 하는 것 — 오늘 몇 종목인지 · 매수 권유가 아니라는 것 — 을 맨 앞에 둡니다.
+    st.markdown(ui.render_notice(ui.clamp(
+        f"오늘 <b>{len(picks)}종목</b>(품질 통과 {len(cands)} 가운데) — "
+        "<b>먼저 공시를 읽어볼 종목이지 매수 권유가 아닙니다.</b> "
         f"<b>규칙 한 문장</b> — 품질 기준({'확인된 미달 2개 이하' if kr else '9개 중 7개 이상'})을 "
         "통과하고, 가격 부담이 높지 않고, 선행 EPS 90일이 "
-        f"−{abs(config.EPS_DOWN_WARN) * 100:g}% 아래로 깎이지 않은 종목. "
-        f"오늘 <b>{len(picks)}종목</b>(품질 통과 {len(cands)} 가운데). 충족한 등이 많은 순, "
-        "같으면 선행 EPS 90일 변화가 큰 순 → 가격 여유 큰 순(타이밍 꼬리표는 맨 마지막). "
-        "<b>먼저 공시를 읽어볼 종목이지 매수 권유가 아닙니다.</b>"), unsafe_allow_html=True)
+        f"−{abs(config.EPS_DOWN_WARN) * 100:g}% 아래로 깎이지 않은 종목. 충족한 등이 많은 순, "
+        "같으면 선행 EPS 90일 변화가 큰 순 → 가격 여유 큰 순(타이밍 꼬리표는 맨 마지막).",
+        phone=True)), unsafe_allow_html=True)
     if picks:
         st.markdown(ui.render_candidate_cards(picks, integrate.MAX_PICKS),
                     unsafe_allow_html=True)
@@ -2414,7 +2417,9 @@ def _render_growth_picks(stable_cands: list, meta: dict, market: str) -> None:
                                    meta.get("new") or set(), market, stable)
     have = any(isinstance(s, dict) and s.get("gr") for s in meta.get("screens") or [])
     rmin = growth.REV_MIN.get(market, 0.15) * 100
-    st.markdown(ui.render_notice(
+    st.markdown(ui.render_notice(ui.clamp(
+        "<b>안정형과 따로 계산하며 안정형 판단에 섞지 않습니다.</b> 성장주는 기대가 꺾이면 "
+        "크게 빠집니다 — 먼저 공시를 읽어볼 종목이지 매수 권유가 아닙니다. "
         f"<b>규칙 한 문장</b> — 성장 품질 7개 중 {growth.GROWTH_MIN_PASS}개 이상(매출 3년 연 "
         f"{rmin:.0f}%↑ · 매출총이익률 유지 · 영업 레버리지 · 영업현금흐름 플러스 · Rule of "
         f"{growth.RULE40_MIN.get(market, 40):.0f} · 주식보상비 ≤ 매출 {growth.SBC_REV_MAX * 100:.0f}% · "
@@ -2427,9 +2432,8 @@ def _render_growth_picks(stable_cands: list, meta: dict, market: str) -> None:
               else f"중 {growth.GROWTH_MIN_PASS}개") + f"</b>입니다(미국은 7개 중 미달 · 판정 불가를 합쳐 "
            f"{len(growth.NAMES) - growth.GROWTH_MIN_PASS}개까지)" if market == "kr" else "")
         + ". 충족한 등이 많은 순, 같으면 성장 품질을 더 많이 통과한 순 → 선행 EPS 90일 → PEG 낮은 순"
-        "(타이밍 꼬리표는 맨 마지막). "
-        "<b>안정형과 따로 계산하며 안정형 판단에 섞지 않습니다.</b> 성장주는 기대가 꺾이면 "
-        "크게 빠집니다 — 먼저 공시를 읽어볼 종목이지 매수 권유가 아닙니다."),
+        "(타이밍 꼬리표는 맨 마지막).",
+        phone=True)),
         unsafe_allow_html=True)
     if not have:
         st.markdown(ui.render_notice(
@@ -4083,7 +4087,7 @@ def render_calendar_tab(data, use_demo: bool, *, market: str = "kr") -> None:
             key=lambda e: (e.date, -e.importance, e.market))
     st.markdown(
         ui.render_section_head(
-            "주요 일정", "앞으로 45일 · 고르지 않은 시장은 흐리게", len(events)),
+            "주요 일정", "앞으로 45일 · 고른 시장은 칩을 진하게", len(events)),
         unsafe_allow_html=True,
     )
     only = st.toggle(f"{config.MARKETS.get(market, '')} 시장만", value=False,
@@ -7271,15 +7275,18 @@ def _age_text(seconds: float) -> str:
 
 def _stale_notice(oldest: float, pending: list[str]) -> str:
     """화면 위 안내 한 줄 (없으면 빈 문자열)."""
+    # 12/03 디자인 점검: 묵은 값만 있을 때는 화면 위에 적지 않습니다. 그때는 자동으로
+    # 다시 그리지 않으므로(_refresh_watch 는 '받는 중' 일 때만) "화면이 자동으로 바뀝니다" 가
+    # 맞지 않았고, 같은 사실이 바로 아래 '받은 시각 — 오래된 것 N' 과 화면 맨 아래 줄에
+    # 이미 있습니다. 폰에서 이 두 줄(약 30px)이 본문을 밀어냈습니다.
+    if not pending:
+        return ""
     parts = []
     if oldest >= STALE_NOTICE_SEC:
         parts.append(f"<b>저장해 둔 값을 먼저 보여드립니다</b> (가장 오래된 것 "
                      f"{_age_text(oldest)} 전)")
-    if pending:
-        names = list(dict.fromkeys(SOFT_LABELS.get(n, n) for n in pending))
-        parts.append("<b>받는 중:</b> " + " · ".join(names))
-    if not parts:
-        return ""
+    names = list(dict.fromkeys(SOFT_LABELS.get(n, n) for n in pending))
+    parts.append("<b>받는 중:</b> " + " · ".join(names))
     return " — ".join(parts) + ". 새 값이 오면 화면이 한 번 자동으로 바뀝니다."
 
 

@@ -253,7 +253,7 @@ def build_css(convention: str, stack: bool = True) -> str:
             # 휴대폰 글자 크기 정리 (11/13) — 표 → 카드 규칙보다도 뒤
             + build_type_rules()
             # 메뉴 7칸 · 안쪽 탭 · 요약 카드 · 휴대폰 머리 (11/19) — 맨 뒤
-            + build_menu_rules() + "</style>")
+            + build_menu_rules() + build_review_rules() + "</style>")
 
 
 def build_density_rules() -> str:
@@ -3905,3 +3905,114 @@ def build_menu_rules() -> str:
     .dash-stockhead .sh-px { margin-left: 0; }
   }
 """
+
+
+def build_review_rules() -> str:
+    """12/03 디자인 점검에서 고친 것 (프로젝트 문서 '디자인-점검-1203').
+
+    잰 것(실제 앱 375×812): 내 종목 · 후보의 첫 데이터 카드가 약 790px 에서 시작,
+    주요 일정은 글자의 38% 가 대비 4.5:1 미달, 요약 상태 칩은 글자가 테두리에 닿음.
+    맨 뒤에 붙으므로 앞의 같은 선택자를 덮습니다.
+    """
+    return """
+  /* ── ① 폰에서만 접는 설명 (components.clamp(phone=True)) — 넓은 화면은 전부 보임 ── */
+  @media (min-width: 641px) {
+    details.dash-clamp.ph > summary { cursor: default; pointer-events: none; }
+    details.dash-clamp.ph:not([open]) > summary .t { display: inline; overflow: visible;
+      -webkit-line-clamp: unset; }
+    details.dash-clamp.ph > summary::after { content: none; }
+  }
+  @media (max-width: 640px) {
+    /* 화면 성격 띠 — 한두 줄로. 이름은 바로 아래 구역 제목 · 위 안쪽 탭과 같아서 뺍니다 */
+    .dk-cell.dk-on { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 7px;
+      padding: 5px 10px; }
+    .dk-cell.dk-on .dk-name { display: none; }
+    .dk-cell.dk-on .dk-word { margin-top: 0; }
+    .dash-kinds { margin-bottom: 6px; }
+  }
+
+  /* ── ② 주요 일정 · 배당 — 다른 시장을 '흐리게' 하지 않습니다 ──
+     opacity .55 는 글자 대비를 2.3:1 까지 떨어뜨렸고, 한국 화면에서 FOMC · 미국 고용 ·
+     CPI 가 가장 안 읽혔습니다. 이제 글자색은 그대로 두고, **고른 시장** 의 칩만 진하게 칠합니다. */
+  .cal-row.cal-other { opacity: 1; }
+  .cal-row.cal-other .cal-t { color: var(--dash-ink-2); }
+  .cal-row:not(.cal-other) .cal-mk { background: var(--dash-accent); border-color: var(--dash-accent);
+    color: #ffffff; }
+  table.dash-divt tr.dv-other td { opacity: 1; color: var(--dash-ink-2); }
+  @media (max-width: 640px) { table.dash-stk tr.dv-other { opacity: 1; } }
+  /* 모의 매수 — 판 종목은 바탕색으로만 구분 (전에는 opacity .75 → 대비 4.19:1) */
+  .dash-paper .pp-row.sold { opacity: 1; background: var(--dash-raised); }
+
+  /* ── ⑤ 키-값 표(한국 지표 · 기업 개황) — 폰에서는 이름 한 줄 + 값 · 시점 한 줄 ──
+     전에는 세 칸 표가 그대로 좁아져 칸마다 서너 줄로 꺾였습니다. */
+  @media (max-width: 640px) {
+    table.dash-kv, table.dash-kv tbody { display: block; max-width: none; overflow: visible; }
+    table.dash-kv tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 10px;
+      padding: 7px 2px; border-bottom: 1px solid var(--dash-divider); background: transparent; }
+    table.dash-kv th, table.dash-kv td { display: block; border: 0 !important; padding: 0 !important;
+      width: auto; background: transparent !important; }
+    table.dash-kv th { grid-column: 1 / -1; color: var(--dash-ink-2); font-size: var(--fs-2); }
+    table.dash-kv td { font-weight: 650; }
+    table.dash-kv td.meta { font-weight: 400; color: var(--dash-ink-muted); font-size: var(--fs-2);
+      text-align: right; }
+  }
+
+  /* ── ③ 시세 표(매크로 · 지수) — 폰에서 지표 하나가 한 줄짜리 카드 ──
+     전에는 이름 / 현재 · 전일 대비 / 등락률 세 층(약 110px)이라 지표 7개가 한 화면을 넘었습니다.
+     왼쪽 이름 · 오른쪽 위 현재 값 · 오른쪽 아래 전일 대비와 등락률. 머리글 낱말은 뺍니다
+     (값의 모양 — %p · ▲▼ — 이 뜻을 말해 줌). 숫자 · 출처 링크는 그대로입니다. */
+  @media (max-width: 640px) {
+    table.dash-stk.dash-qt tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: baseline; gap: 0 9px; padding: 7px 11px 6px; margin: 0 0 5px; }
+    table.dash-stk.dash-qt td { display: block; grid-column: auto; padding: 0 !important;
+      border: 0 !important; text-align: right !important; font-size: var(--fs-2); }
+    table.dash-stk.dash-qt td::before { content: none !important; }
+    table.dash-stk.dash-qt td.hd-name { grid-column: 1; grid-row: 1 / span 2; align-self: center;
+      text-align: left !important; font-size: var(--fs-4); font-weight: 700;
+      padding: 0 !important; }
+    table.dash-stk.dash-qt td.hd-name span { display: block; margin: 0; font-size: var(--fs-1);
+      font-weight: 500; color: var(--dash-ink-muted); }
+    table.dash-stk.dash-qt td:nth-child(2) { grid-column: 2 / 4; grid-row: 1;
+      font-size: var(--fs-5); font-weight: 750; color: var(--dash-ink); }
+    table.dash-stk.dash-qt td:nth-child(3) { grid-column: 2; grid-row: 2; }
+    table.dash-stk.dash-qt td:nth-child(4) { grid-column: 3; grid-row: 2; font-weight: 650; }
+    table.dash-stk.dash-qt td.qt-err { grid-column: 2 / 4; grid-row: 2; }
+  }
+
+  /* ── ③ 재고 분기 표 — 폰에서도 표 (분기끼리 위아래 비교) ── */
+  @media (max-width: 640px) {
+    table.dash-dioq { width: 100%; }
+    table.dash-dioq th, table.dash-dioq td { padding: 4px 5px !important; font-size: var(--fs-2);
+      white-space: nowrap; text-align: right; }
+    table.dash-dioq th:first-child, table.dash-dioq td:first-child { text-align: left; padding-left: 2px !important; }
+    table.dash-dioq td:last-child { font-weight: 700; }
+  }
+
+  /* ── ④ 폰에서 누르는 자리 넓히기 — 모양은 그대로, 눌리는 범위만 (안쪽 여백 + 같은 크기의
+     바깥 음수 여백). 잰 것: '상세 ›' 35×18px · 표 카드 제목 링크 17~20px. ── */
+  @media (max-width: 640px) {
+    a.dash-rowlink { display: inline-block; padding: 10px 8px; margin: -10px -4px -10px 0; }
+    table.dash-stk td:first-child > a, table.dash-stk td.ht-rank + td > a,
+    a.dash-inline-link { display: inline-block; padding: 8px 0; margin: -8px 0; }
+  }
+
+  /* ── ⑥ 모의 매수 — 묶음마다 답 세 숫자 (누적 · 시장 · 차이) ── */
+  .dash-paper .pp-hero { background: var(--dash-surface); border: 1px solid var(--dash-border);
+    border-radius: var(--r-card); padding: 10px 13px; margin: 12px 0 4px; }
+  .dash-paper .pp-hero-t { font-size: var(--fs-3); color: var(--dash-ink-2); }
+  .dash-paper .pp-hero-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin-top: 6px; }
+  .dash-paper .pp-hero-g span { display: block; font-size: var(--fs-1); color: var(--dash-ink-muted); }
+  .dash-paper .pp-hero-g b { display: block; font-size: var(--fs-7); font-weight: 750;
+    color: var(--dash-ink); font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .dash-paper .pp-hero-g b.up { color: var(--dash-up); }
+  .dash-paper .pp-hero-g b.down { color: var(--dash-down); }
+  .dash-paper .pp-hero-d { border-left: 1px solid var(--dash-divider); padding-left: 10px; }
+  .dash-paper .pp-hero-s { font-size: var(--fs-1); color: var(--dash-ink-muted); margin-top: 5px; }
+  .dash-paper .pp-h2 { margin-top: 4px; color: var(--dash-ink-2); }
+
+  /* ── ⑤ 요약 상태 칩 — 좌우 여백 (전에는 0 이라 '볼 것 있음' 이 테두리에 닿거나 넘침) ── */
+  .dash-srow { grid-template-columns: auto 1fr; }
+  .dash-srow-chip { padding: 3px 7px; min-width: 48px; }
+"""
+

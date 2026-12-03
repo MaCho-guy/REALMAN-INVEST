@@ -155,6 +155,13 @@ def _prompt_move(inst: Instrument, pct: float) -> str:
     )
 
 
+def _px(value: float, inst) -> str:
+    """가격 글 — 원화 · 엔화는 소수점 없이, 나머지는 둘째 자리까지 (12/03: '2,189,000.00')."""
+    if getattr(inst, "currency", "") in ("KRW", "JPY"):
+        return f"{value:,.0f}"
+    return f"{value:,.2f}"
+
+
 def _prompt_extreme(inst: Instrument, kind: str, pct: float) -> str:
     if kind == "low":
         return (
@@ -376,7 +383,7 @@ def detect(
                         severity=2 if off_high >= th.drawdown_pct * 1.5 else 1,
                         inst=inst,
                         title=f"52주 고점 대비 {off_high:.0f}% 하락",
-                        detail=f"고점 {high:,.2f} · 현재 {price:,.2f}",
+                        detail=f"고점 {_px(high, inst)} · 현재 {_px(price, inst)}",
                         prompt=_prompt_extreme(inst, "drawdown", off_high),
                         tags=["낙폭"],
                     ))
@@ -386,7 +393,7 @@ def detect(
                         severity=1,
                         inst=inst,
                         title="52주 최고가 근처",
-                        detail=f"고점 {high:,.2f} 대비 {off_high:.1f}%",
+                        detail=f"고점 {_px(high, inst)} 대비 {off_high:.1f}%",
                         prompt=_prompt_extreme(inst, "high", off_high),
                         tags=["신고가"],
                     ))

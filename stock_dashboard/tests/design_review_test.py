@@ -1,0 +1,97 @@
+"""12/03 디자인 점검에서 고친 것 (프로젝트 문서 '디자인-점검-1203').
+
+    python tests/design_review_test.py
+"""
+from __future__ import annotations
+
+import os
+import sys
+import types
+
+os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ".")
+
+from tools import fakest  # noqa: E402
+
+st = fakest.install()
+
+import app  # noqa: E402
+import components as ui  # noqa: E402
+import signals  # noqa: E402
+import theme  # noqa: E402
+
+FAILS: list[str] = []
+
+
+def check(label, cond, detail=""):
+    print(f"  {'OK  ' if cond else 'FAIL'} {label}" + (f" — {detail}" if detail else ""))
+    if not cond:
+        FAILS.append(label)
+
+
+print("=== 화면 위 안내 ===")
+check("묵은 값만 있으면 화면 위에 적지 않음 (받은 시각 · 맨 아래 줄에 이미 있음)",
+      app._stale_notice(7200.0, []) == "")
+_n = app._stale_notice(7200.0, ["load_news"])
+check("받는 중이면 적음 — 묵은 값 나이도 함께", "받는 중" in _n and "저장해 둔 값" in _n, _n)
+check("받는 중인데 묵은 값은 없으면 받는 중만",
+      "받는 중" in app._stale_notice(0.0, ["load_news"])
+      and "저장해 둔 값" not in app._stale_notice(0.0, ["load_news"]))
+
+print("\n=== 폰에서만 접는 설명 ===")
+_long = "가" * 200
+check("clamp(phone=True) 는 ph 표식", 'class="dash-clamp ph"' in ui.clamp(_long, phone=True))
+check("짧은 글은 그대로", ui.clamp("짧은 글", phone=True) == "짧은 글")
+check("기본 clamp 는 그대로", 'class="dash-clamp"' in ui.clamp(_long))
+_setup = ui.render_portfolio_setup()
+check("보유 수량 안내 — 글은 그대로, 한 줄로 접힘",
+      "dash-clamp one" in _setup and "PORTFOLIO =" in _setup and "저장소에는 올라가지 않습니다" in _setup)
+_app = open("app.py", encoding="utf-8").read()
+check("후보 규칙 한 문장 — 종목 수 · 매수 권유 아님이 '규칙 한 문장' 보다 앞 (접혀도 보임)",
+      _app.index("먼저 공시를 읽어볼 종목이지 매수 권유가 아닙니다.</b> ")
+      < _app.index("<b>규칙 한 문장</b> — 품질 기준"))
+
+print("\n=== 형식 ===")
+_kr = types.SimpleNamespace(currency="KRW")
+_us = types.SimpleNamespace(currency="USD")
+check("원화는 소수점 없이", signals._px(2189000.0, _kr) == "2,189,000", signals._px(2189000.0, _kr))
+check("달러는 둘째 자리까지", signals._px(410.5, _us) == "410.50")
+_src = open("components.py", encoding="utf-8").read()
+check("미국 공시 링크 글자는 EDGAR", '"EDGAR" if "sec.gov" in f.url else "DART"' in _src)
+
+print("\n=== CSS ===")
+_css = theme.build_css("kr")
+_rev = theme.build_review_rules()
+check("점검 규칙이 표 → 카드 · 글자 규칙보다 뒤", _rev.strip() in _css
+      and _css.index(_rev.strip()) > _css.index(theme.build_menu_rules().strip()))
+check("일정 — 다른 시장을 흐리게 하지 않음", ".cal-row.cal-other { opacity: 1; }" in _rev)
+check("모의 매수 — 판 종목을 흐리게 하지 않음", ".pp-row.sold { opacity: 1;" in _rev)
+check("요약 상태 칩 좌우 여백", ".dash-srow-chip { padding: 3px 7px;" in _rev)
+check("시세 표 한 줄 카드 · 키-값 표 · 재고 분기 표 규칙",
+      "table.dash-stk.dash-qt tr" in _rev and "table.dash-kv tr" in _rev and "table.dash-dioq" in _rev)
+check("재고 분기 표는 카드로 세우지 않음", 'class="dash-table dash-nostack dash-dioq"' in _src)
+_t = ('<table class="dash-table dash-nostack dash-dioq"><thead><tr><th>a</th><th>b</th></tr></thead>'
+      "<tbody><tr><td>1</td><td>2</td></tr></tbody></table>")
+check("stack_tables 가 그 표를 건드리지 않음", ui.stack_tables(_t) == _t)
+
+print("\n=== 모의 매수 큰 숫자 ===")
+_pf = {"pos": [{"m": "kr", "track": "stable", "t": "000001", "n": "가나", "d0": "2026-11-13 16:44",
+                "p0": 100.0, "p": 110.0, "state": "hold", "b0": 100.0, "b": 105.0, "l0": "ggg",
+                "l": "ggg"}],
+       "events": [], "bench": {"kr": {"sym": "069500.KS", "p0": 100.0, "p": 105.0}},
+       "curve": {"kr": {"stable": {"start": "2026-11-13",
+                                   "pts": [["2026-11-14", 104.0, 102.0], ["2026-12-03", 110.0, 105.0]]}}},
+       "start": "2026-11-13 16:44", "last": "2026-12-03 15:52", "rules": {}}
+_h = ui.render_paper(_pf, "kr")
+check("묶음 누적 · 시장 · 차이 세 숫자", 'class="pp-hero"' in _h and "+10.0%" in _h
+      and "+5.0%" in _h and "+5.0%p" in _h, _h[:300])
+check("종목별 평균 줄은 보조로 남음", "종목별 평균" in _h)
+_pf2 = dict(_pf, curve={})
+_h2 = ui.render_paper(_pf2, "kr")
+check("곡선이 없으면 예전 요약 줄 그대로 (큰 숫자 없음)", "pp-hero" not in _h2 and "안정형" in _h2)
+
+print()
+if FAILS:
+    print(f"실패 {len(FAILS)}개: {FAILS}")
+    sys.exit(1)
+print("모두 통과")

@@ -657,7 +657,9 @@ def render_inventory_panel(trend, checks: list) -> str:
         f'{_esc(latest.fs_div)}</span></div>'
         f'<div class="kpi">{kpi_html}</div>'
         + render_dio_chart(trend)
-        + '<div class="dash-table-wrap"><table class="dash-table">'
+        # 12/03: 분기 표는 폰에서도 **표 그대로** (dash-nostack). 카드로 세우면 분기 하나가
+        # 약 135px 이라 분기끼리 위아래로 비교할 수 없었습니다 — 시계열은 표가 맞습니다.
+        + '<div class="dash-table-wrap"><table class="dash-table dash-nostack dash-dioq">'
         "<thead><tr><th>보고서</th><th>재고자산</th><th>매출원가</th>"
         "<th>매출액</th><th>기간</th><th>DIO</th></tr></thead>"
         f"<tbody>{rows}</tbody></table></div>"
@@ -1639,17 +1641,20 @@ CLAMP_CHARS = 64
 _TAG_RE = re.compile(r"<[^>]+>")
 
 
-def clamp(inner_html: str, *, limit: int = CLAMP_CHARS, one: bool = False) -> str:
+def clamp(inner_html: str, *, limit: int = CLAMP_CHARS, one: bool = False,
+          phone: bool = False) -> str:
     """긴 설명을 두 줄(one 이면 한 줄)만 보이게 — 누르면 전부 펼쳐집니다.
 
     2026-11-12 사용자: "폰에서 글자가 너무 많아 보기가 힘들다 — 접을 수 있게".
     글은 지우지 않습니다. 접힌 상태에서도 앞 두 줄은 그대로 읽히므로, 출처와
     기준 시각은 **글의 맨 앞**에 두면 접어도 보입니다. 짧은 글은 그대로 둡니다.
     inner_html 은 이미 안전하게 만든 HTML 입니다.
+
+    phone 이면 **폰(≤640px)에서만** 접습니다 — 넓은 화면에서는 전부 보입니다 (12/03).
     """
     if len(_TAG_RE.sub("", inner_html)) <= limit:
         return inner_html
-    return (f'<details class="dash-clamp{" one" if one else ""}">'
+    return (f'<details class="dash-clamp{" one" if one else ""}{" ph" if phone else ""}">'
             f'<summary><span class="t">{inner_html}</span></summary></details>')
 
 
@@ -2954,7 +2959,7 @@ def render_prelim_radar(filings, *, errors=None) -> str:
         fresh = "" if f.is_fresh else ' <span class="unk">(지난 분기)</span>'
         link = (
             f'<a class="dash-inline-link" href="{_esc(f.url)}" target="_blank" '
-            'rel="noopener noreferrer">DART 에서 열기</a>'
+            f'rel="noopener noreferrer">{"EDGAR" if "sec.gov" in f.url else "DART"} 에서 열기</a>'
         ) if f.url.startswith(("http://", "https://")) else ""
         rows += (
             '<div class="dash-prelim-row">'
@@ -4261,10 +4266,13 @@ def render_portfolio(summary, *, source: str = "", bad=(), total=None) -> str:
 
 def render_portfolio_setup() -> str:
     """PORTFOLIO 가 없을 때 — 무엇을 어디에 적는지."""
-    return ('<div class="dash-footnote dash-notice"><b>보유 수량을 넣으면 평가금액·손익·'
+    # 12/03: 한 줄만 보이고 누르면 펼칩니다 — 수량을 안 넣고 쓰는 동안 이 다섯 줄이
+    # 내 종목 화면 맨 위를 늘 차지했습니다. 글은 그대로입니다.
+    return ('<div class="dash-footnote dash-notice">' + clamp(
+            "<b>보유 수량을 넣으면 평가금액·손익·"
             "비중이 여기 나옵니다.</b> Streamlit Cloud → 앱 설정 → Secrets 맨 위에 한 줄: "
             '<code>PORTFOLIO = "MSFT:10@410.5, 005930:30@71000"</code> (종목:수량@평균단가, '
-            "미국은 달러·한국은 원). 저장소에는 올라가지 않습니다.</div>")
+            "미국은 달러·한국은 원). 저장소에는 올라가지 않습니다.", one=True) + "</div>")
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -6144,8 +6152,30 @@ def render_paper(pf: dict, market: str) -> str:
                + (f" · 그중 판 돈 현금 {money(cash_now)}" if cash_now >= 1 else "") + ")"
                + (" — 규칙 변경 전 묶음의 손익까지 포함해 위 '평균' 과 다름" if voided else "")
                + "</div>") if nv is not None else ""
-        chart = render_paper_curve(paper.curve(pf, market, track), paper.BENCH[market])
-        out.append(head + cum + chart + void_note + f'<div class="pp-list">{"".join(rows)}</div>')
+        _curve = paper.curve(pf, market, track)
+        chart = render_paper_curve(_curve, paper.BENCH[market])
+        # 12/03 — 이 화면의 질문("후보 묶음이 시장을 이기나")의 답을 큰 숫자 셋으로.
+        # 누적 = 계좌 가치(nav), 시장 = 같은 기간 지수(곡선의 마지막 점) — 아래 선과 같은 값.
+        # 종목별 '평균' 줄(head)은 그대로 보조로 남깁니다.
+        hero = ""
+        _last = next((x for x in reversed(_curve or []) if len(x) >= 3 and x[2]), None)
+        if nv is not None and _last is not None:
+            a, bm = nv / 100 - 1, float(_last[2]) / 100 - 1
+            d = a - bm
+            tone = lambda v: "up" if v > 0.0005 else ("down" if v < -0.0005 else "")  # noqa: E731
+            hero = (
+                f'<div class="pp-hero"><div class="pp-hero-t"><b>{label}</b> · {sm["n"]}종목 '
+                f'(보유 {sm["hold"]} · 매도 {sm["sold"]})</div><div class="pp-hero-g">'
+                f'<div><span>묶음 누적</span><b class="{tone(a)}">{_pct(a)}</b></div>'
+                f'<div><span>같은 기간 시장</span><b class="{tone(bm)}">{_pct(bm)}</b></div>'
+                f'<div class="pp-hero-d"><span>차이</span><b class="{tone(d)}">{_pp(d)}</b></div>'
+                f'</div><div class="pp-hero-s">{_esc(str(_last[0])[5:10])} 종가 기준 · '
+                f'{_esc(paper.BENCH[market])} · 수집기 계산</div></div>')
+            head = (f'<div class="pp-h pp-h2">종목별 평균 <b>{_pct(sm["avg"])}</b> · 같은 기간 시장 '
+                    f'{_pct(sm["bench"])}' + (f' · 차이 <b>{_pct(exc)}</b>' if exc is not None else "")
+                    + " (종목마다 산 날이 달라 위 누적과 다릅니다)</div>")
+        out.append(hero + head + cum + chart + void_note
+                   + f'<div class="pp-list">{"".join(rows)}</div>')
     # 첫 매수는 종목 카드에 있으니 빼고, 빈자리 채움 매수(11/17 저녁)는 기록에 보임
     ev = [e for e in pf.get("events", []) if e[1] == market
           and (e[4] != "buy" or "빈자리" in str(e[5]))][-10:]

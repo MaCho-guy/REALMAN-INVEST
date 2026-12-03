@@ -1123,6 +1123,63 @@ check("설명 문구 — 한글을 낱말 중간에서 자르지 않고 넓은 �
       "word-break: keep-all; overflow-wrap: anywhere;" in _css.split(".dash-footnote {")[1].split("}")[0]
       and "max-width: 64em;" in _css.split(".dash-footnote {")[1].split("}")[0])
 
+# 12/03 — 대상 목록(유니버스)에서 빠진 보유 종목은 그 회차 종가로 팜 (사용자 "종가로 팔고 살 종목 없으면 매수 안 함")
+_mem = [f"M{i:03d}" for i in range(150)] + ["A", "BRK-B"]
+_pf22 = {"pos": [
+    {"m": "kr", "track": "stable", "t": "A", "n": "가", "d0": "2026-11-13 16:44", "p0": 10000.0,
+     "p": 11000.0, "state": "hold", "l": {}, "b0": 100.0, "b": 100.0},
+    {"m": "kr", "track": "stable", "t": "G", "n": "빠짐", "d0": "2026-11-20 07:14", "p0": 10890.0,
+     "p": 10800.0, "state": "hold", "l": {}, "na": 1, "r": 1, "b0": 100.0, "b": 101.0},
+    {"m": "kr", "track": "stable", "t": "S", "n": "판것", "d0": "2026-11-13 16:44", "p0": 1.0,
+     "p1": 1.0, "d1": "2026-11-16 06:51", "state": "sold"},
+    {"m": "us", "track": "stable", "t": "BRK.B", "n": "버크셔", "d0": "d", "p0": 1.0, "p": 1.0,
+     "state": "hold", "l": {}}], "events": []}
+check("이탈 — 목록에 없는 보유 종목만(판 종목 · 다른 시장 제외) · 미국 표기 BRK.B = BRK-B",
+      paper.gone(_pf22, "kr", _mem) == ["G"] and paper.gone(_pf22, "us", _mem) == [])
+_pf22x = {"pos": [{"m": "kr", "track": "stable", "t": f"X{i}", "state": "hold"} for i in range(5)]}
+check("이탈 — 목록이 너무 작거나(못 받은 회차) 보유의 절반 넘게 한꺼번에 빠지면 판정 안 함",
+      paper.gone(_pf22, "kr", ["A"]) == [] and paper.gone(_pf22, "kr", []) == []
+      and paper.gone(_pf22x, "kr", _mem) == []
+      and paper.gone(_pf22x, "kr", _mem + ["X0", "X1", "X2"]) == ["X3", "X4"])
+_gh = {"date": ["2026-12-01", "2026-12-02", "2026-12-03"], "close": [10700.0, 10800.0, 10650.0]}
+check("이탈 — 팔 가격 = 그 회차 종가 날짜 이하 마지막 일봉 종가(장 전 회차는 전날 · 일봉 없으면 None)",
+      paper.gone_close(_gh, "2026-12-04 06:43", "kr") == (10650.0, "2026-12-03")
+      and paper.gone_close(_gh, "2026-12-03 15:52", "kr") == (10650.0, "2026-12-03")
+      and paper.gone_close(_gh, "2026-12-03 09:00", "kr") == (10800.0, "2026-12-02")
+      and paper.gone_close(_gh, "2026-11-30 16:00", "kr") is None
+      and paper.gone_close(None, "2026-12-04 06:43", "kr") is None
+      and paper.gone_close({"date": [], "close": []}, "2026-12-04 06:43", "kr") is None)
+_pf23 = _cp17.deepcopy(_pf22)
+_sg = paper.sell_gone(_pf23, "2026-12-04 06:43", "kr", {"G": (10650.0, "2026-12-03")}, {"kr": 105.0})
+_g = _pf23["pos"][1]
+check("이탈 — 그 종가로 팔고(판정 불가 풀림 · 지수 갱신 · 기록 '매도 … 대상 목록에서 빠짐 · 12-03 종가') 다른 종목은 그대로",
+      _sg == ["G"] and _g["state"] == "sold" and _g["p1"] == 10650.0 and _g["d1"] == "2026-12-04 06:43"
+      and "na" not in _g and _g["b"] == 105.0 and _g["why"] == paper.GONE_WHY
+      and _pf23["events"][-1][4] == "sell" and "12-03 종가" in _pf23["events"][-1][5]
+      and "(-2.2%)" in _pf23["events"][-1][5]
+      and _pf23["pos"][0]["state"] == "hold" and _pf23["pos"][2]["d1"] == "2026-11-16 06:51",
+      str(_pf23["events"][-1]))
+_pf24 = _cp17.deepcopy(_pf22)
+check("이탈 — 일봉을 못 받아 가격이 없으면 팔지 않음(다음 회차에 다시)",
+      paper.sell_gone(_pf24, "2026-12-04 06:43", "kr", {}, {}) == [] and _pf24["pos"][1]["state"] == "hold"
+      and _pf24["pos"][1].get("na") == 1 and not _pf24["events"])
+_bp23 = {("kr", "A"): 11000.0, ("kr", "N"): 5000.0}
+_cash23 = paper.ledger(_pf23, "kr", "stable")[0]
+_nav23 = paper.nav(_pf23, "kr", "stable")
+check("이탈 뒤 빈자리 — 살 후보가 없으면(전부 보유 중 · 후보 없음) 사지 않고 현금 그대로",
+      _cash23 > 0 and paper.refill(_pf23, "2026-12-04 06:43", "kr", "stable", [("A", "가", {})], 5, _bp23, {}) == []
+      and paper.refill(_pf23, "2026-12-04 06:43", "kr", "stable", [], 5, _bp23, {}) == []
+      and abs(paper.ledger(_pf23, "kr", "stable")[0] - _cash23) < 1e-9)
+check("이탈 뒤 빈자리 — 후보가 있으면 판 돈으로 그 회차에 채움 · 계좌 가치 그대로",
+      paper.refill(_pf23, "2026-12-04 06:43", "kr", "stable", [("A", "가", {}), ("N", "새", {})], 3, _bp23, {}) == ["N"]
+      and abs(paper.nav(_pf23, "kr", "stable") - _nav23) < 1e-9)
+_col = pathlib.Path("tools/collect.py").read_text(encoding="utf-8")
+check("수집기 — 이탈 매도는 판정(step) · 빈자리 채우기 앞 · 규칙 상자 · 화면 '매도 MM-DD — 대상 목록…'",
+      _col.index("paper.sell_gone(pf, day, m, px, bench)") < _col.index("paper.step(pf, day, judged, prices, bench)")
+      < _col.index("paper.refill(pf, day, m, track, _ranked(), n, prices, bench)")
+      and "<b>매도(대상 목록 이탈)</b>" in app_src
+      and "매도 12-04 — 대상 목록(유니버스)에서 빠짐" in ui.render_paper(_pf23, "kr"))
+
 print("\n" + "=" * 54)
 if FAILURES:
     print(f"실패 {len(FAILURES)}건: {FAILURES}")

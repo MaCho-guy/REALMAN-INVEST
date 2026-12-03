@@ -1078,8 +1078,34 @@ def _bench_history(syms) -> dict:
     return out_
 
 
+def _member_ids(out_dir: str, m: str) -> list:
+    """이 회차 대상 목록(유니버스)의 티커 · 코드 — universe_{시장}.json 의 members."""
+    ms = _read_prev(out_dir, f"universe_{m}.json").get("members") or []
+    key = "code" if m == "kr" else "ticker"
+    return [x.get(key) for x in ms if isinstance(x, dict) and x.get(key)]
+
+
+def _gone_history(m: str, tickers) -> dict:
+    """대상 목록에서 빠진 보유 종목의 일봉 {티커: {"date", "close"}} (12/03) — 목록 밖이라
+    수집기 일봉(kr_bars · us_bars)에 없으므로 그 종목만 따로 받음. 출처는 종목 일봉과 같음
+    (한국 네이버 · 미국 야후). 못 받은 종목은 빠짐."""
+    from sources import naver, yahoo  # noqa: PLC0415
+    out_ = {}
+    for t in tickers:
+        if m == "kr":
+            d, _e = naver.fetch_ohlc(str(t), count=120)
+        else:
+            sym = str(t).replace(".", "-")
+            got, _e = yahoo.fetch_ohlc([sym], period="6mo")
+            d = got.get(sym) or {}
+        if d.get("close") and d.get("date"):
+            out_[t] = d
+    return out_
+
+
 def build_paper(out_dir: str, markets=("us", "kr"), *, now: float | None = None,
-                bench_fn=None, bench_raw: dict | None = None, bars: dict | None = None) -> dict:
+                bench_fn=None, bench_raw: dict | None = None, bars: dict | None = None,
+                gone_fn=None) -> dict:
     """모의 매수 실험 (paper.py, 11/13) — 첫 회차에 후보 상위를 '사고', 이후 회차마다 근거를
     다시 판정해 깨지면 '판다'. 지난 paper_portfolio.json 을 이어받습니다."""
     import integrate  # noqa: PLC0415
@@ -1133,6 +1159,7 @@ def build_paper(out_dir: str, markets=("us", "kr"), *, now: float | None = None,
                 # 빈자리 채우기용 — 후보 전체 순서(등은 살 때만 판정) (11/17 저녁)
                 ranked[(m, track)] = (lst, by_t, frows, rows, n)
     started = []
+    gone_log, gone_bars = {}, {}
     import growth  # noqa: PLC0415
     if not pf.get("pos"):
         pf = {"version": 1, "start": day, "bench": {}, "pos": [], "events": [],
@@ -1147,6 +1174,19 @@ def build_paper(out_dir: str, markets=("us", "kr"), *, now: float | None = None,
                                    "새 규칙으로 다시 시작", prices)
             rules["growth_min"] = growth.GROWTH_MIN_PASS
             started.append(f"reset growth {n_}")
+        # 12/03(사용자 "종가로 팔고 살 종목 없으면 매수 안 함"): 대상 목록에서 빠진 보유 종목은
+        # 그 회차 종가 날짜의 일봉 종가로 팜 — 판정(step) 앞에서. 일봉을 못 받으면 그대로 둠
+        for m in inputs:
+            out_t = paper.gone(pf, m, _member_ids(out_dir, m))
+            if not out_t:
+                continue
+            try:
+                hist = (gone_fn or _gone_history)(m, out_t) or {}
+            except Exception:  # noqa: BLE001 - 못 받으면 이번 회차는 팔지 않음
+                hist = {}
+            px = {t_: got for t_ in out_t if (got := paper.gone_close(hist.get(t_), day, m))}
+            gone_bars[m] = {t_: hist[t_] for t_ in px}
+            gone_log[m] = {"out": out_t, "sold": paper.sell_gone(pf, day, m, px, bench)}
         judged = {}
         for ps in pf["pos"]:
             v = inputs.get(ps["m"])
@@ -1182,7 +1222,7 @@ def build_paper(out_dir: str, markets=("us", "kr"), *, now: float | None = None,
     curve_pts, filled = {}, {}
     for m in inputs:
         bar = _read_prev(out_dir, f"chart_{m}.json").get("bar")
-        mb = (bars or {}).get(m) or {}
+        mb = {**((bars or {}).get(m) or {}), **gone_bars.get(m, {})}
         px_hist = {}
         for ps in pf.get("pos", []):
             if ps["m"] != m:
@@ -1203,7 +1243,8 @@ def build_paper(out_dir: str, markets=("us", "kr"), *, now: float | None = None,
     return {"action": action, "pos": len(pf["pos"]),
             "hold": sum(1 for p in pf["pos"] if p["state"] == "hold"), "bytes": size_b,
             "bench": {m: (round(v, 2) if v else "⚠ 못 받음") for m, v in bench.items()},
-            "curve": curve_pts, "curve_days": filled, "px_bars": px_from_bars}
+            "curve": curve_pts, "curve_days": filled, "px_bars": px_from_bars,
+            **({"gone": gone_log} if gone_log else {})}
 
 
 def build_picks_history(out_dir: str, markets=("us", "kr"), *, now: float | None = None) -> dict:

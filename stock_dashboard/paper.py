@@ -13,6 +13,11 @@
            안정형: 품질 통과 상실 · 가격 부담 높음 · 선행 EPS 90일 −5% 이하 · 실적 추세 악화
            성장형: 성장 품질 미통과 · PEG 2.5 초과 · 선행 EPS 90일 −5% 이하
          같은 회차에 판정할 데이터가 없으면(파일에 없음) 팔지 않고 '판정 불가' 로 적음.
+  이탈   (12/03 추가 — 사용자 "종가로 팔고 살 종목 없으면 매수 안 함") 보유 종목이 그 회차
+         대상 목록(유니버스 — 지수 구성 · 코스닥 시총 상위 150)에서 빠지면 그 회차 종가
+         날짜의 일봉 종가로 팜(gone · gone_close · sell_gone). 전에는 '판정 불가' 로 가격이
+         멈춘 채 자리를 차지했음(12/03 인카금융서비스). 일봉을 못 받으면 팔지 않고 다음
+         회차에 다시 시도. 빈 자리는 '빈자리' 규칙 그대로 — 살 후보가 없으면 현금으로 둠.
   변경점 등(色)이 바뀐 순간을 모두 적음 — 매도는 아니지만 논거가 약해지거나 강해진 기록.
   비교   같은 기간 시장(한국 KODEX 200 · 미국 SPY) 수익률.
   가격   (11/17 저녁부터) 사고 · 팔고 · 지금 값을 매기는 가격 = 그 회차 종가 날짜(close_date)의
@@ -171,6 +176,63 @@ def refill(pf: dict, day: str, m: str, track: str, ranked: list, n: int, prices:
                              f"빈자리 채움 매수 {p0:,.2f} — 판 돈으로 · 등 " + _lamp_text(lamps)])
         bought.append(t)
     return bought
+
+
+#: 유니버스 이탈 매도의 이유 글 (화면 '매도 MM-DD — …' · 기록에 그대로 보임)
+GONE_WHY = "대상 목록(유니버스)에서 빠짐"
+#: 이보다 작은 목록은 '목록을 못 받은 회차' 로 보고 이탈 판정을 하지 않음
+GONE_MIN_MEMBERS = 100
+
+
+def gone(pf: dict, m: str, members) -> list:
+    """들고 있는(hold) 종목 가운데 이 회차 대상 목록(members — 티커 · 코드 모음)에 없는 티커.
+
+    목록을 잘못 받은 회차에 한꺼번에 파는 일을 막습니다 — 목록이 GONE_MIN_MEMBERS 개보다
+    작거나, 빠진 종목이 보유의 절반을 넘으면(최소 2개까지는 허용) 빈 목록(= 판정 안 함).
+    미국 표기 BRK.B ↔ BRK-B 는 같은 것으로 봄."""
+    ms = {str(x).replace("-", ".") for x in (members or []) if x}
+    if len(ms) < GONE_MIN_MEMBERS:
+        return []
+    held = list(dict.fromkeys(p["t"] for p in pf.get("pos", [])
+                              if p["m"] == m and p.get("state") == "hold"))
+    out = [t for t in held if str(t).replace("-", ".") not in ms]
+    if len(out) > max(2, len(held) // 2):
+        return []
+    return out
+
+
+def gone_close(hist: dict | None, stamp: str, m: str) -> tuple[float, str] | None:
+    """빠진 종목을 팔 가격 — 일봉 {"date", "close"} 에서 그 회차 종가 날짜(close_date) 이하
+    마지막 종가와 그 봉 날짜. 일봉이 없거나 그 날짜 이하 봉이 없으면 None(팔지 않음)."""
+    if not hist or not hist.get("date") or not hist.get("close"):
+        return None
+    cd = close_date(stamp, m)
+    for d, c in zip(reversed(list(hist["date"])), reversed(list(hist["close"]))):
+        ds = str(d)[:10]
+        if ds <= cd and c:
+            return float(c), ds
+    return None
+
+
+def sell_gone(pf: dict, day: str, m: str, px: dict, bench: dict | None = None) -> list:
+    """대상 목록에서 빠진 보유 종목을 팜 — px = {티커: (종가, 봉 날짜)}. 가격이 있는 종목만
+    팔고(없으면 그대로 두어 step 이 '판정 불가' 로 적음), 판 티커 목록을 돌려줌. step 앞에서 부름."""
+    b = (bench or {}).get(m)
+    sold = []
+    for ps in pf.get("pos", []):
+        if ps["m"] != m or ps.get("state") != "hold" or ps["t"] not in px:
+            continue
+        price, bar = px[ps["t"]]
+        if b is not None:
+            ps["b"] = b
+        ps.pop("na", None)
+        ps.update(state="sold", d1=day, p=price, p1=price, why=GONE_WHY)
+        pf.setdefault("events", []).append(
+            [day, m, ps["track"], ps["t"], "sell",
+             f"매도 {price:,.2f} ({ret(ps) * 100:+.1f}%) — {GONE_WHY} · {bar[5:]} 종가"])
+        if ps["t"] not in sold:
+            sold.append(ps["t"])
+    return sold
 
 
 def has_sleeve(pf: dict, m: str, track: str) -> bool:

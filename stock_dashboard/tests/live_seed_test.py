@@ -283,7 +283,11 @@ check("보유 종목은 수집 대상이 아니다",
       and "PORTFOLIO" not in pathlib.Path("tools/collect_workflow.yml").read_text(encoding="utf-8"))
 wf = pathlib.Path("tools/collect_workflow.yml").read_text(encoding="utf-8")
 check("정해진 시각 + 손으로 돌리기", wf.count("cron:") == 2 and "workflow_dispatch" in wf)
-check("data 브랜치에만 쓴다", "contents: write" in wf and wf.rstrip().endswith("data"))
+# 12/03: 맨 끝에 '앱 깨우기' 단계가 붙어 "파일이 data 로 끝난다" 대신 뜻 그대로 봄 —
+# 올리는(git push) 줄은 하나뿐이고 그 줄은 data 브랜치로 끝남
+_push = [ln.strip() for ln in wf.splitlines() if "git push" in ln and not ln.strip().startswith("#")]
+check("data 브랜치에만 쓴다", "contents: write" in wf and len(_push) == 1 and _push[0].endswith(" data"),
+      str(_push))
 check("키는 Secrets 에서만", "secrets.DART_API_KEY" in wf and "secrets.FRED_API_KEY" in wf
       and DART_KEY not in wf)
 

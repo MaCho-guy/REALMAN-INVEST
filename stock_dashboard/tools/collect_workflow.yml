@@ -109,3 +109,22 @@ jobs:
           git add -A
           git commit -q -m "snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+
+      # 2026-12-03 (사용자 "zzz 자주 뜸"): 앱을 실제 브라우저로 한 번 엽니다 — Streamlit 은
+      # 12시간 접속이 없으면 앱을 재우고, 폰에서 열면 깨우기 버튼을 눌러 기다려야 합니다.
+      # 건너뛴 예비 실행 · 수집이 실패한 회차에도 돌고, 이 단계가 실패해도 수집 결과는 그대로.
+      # 건너뛴 예비 실행에서는 위 파이썬 준비 단계가 안 돌았으므로 여기서 한 번 더 (돌았으면 바로 끝남)
+      - uses: actions/setup-python@v6
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          python-version: "3.12"
+
+      - name: 앱 깨우기
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          python -m pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+          python stock_dashboard/tools/wake_app.py

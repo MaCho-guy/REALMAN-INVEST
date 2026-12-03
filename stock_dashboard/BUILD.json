@@ -89,6 +89,7 @@
  "tools/tag_survey.py": "76d9ec82ba83",
  "tools/treasury_probe.py": "41d3551ffd59",
  "tools/validate_tickers.py": "2ec32fb1f7cf",
+ "tools/wake_app.py": "379164f38f7b",
  "tools/xref.py": "c638d7aad997",
  "universe.py": "df96102a4a21",
  "value.py": "c12f09293ea7",

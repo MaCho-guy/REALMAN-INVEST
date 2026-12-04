@@ -273,6 +273,8 @@ check("그 밖의 꼴 — 투자의견 · Buy 유지 · 업종 비중확대 · �
           "최선호주로 SK하이닉스 제시 (1쪽)", "TP 250,000원으로 상향 (1쪽)", "적정주가 30만원 (1쪽)",
           "조정 시 매수 관점 유효 (1쪽)", "저가 매수 기회로 판단 (1쪽)")))
 check("줄머리는 보지 않음 — 리포트 제목에 낱말이 있어도 항목 줄만", rs.violations("목표주가 상향\n- 실적 상향 (1쪽)") == [])
+check("형식을 어긴 항목 줄('* ' · '1. ')도 봄",
+      len(rs.violations("핵심 주장\n* 목표주가 30만원 (1쪽)\n1. 투자의견 매수 유지 (1쪽)")) == 2)
 _e = rs.entry(rep("industry", "9"), BAD1, "m", {"pages_total": 5, "pages_sent": 5})
 check("저장할 때 뺌 — 저장된 글에는 걸린 줄이 없고, 그래서 다시 요약 대상이 아님(반복 비용 없음)",
       rs.violations(_e["summary"]) == [] and not rs.needs_redo(_e) and "분할매수" not in _e["summary"])

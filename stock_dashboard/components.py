@@ -5134,6 +5134,10 @@ def render_ai_summary(item: dict) -> str:
         total = sent = 0
     if total and sent and sent < total:
         tag += f" · 앞 {sent}쪽만 읽음 (전체 {total}쪽)"
+    # 12/04: 추천 · 목표주가 문장을 뺀 요약이면 몇 줄 뺐는지 적음 (숨긴 것을 숨기지 않음)
+    dropped = report_summary.scrub(item.get("summary") or "")[1]
+    if dropped:
+        tag += f" · 추천 · 목표주가 문장 {dropped}줄 뺌"
     return (f'<div class="rp-ai"><span class="ai-tag">{tag}</span>'
             + "".join(parts) + "</div>")
 

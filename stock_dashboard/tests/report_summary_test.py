@@ -246,6 +246,59 @@ check("설정 — 쪽수 · 입력 토큰 상한", 5 <= config.SUMMARY_MAX_PAGES
 check("지시문 — 업종 비중 의견도 옮기지 않게", "비중" in rs.PROMPT)
 check("requirements 에 pypdf", "pypdf" in pathlib.Path("requirements.txt").read_text(encoding="utf-8"))
 
+print("\n=== 규칙 두 겹 (12/04) — 지시문 + 추천 · 목표주가 문장 빼기 ===")
+check("지시문 — 프로젝트 필수 규칙 넷: 원문만 · 쪽수 출처 · 추천 · 목표주가 · 단기 전망 금지 · 없으면 '확인 불가'",
+      "문서에 적힌 내용만" in rs.PROMPT and "쪽수" in rs.PROMPT and "목표주가" in rs.PROMPT
+      and "매수·매도 권유" in rs.PROMPT and "단기 전망" in rs.PROMPT and "주가 방향 예측" in rs.PROMPT
+      and rs.PROMPT.count("확인 불가") >= 2 and "리포트에 언급 없음" not in rs.PROMPT)
+BAD1 = ("핵심 주장\n- 반도체 주가 저점 판단은 밸류에이션에 집중해야 하며, PBR 1.03배 근방부터 단계적 분할매수를 "
+        "검토할 시점이라고 제시함 (1쪽)\n- 과거 저점 PBR 평균 0.94배 (1쪽)\n근거 숫자\n- 12MF BPS 173,079원 (1쪽)\n"
+        "가정 · 위험\n- 최근 멀티플 하향을 언급하며 목표주가 변경을 하지 않았다고 밝힘 (1쪽).")
+_v = rs.violations(BAD1)
+check("12/03 실제 위반 두 문장을 잡음 — 분할매수 · 목표주가",
+      [n for n, _l in _v] == ["매수 · 매도 권유", "목표주가"], str(_v))
+_sc, _nd = rs.scrub(BAD1)
+check("걸린 줄만 줄째 빼고, 줄이 다 빠진 묶음에는 안내 한 줄 — 다른 줄 · 줄머리는 그대로",
+      _nd == 2 and "분할매수" not in _sc and "목표주가" not in _sc and "- 과거 저점 PBR 평균 0.94배 (1쪽)" in _sc
+      and _sc.count("핵심 주장") == 1 and _sc.endswith(f"가정 · 위험\n- {rs.SCRUB_NOTE}")
+      and rs.scrub(_sc) == (_sc, 0), _sc)
+OKTXT = ("핵심 주장\n- HBM 매출 비중 확대로 DRAM 믹스 개선 (2쪽)\n- 외국인 순매수 3조원, 자사주 매수 · 소각 계획 (3쪽)\n"
+         "- 2027년 출하 목표가 상향됐다 (4쪽)\n- DRAM 계약가는 단기 조정 뒤 반등 (5쪽)\n- 11월 주가: 삼성전자 -21.8% (3쪽)\n"
+         "근거 숫자\n- 매수 대금이 아니라 설비투자 20조원 (6쪽)")
+check("사실 문장은 안 건드림 — 제품 비중 확대 · 순매수 · 출하 목표 · 가격 단기 조정 · 지나간 주가",
+      rs.violations(OKTXT) == [] and rs.scrub(OKTXT) == (OKTXT, 0))
+check("그 밖의 꼴 — 투자의견 · Buy 유지 · 업종 비중확대 · 최선호주 · TP · 적정주가 · 저가 매수",
+      all(rs.violations(f"핵심 주장\n- {x}") for x in (
+          "투자의견 매수를 유지 (1쪽)", "Buy 유지, 실적 상향 반영 (1쪽)", "업종 비중확대 의견 유지 (1쪽)",
+          "최선호주로 SK하이닉스 제시 (1쪽)", "TP 250,000원으로 상향 (1쪽)", "적정주가 30만원 (1쪽)",
+          "조정 시 매수 관점 유효 (1쪽)", "저가 매수 기회로 판단 (1쪽)")))
+check("줄머리는 보지 않음 — 리포트 제목에 낱말이 있어도 항목 줄만", rs.violations("목표주가 상향\n- 실적 상향 (1쪽)") == [])
+_e = rs.entry(rep("industry", "9"), BAD1, "m", {"pages_total": 5, "pages_sent": 5})
+check("저장할 때 뺌 — 저장된 글에는 걸린 줄이 없고, 그래서 다시 요약 대상이 아님(반복 비용 없음)",
+      rs.violations(_e["summary"]) == [] and not rs.needs_redo(_e) and "분할매수" not in _e["summary"])
+_old = {"summary": BAD1, "output_tokens": 544, "pages_sent": 4, "pages_total": 4, "at": 1}
+check("예전에 저장된 위반 요약은 다시 요약 대상 — 목록에 있으면 뽑힘 · 걸린 줄이 없으면 아님",
+      rs.needs_redo(_old) and not rs.needs_redo({**_old, "summary": OKTXT})
+      and [rs.key_of(r) for r in rs.targets({"산업": [rep("industry", "46906")]},
+                                            {"industry:46906": _old}, 5, 9)] == ["industry:46906"])
+_bl = rs.blocks(BAD1)
+check("그릴 때도 뺌 — 파일은 그대로 두고 화면 묶음에서만",
+      not any("분할매수" in x or "목표주가" in x for _h, xs in _bl for x in xs)
+      and [h for h, _ in _bl] == ["핵심 주장", "근거 숫자", "가정 · 위험"] and _bl[-1][1] == [rs.SCRUB_NOTE])
+import components as _ui_rs  # noqa: E402
+_card = _ui_rs.render_ai_summary(_old)
+check("카드 — 뺀 줄 수를 적고(숨긴 것을 숨기지 않음) 위반 문장은 안 보임 · 멀쩡한 요약엔 표시 없음",
+      "추천 · 목표주가 문장 2줄 뺌" in _card and "분할매수" not in _card and "목표주가 변경" not in _card
+      and "문장" not in _ui_rs.render_ai_summary({"summary": OKTXT, "model": "m"}).split("</span>")[0])
+check("주가 방향 예측은 세기만 — 빼지 않음",
+      len(rs.outlook_lines("핵심 주장\n- 연말 주가 조정이 예상된다고 언급 (1쪽)\n- 당분간 박스권 (1쪽)\n- 11월 주가 -21.8% (3쪽)")) == 2
+      and rs.scrub("핵심 주장\n- 연말 주가 조정이 예상된다고 언급 (1쪽)")[1] == 0)
+from tools import check_summaries as _cs  # noqa: E402
+_rp = _cs.report({"a:1": _old, "b:2": {"summary": OKTXT, "at": 10}, "c:3": {"summary": "핵심 주장\n- 숫자 없음", "at": 10}})
+check("점검 도구 — 걸린 줄 · 의심 줄 · 쪽수 없는 요약을 셈, since 로 새 요약만",
+      len(_rp["banned"]) == 2 and _rp["no_page"] == ["c:3"] and _rp["n"] == 3
+      and _cs.report({"a:1": _old, "b:2": {"summary": OKTXT, "at": 10}}, since=5)["banned"] == [])
+
 print("\n=== 이름 · 저장 · 대상 고르기 ===")
 check("이름 — 산업 / 종목", rs.key_of(rep("industry", "46967")) == "industry:46967"
       and rs.key_of(rep("company", "97570")) == "company:97570")

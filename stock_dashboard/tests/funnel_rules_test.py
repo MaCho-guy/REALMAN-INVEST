@@ -1097,10 +1097,75 @@ check("판 종목의 멈춘 지수(b == b0)를 판 날 종가 지수로 — 이�
       and _pf20b["pos"][0]["b"] == 100.0, str([p["b"] for p in _pf20["pos"]]))
 _pf21 = _cp17.deepcopy(_pf18)
 _pf21["events"].insert(0, ["2026-11-13 16:44", "kr", "stable", "A", "buy", "매수 10,000.00 — 등 품질 충족"])
-_ev = ui.render_paper(_pf21, "kr").split("pp-ev")[-1]
-check("기록 — 빈자리 채움 매수는 보이고 첫 매수는 안 보임",
-      "매수 — 빈자리 채움 매수" in _ev and "매수 10,000.00" not in _ev
-      and "논거 변경점 · 매도 · 빈자리 매수 기록" in _ev)
+# 12/04 — 기록을 거래 장부(매수 · 매도 전부) / 논거 변경점(등 변화)으로 나눔. 전에는 한 목록의 최근 10줄
+# ("빈자리 채움 매수는 보이고 첫 매수는 안 보임") — 이제 매수는 전부 거래 장부에, 변경점에는 매수 · 매도 없음
+_h21 = ui.render_paper(_pf21, "kr")
+_lg21 = _h21.split('class="pp-lg"')[-1]
+_tr21 = ui.paper_trades(_pf21, "kr")
+check("거래 장부 — 첫 매수 · 빈자리 채움 매수 · 매도가 전부 있고 최신이 위, 주수 · 금액은 계좌 장부와 같음",
+      "<b>거래 장부</b>" in _lg21 and [r["kind"] for r in _tr21].count("buy") == len(
+          [p for p in _pf21["pos"] if p["m"] == "kr"])
+      and any(r["kind"] == "sell" for r in _tr21)
+      and [r["when"] for r in _tr21] == sorted((r["when"] for r in _tr21), reverse=True)
+      and any(r["t"] == "C" and r["kind"] == "buy" and r["tag"] == "빈자리 채움"
+              and abs(r["q"] - 900.0) < 1e-6 for r in _tr21)
+      and "900.00주" in _lg21 and "빈자리 채움" in _lg21 and "수집기 계산" in _lg21,
+      str([(r["when"][5:], r["kind"], r["t"]) for r in _tr21]))
+check("등이 바뀐 기록이 없으면(매수 기록뿐) 논거 변경점 칸은 안 그림 — 매수는 거래 장부에",
+      'class="pp-ev"' not in _h21 and 'class="pp-lg-k buy">매수' in _lg21)
+_pf25 = {"pos": [
+    {"m": "kr", "track": "stable", "t": "A", "n": "가", "d0": "2026-11-13 16:44", "p0": 10000.0, "p": 11000.0,
+     "state": "hold", "l": {}, "b0": 100.0, "b": 100.0},
+    {"m": "kr", "track": "stable", "t": "B", "n": "나", "d0": "2026-11-13 16:44", "p0": 20000.0, "p": 18000.0,
+     "p1": 18000.0, "d1": "2026-12-04 06:43", "state": "sold", "why": "선행 EPS 90일 하향", "b0": 100.0, "b": 99.0},
+    {"m": "kr", "track": "stable", "t": "C", "n": "다", "d0": "2026-12-04 06:43", "p0": 5000.0, "p": 5000.0,
+     "state": "hold", "l": {}, "r": 1, "b0": 99.0, "b": 99.0},
+    {"m": "kr", "track": "growth", "t": "V", "n": "뺀것", "d0": "2026-11-13 16:44", "p0": 100.0, "p": 110.0,
+     "p1": 110.0, "d1": "2026-11-14 09:28", "state": "void", "why": "성장형 문턱 변경", "b0": 100.0, "b": 100.0},
+    {"m": "kr", "track": "growth", "t": "G", "n": "성장", "d0": "2026-11-14 09:28", "p0": 50.0, "p": 55.0,
+     "state": "hold", "l": {}, "b0": 100.0, "b": 100.0},
+    {"m": "us", "track": "stable", "t": "U", "n": "미국", "d0": "2026-11-13 16:44", "p0": 1.0, "p": 1.0,
+     "state": "hold", "l": {}}],
+    "events": [["2026-11-20 06:43", "kr", "stable", "A", "change", "타이밍 켜짐"],
+               ["2026-11-21 06:43", "kr", "stable", "A", "change", "타이밍 꺼짐"],
+               ["2026-11-22 06:43", "kr", "stable", "A", "change", "가격 충족→보통 · 타이밍 켜짐"],
+               ["2026-11-23 06:43", "kr", "stable", "B", "change", "선행 EPS 충족→보통"],
+               ["2026-11-24 06:43", "us", "stable", "U", "change", "타이밍 켜짐"],
+               ["2026-12-04 06:43", "kr", "stable", "B", "sell", "매도 18,000.00 (-10.0%) — 근거 깨짐"],
+               ["2026-12-04 06:43", "kr", "stable", "C", "buy", "빈자리 채움 매수 5,000.00 — 판 돈으로"]]}
+_tr25 = ui.paper_trades(_pf25, "kr")
+check("거래 장부 — 같은 회차는 매수가 매도 위(판 돈으로 삼) · 규칙 변경으로 뺀 종목은 '뺌' · 다른 시장 제외",
+      [(r["kind"], r["t"]) for r in _tr25][:2] == [("buy", "C"), ("sell", "B")]
+      and ("void", "V") in [(r["kind"], r["t"]) for r in _tr25] and all(r["t"] != "U" for r in _tr25)
+      and len(_tr25) == 7, str([(r["kind"], r["t"]) for r in _tr25]))
+_h25 = ui.render_paper(_pf25, "kr")
+_lg25, _ev25 = _h25.split('class="pp-lg"')[-1].split('class="pp-ev"')[0], _h25.split('class="pp-ev"')[-1]
+check("논거 변경점 — 매수 · 매도 줄은 없음(거래 장부로) · 제목에 안내",
+      "<b>논거 변경점</b>" in _ev25 and "빈자리 채움 매수" not in _ev25 and "매도 18,000.00" not in _ev25
+      and "매수 · 매도는 위 거래 장부" in _ev25)
+check("거래 장부 — 매도 줄에 수익률 · 손익 · 이유('근거 깨짐: …' · 뺀 것은 이유 그대로), 머리에 매수 5 · 매도 1 · 뺌 1",
+      "매수 5 · 매도 1 · 규칙 변경으로 뺌 1" in _lg25 and "-10.0%" in _lg25
+      and "근거 깨짐: 선행 EPS 90일 하향" in _lg25 and "· 성장형 문턱 변경" in _lg25
+      and "근거 깨짐: 성장형" not in _lg25
+      and "(손익 −" in _lg25 and 'pp-lg-k void">뺌' in _lg25 and "이전 거래" not in _lg25)
+check("논거 변경점 — 타이밍만 바뀐 줄(2건)은 접는 칸, 다른 등이 섞인 줄 · EPS 줄은 그대로 보임",
+      ui.paper_timing_only(_pf25["events"][0]) and not ui.paper_timing_only(_pf25["events"][2])
+      and not ui.paper_timing_only(_pf25["events"][5])
+      and "타이밍 켜짐 · 꺼짐 2건" in _ev25 and "(최근 2 / 2)" in _ev25
+      and _ev25.index("가격 충족→보통 · 타이밍 켜짐") < _ev25.index("<details")
+      and _ev25.index("<details") < _ev25.index("타이밍 꺼짐</li>"))
+_pf26 = _cp17.deepcopy(_pf25)
+_pf26["pos"] += [{"m": "kr", "track": "stable", "t": f"S{i}", "n": f"판{i}", "d0": "2026-11-13 16:44",
+                  "p0": 100.0, "p": 100.0, "p1": 100.0, "d1": f"2026-11-{15 + i} 06:43", "state": "sold",
+                  "why": "x", "b0": 100.0, "b": 100.0} for i in range(4)]
+_pf26["events"] = []
+_h26 = ui.render_paper(_pf26, "kr")
+check("거래 장부 — 8줄 넘으면 나머지는 '이전 거래 n건' 접는 칸(지우지 않음) · 변경 기록이 없으면 그 칸은 안 그림",
+      f"이전 거래 {len(ui.paper_trades(_pf26, 'kr')) - ui.PAPER_LEDGER_OPEN}건" in _h26
+      and _h26.count('class="pp-lg-row"') == len(ui.paper_trades(_pf26, "kr")) and 'class="pp-ev"' not in _h26)
+check("거래 장부 CSS · 빈 실험은 그대로 안 그림",
+      ".pp-lg-row" in _css_all and ".pp-lg-k" in _css_all and ui.render_paper({"pos": []}, "kr") == ""
+      and ui.render_paper(_pf25, "us").count('class="pp-lg-row"') == 1)
 # 11/17 저녁 — 사고팔 가격 = 그 회차 종가 날짜의 일봉 종가
 _tp = {("kr", "A"): 20800.0, ("kr", "B"): 100.0, ("kr", "C"): 50.0, ("us", "BRK.B"): 400.0}
 _tb = {"A": {"date": ["2026-11-12", "2026-11-13"], "close": [20500.0, 20750.0]},

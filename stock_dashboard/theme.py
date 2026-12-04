@@ -2120,6 +2120,17 @@ def build_rules() -> str:
   .dash-paper .pp-curve {{ display: block; width: 100%; max-width: 560px; height: auto; }}
   .dash-paper .pp-ev ul {{ margin: 0; padding-left: 1.1em; font-size: var(--fs-2); }}
   .dash-paper .pp-ev li {{ margin: 3px 0; }} .dash-paper .pp-ev li span {{ color: var(--dash-ink-muted); }}
+  /* 거래 장부 · 논거 변경점 나누기 (12/04) */
+  .dash-paper .pp-lg, .dash-paper .pp-ev {{ margin-top: 14px; }}
+  .dash-paper .pp-lg-list {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
+                            border-radius: var(--r-card); margin-top: 6px; }}
+  .dash-paper .pp-lg-row {{ padding: 7px 12px; border-top: 1px solid var(--dash-divider); }}
+  .dash-paper .pp-lg-row:first-child {{ border-top: 0; }}
+  .dash-paper .pp-lg-row .pp-top {{ flex-wrap: wrap; }}
+  .dash-paper .pp-lg-k {{ font-size: var(--fs-1); font-weight: 700; padding: 0 6px; border-radius: var(--r-pill);
+                         border: 1px solid var(--dash-border); color: var(--dash-ink); white-space: nowrap; }}
+  .dash-paper .pp-lg-k.sell, .dash-paper .pp-lg-k.void {{ background: var(--dash-raised); }}
+  .dash-paper .pp-lg-d {{ font-size: var(--fs-1); color: var(--dash-ink-2); font-variant-numeric: tabular-nums; }}
   /* 내 종목 기준 점검 (11/13) */
   .dash-hchecks {{ display: grid; gap: 6px; margin: 4px 0 12px; }}
   .hc-row {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);

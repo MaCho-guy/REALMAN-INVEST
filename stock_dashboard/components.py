@@ -6092,8 +6092,139 @@ def render_paper_curve(pts: list, bench_name: str, width: int = 340, height: int
     return f'<div class="pp-curve-box">{svg}{legend}</div>'
 
 
+#: 거래 장부 · 논거 변경점에서 먼저 보이는 줄 수 (나머지는 접는 칸)
+PAPER_LEDGER_OPEN = 8
+PAPER_CHANGES_OPEN = 10
+PAPER_TIMING_KEEP = 30
+
+
+def paper_trades(pf: dict, market: str) -> list[dict]:
+    """모의 매수 거래 장부의 줄 (12/04) — 종목 기록(pos) 하나에서 매수 한 줄, 팔았거나(sold)
+    규칙 변경으로 뺐으면(void) 매도 한 줄. 최신이 위, 같은 회차는 매수가 매도 위(판 돈으로 삼).
+    주수 · 금액은 화면의 종목 카드와 같은 장부(paper.shares) — 실험 금액 기준 소수 주."""
+    import paper  # noqa: PLC0415
+
+    rows = []
+    pos = pf.get("pos") or []
+    for track in ("stable", "growth"):
+        sh = paper.shares(pf, market, track)
+        for i, p in enumerate(pos):
+            if p.get("m") != market or p.get("track") != track:
+                continue
+            q = sh.get(i)
+            base = {"t": p["t"], "n": p.get("n") or p["t"], "track": track, "q": q}
+            rows.append({**base, "when": str(p.get("d0") or ""), "kind": "buy", "px": p.get("p0"),
+                         "tag": "빈자리 채움" if p.get("r") else ""})
+            if p.get("state") in ("sold", "void") and p.get("d1") and p.get("p1") is not None:
+                rows.append({**base, "when": str(p["d1"]), "px": p["p1"],
+                             "kind": "sell" if p["state"] == "sold" else "void",
+                             "ret": paper.ret(p), "p0": p.get("p0"), "tag": _paper_why(p)})
+    order = {"buy": 1, "sell": 0, "void": 0}
+    rows.sort(key=lambda r: (r["when"], order[r["kind"]]), reverse=True)
+    return rows
+
+
+def _paper_why(p: dict) -> str:
+    """거래 장부 매도 줄의 이유 글 — 판정으로 판 것은 예전 기록과 같은 '근거 깨짐: …',
+    대상 목록 이탈 · 규칙 변경으로 뺀 것은 이유 그대로."""
+    import paper  # noqa: PLC0415
+    why = str(p.get("why") or "")
+    if p.get("state") == "sold" and why and why != paper.GONE_WHY:
+        return f"근거 깨짐: {why}"
+    return why
+
+
+def _paper_ledger(pf: dict, market: str) -> str:
+    import paper  # noqa: PLC0415
+
+    rows = paper_trades(pf, market)
+    if not rows:
+        return ""
+    cur = "원" if market == "kr" else "$"
+    fmt = (lambda v: f"{v:,.0f}{cur}") if market == "kr" else (lambda v: f"{cur}{v:,.2f}")
+    money = (lambda v: f"{v:,.0f}원") if market == "kr" else (lambda v: f"${v:,.0f}")
+    word = {"buy": "매수", "sell": "매도", "void": "뺌"}
+
+    def one(r: dict) -> str:
+        px = float(r["px"])
+        amt = (f'<b>{r["q"]:,.2f}주</b> × {fmt(px)} = {money(r["q"] * px)}' if r.get("q")
+               else fmt(px))
+        right = ""
+        if r["kind"] != "buy":
+            rr = r.get("ret") or 0.0
+            cls = "up" if rr > 0.0005 else ("down" if rr < -0.0005 else "flat")
+            right = f'<span class="pp-r {cls}">{_pct(rr)}</span>'
+            if r.get("q") and r.get("p0"):
+                d = r["q"] * (px - float(r["p0"]))
+                amt += f' (손익 {"+" if d >= 0 else "−"}{money(abs(d))})'
+        tag = f' · {_esc(r["tag"])}' if r.get("tag") else ""
+        return (f'<div class="pp-lg-row"><div class="pp-top">'
+                f'<span class="pp-lg-k {r["kind"]}">{word[r["kind"]]}</span><b>{_esc(r["n"])}</b>'
+                f'<span class="pp-lg-d">{"안정형" if r["track"] == "stable" else "성장형"} · '
+                f'{_esc(r["when"][5:16])}</span>{right}</div>'
+                f'<div class="pp-sub">{amt}{tag}</div></div>')
+
+    nb = sum(1 for r in rows if r["kind"] == "buy")
+    ns = sum(1 for r in rows if r["kind"] == "sell")
+    nv = sum(1 for r in rows if r["kind"] == "void")
+    head = (f'<div class="pp-h"><b>거래 장부</b> · 매수 {nb} · 매도 {ns}'
+            + (f' · 규칙 변경으로 뺌 {nv}' if nv else "") + " (전부 · 최신이 위)</div>"
+            '<div class="pp-st">종목 기록에서 만든 장부 — 오래돼도 잘리지 않습니다. 주수 · 금액은 실험 금액 '
+            f'({money(paper.CAPITAL.get(market, 100))} · 묶음마다) 기준 소수 주, 가격은 그 '
+            '회차 종가, 수수료 · 세금 없음 · 수집기 계산</div>')
+    first = "".join(one(r) for r in rows[:PAPER_LEDGER_OPEN])
+    rest = rows[PAPER_LEDGER_OPEN:]
+    more = render_more(f"이전 거래 {len(rest)}건",
+                       f'<div class="pp-lg-list">{"".join(one(r) for r in rest)}</div>') if rest else ""
+    return f'<div class="pp-lg">{head}<div class="pp-lg-list">{first}</div>{more}</div>'
+
+
+def paper_timing_only(e) -> bool:
+    """변경 기록 한 줄이 '타이밍 켜짐 · 꺼짐' 뿐인가 — 타이밍은 후보 순서 맨 뒤에만 쓰는 꼬리표라
+    (판정 · 매도와 무관) 논거 변경점에서 접어 둡니다. 다른 등 변화가 섞인 줄은 아님."""
+    if len(e) < 6 or e[4] != "change":
+        return False
+    parts = [x.strip() for x in str(e[5]).split(" · ") if x.strip()]
+    return bool(parts) and all(x.startswith("타이밍 ") for x in parts)
+
+
+def _paper_changes(pf: dict, market: str) -> str:
+    ev = [e for e in pf.get("events", []) if e[1] == market and e[4] in ("change", "na", "reset")]
+    if not ev:
+        return ""
+    names = {p["t"]: p["n"] for p in pf.get("pos", [])}
+    kind = {"change": "변경", "na": "판정 불가", "reset": "규칙 변경"}
+
+    def lis(es) -> str:
+        return "".join(
+            f'<li><span>{_esc(str(e[0])[5:16])}</span> <b>{_esc(names.get(e[3], e[3]))}</b> '
+            f'({"안정형" if e[2] == "stable" else "성장형"}) · {kind.get(e[4], e[4])} — {_esc(e[5])}</li>'
+            for e in es)
+
+    main = [e for e in reversed(ev) if not paper_timing_only(e)]
+    timing = [e for e in reversed(ev) if paper_timing_only(e)]
+    body = ""
+    if main:
+        body += f"<ul>{lis(main[:PAPER_CHANGES_OPEN])}</ul>"
+        if main[PAPER_CHANGES_OPEN:]:
+            body += render_more(f"이전 변경 {len(main) - PAPER_CHANGES_OPEN}건",
+                                f"<ul>{lis(main[PAPER_CHANGES_OPEN:])}</ul>")
+    else:
+        body += '<div class="pp-st">등(품질 · 가격 · 선행 EPS)이 바뀐 기록이 아직 없습니다.</div>'
+    if timing:
+        body += render_more(
+            f"타이밍 켜짐 · 꺼짐 {len(timing)}건 — 순서 맨 뒤에만 쓰는 꼬리표라 접어 둠",
+            f"<ul>{lis(timing[:PAPER_TIMING_KEEP])}</ul>"
+            + (f'<div class="pp-st">최근 {PAPER_TIMING_KEEP}건만 보입니다.</div>'
+               if len(timing) > PAPER_TIMING_KEEP else ""))
+    return (f'<div class="pp-ev"><div class="pp-h"><b>논거 변경점</b> · 등이 바뀐 기록 (최근 '
+            f'{min(len(main), PAPER_CHANGES_OPEN)} / {len(main)}) — 매수 · 매도는 위 거래 장부</div>'
+            f'{body}</div>')
+
+
 def render_paper(pf: dict, market: str) -> str:
-    """모의 매수 실험 (11/13, paper.py) — 묶음(안정형 · 성장형)마다 요약 줄 + 종목 표 + 최근 변경점."""
+    """모의 매수 실험 (11/13, paper.py) — 묶음(안정형 · 성장형)마다 요약 줄 + 종목 표,
+    그 아래 거래 장부 · 논거 변경점(12/04)."""
     import paper  # noqa: PLC0415
 
     out = []
@@ -6142,7 +6273,7 @@ def render_paper(pf: dict, market: str) -> str:
                 f'{trade}<div class="pp-sub">같은 기간 시장 {_pct(paper.bench_ret(p))}</div>'
                 f'<div class="pp-st">{state}</div></div>')
         void_note = (f'<div class="pp-st">이전 규칙 묶음 {voided}종목은 규칙 변경으로 실험에서 뺌 — '
-                     '아래 기록에 남김</div>' if voided else "")
+                     "아래 거래 장부에 '뺌' 으로 남김</div>" if voided else "")
         # 누적수익률 (11/16) — 처음 100 에서 사고판 것까지 이어 계산. 다시 산 묶음은 평균과 다름
         nv = paper.nav(pf, market, track)
         cap = paper.CAPITAL.get(market, 100)
@@ -6176,19 +6307,12 @@ def render_paper(pf: dict, market: str) -> str:
                     + " (종목마다 산 날이 달라 위 누적과 다릅니다)</div>")
         out.append(hero + head + cum + chart + void_note
                    + f'<div class="pp-list">{"".join(rows)}</div>')
-    # 첫 매수는 종목 카드에 있으니 빼고, 빈자리 채움 매수(11/17 저녁)는 기록에 보임
-    ev = [e for e in pf.get("events", []) if e[1] == market
-          and (e[4] != "buy" or "빈자리" in str(e[5]))][-10:]
-    if ev:
-        names = {p["t"]: p["n"] for p in pf.get("pos", [])}
-        kind = {"change": "변경", "sell": "매도", "na": "판정 불가", "reset": "규칙 변경",
-                "buy": "매수"}
-        items = "".join(
-            f'<li><span>{_esc(str(e[0])[5:16])}</span> <b>{_esc(names.get(e[3], e[3]))}</b> '
-            f'({"안정형" if e[2] == "stable" else "성장형"}) · {kind.get(e[4], e[4])} — {_esc(e[5])}</li>'
-            for e in reversed(ev))
-        out.append(f'<div class="pp-ev"><div class="pp-h"><b>논거 변경점 · 매도 · 빈자리 매수 기록</b> (최근 '
-                   f'{len(ev)})</div><ul>{items}</ul></div>')
+    # 12/04(사용자 "모의매수는 진행사항 따로 기록" → "제안대로 진행해줘"): 기록을 둘로 나눔 —
+    # 거래 장부(매수 · 매도 전부, 종목 기록 pos 에서 만들어 오래돼도 안 잘림) / 논거 변경점(등이 바뀐
+    # 기록 — 타이밍 켜짐 · 꺼짐만 있는 줄은 접어 둠). 전에는 한 목록의 최근 10줄이라 타이밍 줄에 밀렸음
+    if out:
+        out.append(_paper_ledger(pf, market))
+        out.append(_paper_changes(pf, market))
     return f'<div class="dash-paper">{"".join(out)}</div>' if out else ""
 
 

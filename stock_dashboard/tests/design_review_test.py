@@ -122,6 +122,61 @@ check("폰 머리 — 머리띠 누름 통과 · ⋮ 만 눌림 · 위 여백 12
 check("폰 — 섹터 강세 칩 숨김 (막대만) · 넓은 화면 규칙은 그대로",
       ".heat-sum { display: none !important; }" in _rev and ".heat-sum { display: grid" in _css)
 
+print("\n=== 12/08 3차 — 값 · 이름표 · 경고색 · 줄바꿈 · 숫자 ===")
+import re as _re  # noqa: E402
+_rules = theme.build_rules() + theme.build_review_rules()
+check("후보 카드 — 이름표 흐린 회색 500 · 값 검정",
+      ".ic-l { font-weight: 500; color: var(--dash-ink-muted); }" in _rev
+      and ".ic-note { color: var(--dash-ink); }" in _rev)
+check("모의 매수 금액 줄 · 거래 장부 · 차트 위치 값 · 차트 상태 = 검정",
+      ".dash-paper .pp-amt" in _rev and ".cp-v" in _rev and ".hd-chart { color: var(--dash-ink); }" in _rev)
+check("본문 낱말 단위 줄바꿈 (break-word — 표 칸 폭 계산엔 영향 없음)",
+      '[data-testid="stMain"] { word-break: keep-all; overflow-wrap: break-word; }' in _rev)
+check("숫자 자릿수 맞춤", '[data-testid="stMain"] { font-variant-numeric: tabular-nums; }' in _rev)
+_pal = theme.PALETTE["light"]
+check("경고색 토큰", _pal.get("alert") == "#a9410a" and "--dash-alert: #a9410a" in _css)
+
+
+def _hue(h):
+    import colorsys
+    h = h.lstrip("#")
+    return colorsys.rgb_to_hsv(*(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)))[0] * 360
+
+
+check("경고색은 상승 적색과 색상 15° 이상 다름",
+      abs(_hue(_pal["alert"]) - _hue(_pal["up_kr"])) >= 15,
+      f"{_hue(_pal['alert']):.0f}° vs {_hue(_pal['up_kr']):.0f}°")
+_ALERT_SEL = (".dash-sig-chip.now", ".dash-signal.now", ".dash-sig-sev.now", ".dash-macro.hit",
+              ".dash-macro-meta .late", ".dash-verdict-band.attention", ".dash-srow.alert",
+              ".dash-vix.inverted", ".dash-vix-struct.inverted", ".dash-brief-line.hot .dash-brief-topic",
+              ".hd-sig.now", ".hd-cyc b.cyc-chip.p4", ".dash-phase .ph-status.rejudge",
+              ".dash-phase .ph-track.p4", ".dash-phase .ph-old", ".dash-phase-cl tr.diff td",
+              ".dash-phase-cl .cl-diff", ".dash-phase .ph-inv.hot", ".dash-phase-hist .hi-st.rejudge",
+              ".dash-bt .bt-pk span.lag", ".tl-row.now", ".dash-phase .ph-alert", ".dash-check-warn",
+              ".dash-demo-banner", ".dash-demo-tag")
+_bad = []
+for _sel in _ALERT_SEL:
+    for _m in _re.finditer(_re.escape(_sel) + r"\s*\{([^}]*)\}", _rules):
+        if "--dash-up" in _m.group(1):
+            _bad.append(_sel)
+check("가격 방향이 아닌 경고에 상승색(--dash-up) 0곳", not _bad, str(_bad))
+check("'지금' 칩 경고색 채움",
+      ".dash-sig-chip.now, .hd-sig.now, .dash-srow.alert .dash-srow-chip {" in _rev
+      and "background: var(--dash-alert)" in _rev)
+check("가격 색은 그대로 (상승 · 하락 칸)",
+      ".dash-delta.up   {{ color: var(--dash-up); }}".replace("{{", "{").replace("}}", "}") in _rules
+      or ".dash-delta.up" in _rules)
+_tb = ('<div class="dash-table-wrap"><table class="dash-table"><thead><tr><th>종목</th><th>현재가</th><th>등락</th><th>차트 상태</th>'
+       '</tr></thead><tbody><tr><td>삼성전자</td><td>71,500</td><td>-1.6%</td>'
+       '<td>음운 · 이평 20일선 상향 돌파 · CCI 과매수 진입</td></tr></tbody></table></div>')
+_st = ui.stack_tables(_tb)
+check("카드형 표 — 긴 값 칸만 data-t (숫자 칸은 아님)",
+      _st.count('data-t="1"') == 1 and 'data-l="차트 상태"' in _st
+      and _re.search(r'data-t="1" data-l="차트 상태"', _st) is not None, _st[:400])
+check("data-t 칸 폰에서 왼쪽 정렬", "table.dash-stk2 td[data-t]:not(.mk):not(.hd-sigs) { text-align: left !important; }" in _rev)
+check("변화 감지 이모지 숨김 (HTML 은 그대로)", ".dash-sig-icon { display: none; }" in _rev
+      and "dash-sig-icon" in open("components.py", encoding="utf-8").read())
+
 print()
 if FAILS:
     print(f"실패 {len(FAILS)}개: {FAILS}")

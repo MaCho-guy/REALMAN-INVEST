@@ -55,6 +55,10 @@ PALETTE: dict[Mode, dict[str, str]] = {
         "up_us": "#13693a",
         "down_us": "#c02a29",
         "flat": "#5f666e",
+        # 경고(가격 방향이 아닌 '지금 확인 · 재판정 · 갱신 필요' 같은 알림) — 12/08 디자인 점검:
+        # 전에는 상승 적색(--dash-up)을 같이 써서 '▲ +2.8%' 와 '지금 확인' 이 같은 색이었습니다.
+        # 상승 적색과 색상 차이 20° · 모든 바탕에서 명암비 5.0 이상.
+        "alert": "#a9410a",
         # 상태 배지
         "badge_live": "#13693a",
         "badge_pre": "#835f00",
@@ -170,6 +174,7 @@ def build_vars(convention: str, scope: str = ":root") -> str:
     --dash-up: {up};
     --dash-down: {down};
     --dash-flat: {flat};
+    --dash-alert: {p["alert"]};
     --dash-badge-live: {p["badge_live"]};
     --dash-badge-pre: {p["badge_pre"]};
     --dash-badge-post: {p["badge_post"]};
@@ -584,7 +589,7 @@ def build_rules() -> str:
     font-size: var(--fs-3); font-weight:650; padding:4px 11px; border-radius: var(--r-pill);
     border:1px solid currentColor;
   }}
-  .dash-sig-chip.now  {{ color:var(--dash-up); }}
+  .dash-sig-chip.now  {{ color:var(--dash-alert); }}
   .dash-sig-chip.week {{ color:var(--dash-badge-pre); }}
   .dash-sig-chip.fyi  {{ color:var(--dash-ink-muted); }}
 
@@ -698,7 +703,7 @@ def build_rules() -> str:
     border-radius: var(--r-card); padding:13px 16px; margin-bottom:10px;
     font-family:{FONT_STACK};
   }}
-  .dash-signal.now  {{ border-left-color:var(--dash-up); }}
+  .dash-signal.now  {{ border-left-color:var(--dash-alert); }}
   .dash-signal.week {{ border-left-color:var(--dash-badge-pre); }}
   .dash-signal.fyi  {{ border-left-color:var(--dash-ink-muted); }}
 
@@ -712,7 +717,7 @@ def build_rules() -> str:
     margin-left:auto; font-size: var(--fs-2); font-weight:700;
     padding:1px 7px; border-radius: var(--r-inner); border:1px solid currentColor;
   }}
-  .dash-sig-sev.now  {{ color:var(--dash-up); }}
+  .dash-sig-sev.now  {{ color:var(--dash-alert); }}
   .dash-sig-sev.week {{ color:var(--dash-badge-pre); }}
   .dash-sig-sev.fyi  {{ color:var(--dash-ink-muted); }}
 
@@ -894,7 +899,7 @@ def build_rules() -> str:
     border-radius: var(--r-card); padding: 12px 14px 10px;
     font-family: {FONT_STACK};
   }}
-  .dash-macro.hit {{ border-color: var(--dash-up); }}
+  .dash-macro.hit {{ border-color: var(--dash-alert); }}
   .dash-macro-name {{
     font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
     display: flex; align-items: baseline; gap: 6px;
@@ -916,7 +921,7 @@ def build_rules() -> str:
     font-size: var(--fs-2); color: var(--dash-ink-muted); margin-top: 3px;
     font-variant-numeric: tabular-nums;
   }}
-  .dash-macro-meta .late {{ color: var(--dash-up); font-weight: 600; }}
+  .dash-macro-meta .late {{ color: var(--dash-alert); font-weight: 600; }}
   .dash-macro-why {{
     font-size: var(--fs-2); color: var(--dash-ink-muted); line-height: 1.5;
     margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--dash-divider);
@@ -927,12 +932,12 @@ def build_rules() -> str:
      데모 데이터가 그럴듯해서 실제 값과 구분이 안 되는 문제가 있었습니다. */
   .dash-demo-banner {{
     background: var(--dash-raised);
-    border: 1px solid var(--dash-up); border-left-width: 3px;
+    border: 1px solid var(--dash-alert); border-left-width: 3px;
     border-radius: var(--r-card); padding: 11px 14px; margin: 0 0 14px;
     font-family: {FONT_STACK};
   }}
   .dash-demo-banner .db-title {{
-    font-size: var(--fs-4); font-weight: 700; color: var(--dash-up);
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-alert);
   }}
   .dash-demo-banner .db-body {{
     font-size: var(--fs-3); color: var(--dash-ink-2); line-height: 1.6;
@@ -941,7 +946,7 @@ def build_rules() -> str:
   .dash-demo-tag {{
     display: inline-block; font-size: var(--fs-1); font-weight: 700;
     letter-spacing: .04em; padding: 1px 5px; border-radius: var(--r-chip);
-    border: 1px solid var(--dash-up); color: var(--dash-up);
+    border: 1px solid var(--dash-alert); color: var(--dash-alert);
     vertical-align: 2px; margin-left: 6px;
   }}
 
@@ -952,7 +957,7 @@ def build_rules() -> str:
     border-radius: var(--r-card); padding: 13px 15px; margin: 2px 0 14px;
     font-family: {FONT_STACK};
   }}
-  .dash-verdict-band.attention {{ border-left-color: var(--dash-up); }}
+  .dash-verdict-band.attention {{ border-left-color: var(--dash-alert); }}
   .dash-verdict-band .vb-main {{
     font-size: var(--fs-6); font-weight: 650; color: var(--dash-ink);
     line-height: 1.45;
@@ -966,14 +971,14 @@ def build_rules() -> str:
     background: var(--dash-surface); border: 1px solid var(--dash-border);
     border-radius: var(--r-card); font-family: {FONT_STACK};
   }}
-  .dash-srow.alert {{ border-color: var(--dash-up); }}
+  .dash-srow.alert {{ border-color: var(--dash-alert); }}
   .dash-srow-chip {{
     font-size: var(--fs-1); font-weight: 650; text-align: center;
     padding: 3px 0; border-radius: var(--r-inner); white-space: nowrap;
     border: 1px solid var(--dash-border); color: var(--dash-ink-muted);
   }}
   .dash-srow.alert .dash-srow-chip {{
-    border-color: var(--dash-up); color: var(--dash-up);
+    border-color: var(--dash-alert); color: var(--dash-alert);
   }}
   .dash-srow.watch .dash-srow-chip {{ color: var(--dash-ink); }}
   .dash-srow-title {{
@@ -1050,14 +1055,14 @@ def build_rules() -> str:
     border-radius: var(--r-card); padding: 13px 15px 11px; margin: 4px 0 16px;
     font-family: {FONT_STACK};
   }}
-  .dash-vix.inverted {{ border-color: var(--dash-up); }}
+  .dash-vix.inverted {{ border-color: var(--dash-alert); }}
   .dash-vix-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }}
   .dash-vix-spot {{
     font-size: var(--fs-9); font-weight: 650; color: var(--dash-ink);
     font-variant-numeric: tabular-nums; line-height: 1;
   }}
   .dash-vix-struct {{ font-size: var(--fs-5); font-weight: 650; color: var(--dash-ink); }}
-  .dash-vix-struct.inverted {{ color: var(--dash-up); }}
+  .dash-vix-struct.inverted {{ color: var(--dash-alert); }}
   .dash-vix-pct {{
     font-size: var(--fs-2); color: var(--dash-ink-muted); margin-left: auto;
     font-variant-numeric: tabular-nums; text-align: right;
@@ -1262,7 +1267,7 @@ def build_rules() -> str:
     line-height: 1.5; margin-top: -2px;
   }}
   .dash-check-warn {{
-    grid-column: 2 / -1; font-size: var(--fs-2); color: var(--dash-up);
+    grid-column: 2 / -1; font-size: var(--fs-2); color: var(--dash-alert);
     line-height: 1.5; margin-top: 1px;
   }}
   .dash-prov {{
@@ -1307,7 +1312,7 @@ def build_rules() -> str:
     font-size: var(--fs-4); line-height: 1.6; color: var(--dash-ink-2);
   }}
   .dash-brief-line.warm .dash-brief-text {{ color: var(--dash-ink); }}
-  .dash-brief-line.hot .dash-brief-topic {{ color: var(--dash-up); }}
+  .dash-brief-line.hot .dash-brief-topic {{ color: var(--dash-alert); }}
   .dash-brief-line.hot .dash-brief-text {{
     color: var(--dash-ink); font-weight: 550;
   }}
@@ -1772,7 +1777,7 @@ def build_rules() -> str:
   .dash-sgrid .dash-srow.quiet, .dash-sgrid .dash-srow.unknown {{ background: transparent; }}
   .dash-sgrid .dash-srow.quiet .dash-srow-head {{ color: var(--dash-ink-2);
                                                font-weight: 550; }}
-  .dash-sgrid .dash-srow.alert {{ border-left: 3px solid var(--dash-up); }}
+  .dash-sgrid .dash-srow.alert {{ border-left: 3px solid var(--dash-alert); }}
   .dash-sgrid .dash-srow.watch {{ border-left: 3px solid var(--dash-accent); }}
   @media (max-width: 760px) {{
     .dash-sgrid {{ grid-template-columns: 1fr; }}
@@ -1832,7 +1837,7 @@ def build_rules() -> str:
   .hd-sig {{ display: inline-block; font-size: var(--fs-1); font-weight: 650;
             padding: 2px 8px; border-radius: var(--r-pill); margin-left: 4px;
             border: 1px solid var(--dash-border); color: var(--dash-ink-muted); }}
-  .hd-sig.now {{ border-color: var(--dash-up); color: var(--dash-up); }}
+  .hd-sig.now {{ border-color: var(--dash-alert); color: var(--dash-alert); }}
   .hd-sig.soon {{ border-color: var(--dash-accent); color: var(--dash-accent); }}
 
   /* ── 사이클 국면 (2026-11-16) ──────────────────────────────────────
@@ -1844,7 +1849,7 @@ def build_rules() -> str:
               border: 1px solid var(--dash-border); color: var(--dash-ink-2);
               white-space: nowrap; }}
   .hd-cyc b.cyc-chip.p3 {{ border-color: var(--dash-accent); color: var(--dash-accent); }}
-  .hd-cyc b.cyc-chip.p4 {{ border-color: var(--dash-up); color: var(--dash-up); }}
+  .hd-cyc b.cyc-chip.p4 {{ border-color: var(--dash-alert); color: var(--dash-alert); }}
   .hd-cyc b.cyc-via, .hd-cyc b.cyc-stale {{ border-style: dashed; color: var(--dash-ink-muted);
                                           font-weight: 500; }}
 
@@ -1857,12 +1862,12 @@ def build_rules() -> str:
                            border-radius: var(--r-pill); border: 1px solid var(--dash-border);
                            color: var(--dash-ink-2); }}
   .dash-phase .ph-status.watch {{ border-color: var(--dash-accent); color: var(--dash-accent); }}
-  .dash-phase .ph-status.rejudge {{ border-color: var(--dash-up); color: var(--dash-up); }}
+  .dash-phase .ph-status.rejudge {{ border-color: var(--dash-alert); color: var(--dash-alert); }}
   .dash-phase .ph-lit {{ font-size: var(--fs-2); color: var(--dash-ink-muted);
                         font-variant-numeric: tabular-nums; }}
   .dash-phase .ph-alert {{ margin-top: var(--sp-2); padding: 6px 10px; font-size: var(--fs-3);
-                          border-left: 3px solid var(--dash-up); color: var(--dash-ink);
-                          background: color-mix(in srgb, var(--dash-up) 7%, transparent);
+                          border-left: 3px solid var(--dash-alert); color: var(--dash-ink);
+                          background: color-mix(in srgb, var(--dash-alert) 7%, transparent);
                           border-radius: var(--r-chip); }}
   .dash-phase .ph-overall {{ margin-top: var(--sp-2); font-size: var(--fs-3); color: var(--dash-ink-2); }}
   .dash-phase .ph-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -1870,12 +1875,12 @@ def build_rules() -> str:
   .dash-phase .ph-track {{ border: 1px solid var(--dash-border); border-radius: var(--r-inner);
                           padding: 8px 10px; min-width: 0; background: var(--dash-raised); }}
   .dash-phase .ph-track.p3 {{ border-color: var(--dash-accent); }}
-  .dash-phase .ph-track.p4 {{ border-color: var(--dash-up); }}
+  .dash-phase .ph-track.p4 {{ border-color: var(--dash-alert); }}
   .dash-phase .ph-tname {{ font-size: var(--fs-2); color: var(--dash-ink-muted); font-weight: 600; }}
   .dash-phase .ph-tphase {{ font-size: var(--fs-7); font-weight: 750; color: var(--dash-ink); line-height: 1.3; }}
   .dash-phase .ph-tphase span {{ font-size: var(--fs-4); font-weight: 650; margin-left: 2px; }}
   .dash-phase .ph-track.p3 .ph-tphase {{ color: var(--dash-accent); }}
-  .dash-phase .ph-track.p4 .ph-tphase {{ color: var(--dash-up); }}
+  .dash-phase .ph-track.p4 .ph-tphase {{ color: var(--dash-alert); }}
   .dash-phase .ph-mark {{ display: inline-block; margin-left: 6px; font-size: var(--fs-1);
                          font-weight: 700; padding: 0 6px; border-radius: var(--r-chip);
                          border: 1px solid var(--dash-accent); color: var(--dash-accent);
@@ -1888,7 +1893,7 @@ def build_rules() -> str:
                           padding: 0 6px; margin-right: 6px; border-radius: var(--r-chip);
                           border: 1px solid var(--dash-border); color: var(--dash-ink-muted); }}
   .dash-phase .ph-when {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
-  .dash-phase .ph-old {{ font-size: var(--fs-2); font-weight: 650; color: var(--dash-up); }}
+  .dash-phase .ph-old {{ font-size: var(--fs-2); font-weight: 650; color: var(--dash-alert); }}
   .dash-phase .ph-foot {{ margin-top: var(--sp-2); font-size: var(--fs-1); color: var(--dash-ink-muted); }}
 
   .dash-phase-cl table {{ width: 100%; border-collapse: collapse; font-size: var(--fs-3); }}
@@ -1898,9 +1903,9 @@ def build_rules() -> str:
   .dash-phase-cl th:nth-child(3), .dash-phase-cl td:nth-child(3),
   .dash-phase-cl th:nth-child(4), .dash-phase-cl td:nth-child(4) {{ min-width: 64px; width: 22%; }}
   .dash-phase-cl td.cl-n {{ color: var(--dash-ink-muted); width: 22px; text-align: center; }}
-  .dash-phase-cl tr.diff td {{ background: color-mix(in srgb, var(--dash-up) 7%, transparent); }}
+  .dash-phase-cl tr.diff td {{ background: color-mix(in srgb, var(--dash-alert) 7%, transparent); }}
   .dash-phase-cl .cl-sub {{ font-size: var(--fs-2); color: var(--dash-ink-muted); margin-top: 2px; }}
-  .dash-phase-cl .cl-diff {{ font-size: var(--fs-1); font-weight: 700; color: var(--dash-up); margin-top: 2px; }}
+  .dash-phase-cl .cl-diff {{ font-size: var(--fs-1); font-weight: 700; color: var(--dash-alert); margin-top: 2px; }}
   .dash-phase-cl .cl-st {{ white-space: nowrap; font-weight: 650; color: var(--dash-ink-2); }}
   .dash-phase-cl .cl-st.lit {{ color: var(--dash-accent); }}
   .dash-phase-cl .cl-st.unknown {{ color: var(--dash-ink-muted); font-weight: 500; }}
@@ -1920,7 +1925,7 @@ def build_rules() -> str:
                          font-size: var(--fs-1); color: var(--dash-ink-2); line-height: 1.35; }}
   .dash-phase .ph-inv span {{ font-weight: 700; color: var(--dash-ink-muted); margin-right: 2px; }}
   .dash-phase .ph-inv em {{ font-style: normal; color: var(--dash-ink-muted); }}
-  .dash-phase .ph-inv.hot {{ color: var(--dash-up); }}
+  .dash-phase .ph-inv.hot {{ color: var(--dash-alert); }}
 
   /* 판정 이력 · 백테스트 · 하이퍼스케일러 CapEx · 트랙별 재고 — 같은 표 모양 */
   .dash-phase-hist, .dash-bt, .dash-capex, .dash-trackinv, .dash-customs {{ margin: var(--sp-2) 0 var(--sp-3); }}
@@ -1945,12 +1950,12 @@ def build_rules() -> str:
       border-bottom: 1px solid var(--dash-divider); padding-top: 0; }}
   .dash-phase-hist .hi-st {{ white-space: nowrap; font-size: var(--fs-2); font-weight: 650; }}
   .dash-phase-hist .hi-st.watch {{ color: var(--dash-accent); }}
-  .dash-phase-hist .hi-st.rejudge {{ color: var(--dash-up); }}
+  .dash-phase-hist .hi-st.rejudge {{ color: var(--dash-alert); }}
   .dash-bt td.bt-r {{ min-width: 150px; }}
   .dash-bt tr.cur td {{ background: color-mix(in srgb, var(--dash-accent) 6%, transparent); }}
   .dash-bt .bt-pk span {{ display: inline-block; min-width: 18px; font-variant-numeric: tabular-nums; }}
   .dash-bt .bt-pk span.lead {{ color: var(--dash-accent); font-weight: 750; }}
-  .dash-bt .bt-pk span.lag {{ color: var(--dash-up); font-weight: 650; }}
+  .dash-bt .bt-pk span.lag {{ color: var(--dash-alert); font-weight: 650; }}
   .dash-phase-hist td {{ white-space: nowrap; }}
   .dash-phase-hist tr.hi-note td {{ white-space: normal; }}
   .dash-bt td, .dash-capex td {{ white-space: nowrap; }}
@@ -2274,7 +2279,7 @@ def build_rules() -> str:
             border-top: 1px solid var(--dash-divider);
             border-left: 3px solid transparent; }}
   .tl-row:first-child {{ border-top: none; }}
-  .tl-row.now {{ border-left-color: var(--dash-up); }}
+  .tl-row.now {{ border-left-color: var(--dash-alert); }}
   .tl-row .dash-sig-chip {{ justify-self: start; white-space: nowrap; }}
   .tl-title {{ font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
               line-height: 1.4; }}
@@ -4068,6 +4073,35 @@ def build_review_rules() -> str:
     .heat-sum { display: none !important; }
     .dash-verdict-band .vb-sub.vb-names { display: none; }
   }
+
+  /* ══ 12/08 디자인 3차 (사용자 "제안대로 진행해줘") ═══════════════════════════════
+     ① 값보다 이름표가 진하던 것 — 후보 · 깔때기 카드에서 '품질 · 가격 · 선행 EPS' 이름표는
+        검정 700, 종목마다 다른 값은 회색 400 이었습니다(후보 화면 글자의 68% 가 회색).
+        값 = 검정, 이름표 · 보조 줄 = 흐린 회색. 같은 문제의 모의 매수 금액 줄 · 거래 장부 ·
+        차트 위치 값 · 내 종목 차트 상태도 값 쪽을 검정으로. 글자 크기는 그대로. */
+  .ic-l { font-weight: 500; color: var(--dash-ink-muted); }
+  .ic-note { color: var(--dash-ink); }
+  .ic-om, .pk-code { color: var(--dash-ink-muted); }
+  .dash-paper .pp-amt, .dash-paper .pp-lg-row .pp-sub { color: var(--dash-ink); }
+  .dash-cpos .cp-v, .cp-row .cp-v { color: var(--dash-ink); }
+  .hd-chart { color: var(--dash-ink); }
+
+  /* ② 한국어는 낱말 단위로 줄바꿈 — 전에는 '여 / 유' 처럼 낱말 가운데서 꺾였습니다
+     (11/17 설명 문구에만 넣었던 규칙을 본문 전체로). 띄어쓰기 없이 긴 낱말
+     (공시 제목 등)은 칸을 넘을 때만 꺾입니다(break-word — 표 칸 폭 계산에는 영향 없음). */
+  [data-testid="stMain"] { word-break: keep-all; overflow-wrap: break-word; }
+
+  /* ③ 경고 — '지금' 단계 칩은 경고색으로 채움 (빨강 · 파랑은 가격 방향에만) */
+  .dash-sig-chip.now, .hd-sig.now, .dash-srow.alert .dash-srow-chip {
+    background: var(--dash-alert); border-color: var(--dash-alert); color: #ffffff; }
+
+  /* ⑦ 숫자 자릿수 맞춤 · 카드형 표의 긴 값은 왼쪽 정렬 · 변화 감지 이모지 숨김
+     (OS 마다 그림이 다르고, 같은 뜻이 바로 아래 제목 줄에 글로 있음) */
+  [data-testid="stMain"] { font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) {
+    table.dash-stk2 td[data-t]:not(.mk):not(.hd-sigs) { text-align: left !important; }
+  }
+  .dash-sig-icon { display: none; }
 
   /* ── ⑤ 요약 상태 칩 — 좌우 여백 (전에는 0 이라 '볼 것 있음' 이 테두리에 닿거나 넘침) ── */
   .dash-srow { grid-template-columns: auto 1fr; }

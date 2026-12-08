@@ -1716,7 +1716,7 @@ check_true("테마는 한 벌뿐", list(_th_c.PALETTE) == ["light"],
            f"{list(_th_c.PALETTE)} — 두 벌이면 한쪽만 깨집니다")
 _FG = ("ink", "ink_secondary", "ink_muted", "accent", "up_kr", "down_kr",
        "up_us", "down_us", "badge_pre", "badge_post", "badge_live",
-       "badge_error", "flat", "badge_closed")
+       "badge_error", "flat", "badge_closed", "alert")
 _BG = ("page", "surface", "surface_raised")
 _pal = _th_c.PALETTE["light"]
 _worst = min((_contrast(_pal[f], _pal[b]), f, b) for b in _BG for f in _FG)

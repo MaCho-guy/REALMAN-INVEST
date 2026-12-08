@@ -2495,7 +2495,7 @@ def render_vix_curve(state, *, width: int = 520, height: int = 128) -> str:
         return pad_t + ph * (y_max - v) / (y_max - y_min)
 
     xs = [pad_l + pw * i / max(len(pts) - 1, 1) for i in range(len(pts))]
-    stroke = "var(--dash-up)" if state.is_inverted else "var(--dash-ink)"
+    stroke = "var(--dash-alert)" if state.is_inverted else "var(--dash-ink)"  # 역전 = 경고(12/08)
 
     parts = [
         f'<svg class="dash-vix-curve" viewBox="0 0 {width} {height}" '
@@ -5529,6 +5529,8 @@ _STK_TD = re.compile(r"<td\b([^>]*)>")
 _STK_TDFULL = re.compile(r"<td\b([^>]*)>(.*?)</td>", re.S)
 #: 폰 카드에서 두 칸씩 나란히 둘 '짧은 칸' 기준 (머리글 + 값 글자 수, 11/13 18:25)
 STK_SHORT = 16
+#: 값 글이 이 길이 이상이면 폰 카드에서 왼쪽 정렬 (td[data-t], 12/08)
+STK_TEXT = 20
 _STK_TAG = re.compile(r"<[^>]+>")
 _STK_SPAN = re.compile(r"colspan=[\"']?(\d+)")
 
@@ -5585,6 +5587,10 @@ def stack_tables(markup: str) -> str:
                 if short:
                     n_short += 1
                     attrs += ' data-s="1"'          # 클래스는 건드리지 않음 (테스트 · CSS 가 기대)
+                elif not first and len(text) >= STK_TEXT:
+                    # 12/08: 값 자체가 긴 글(차트 상태 등)은 폰에서 왼쪽 정렬 — 오른쪽 정렬로
+                    # 두 줄이 되면 둘째 줄이 오른쪽 끝에 매달렸습니다. 숫자 칸은 짧아 해당 없음.
+                    attrs += ' data-t="1"'
                 return f'<td{attrs} data-l="{label}">{inner}</td>'
 
             return rm.group(1) + _STK_TDFULL.sub(cell, rm.group(2)) + rm.group(3)

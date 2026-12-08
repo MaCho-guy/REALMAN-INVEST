@@ -6046,6 +6046,70 @@ def _pct(v) -> str:
     return "—" if v is None else f"{v * 100:+.1f}%"
 
 
+def _pp_pt(v) -> str:
+    """%p 글 — 소수(0.012) → '+1.2%p'."""
+    return "—" if v is None else f"{v * 100:+.1f}%p"
+
+
+def picks_eval_headline(res_m: dict, h: str) -> str:
+    """후보 성과 검증 맨 위 한 줄 (HTML) — 결과가 없으면 남은 거래일, 있으면 짝 비교."""
+    import picks_eval  # noqa: PLC0415
+
+    v = ((res_m or {}).get("h") or {}).get(h) or {}
+    if not v.get("mature"):
+        need = v.get("need") or 0
+        return (f"<b>{h}거래일 결과는 아직 없습니다</b> — 첫 출발일({_esc(res_m.get('first') or '—')})부터 "
+                f"{need}거래일 더 필요" if need else f"<b>{h}거래일 결과가 없습니다</b>")
+    g = v.get("g") or {}
+    bits = []
+    for a, b, label in picks_eval.KEY_PAIRS:
+        gap = picks_eval.pair_gap(v, a, b)
+        if gap is not None:
+            bits.append(f"{label} <b>{_pp_pt(gap)}</b>")
+    head = (f"<b>{h}거래일 뒤</b> 후보 · 안정형은 시장보다 <b>{_pp_pt(g['s']['exc'])}</b>"
+            if "s" in g else f"<b>{h}거래일 뒤</b>")
+    return head + (" · " + " · ".join(bits) if bits else "") + f" (출발일 {v['mature']}일)"
+
+
+def render_picks_eval(res_m: dict, market: str, h: str) -> str:
+    """후보 성과 검증 카드 (12/08, picks_eval.py) — 묶음마다 시장 대비 · 수익률 · 이긴 비율 · 표본.
+
+    res_m: picks_eval.json 의 "kr" · "us" 칸. h: "5" · "10" · "20". 결과가 없으면 빈 글."""
+    import picks_eval  # noqa: PLC0415
+
+    v = ((res_m or {}).get("h") or {}).get(h) or {}
+    g = v.get("g") or {}
+    if not v.get("mature") or not g:
+        return ""
+    bench = "KODEX 200" if market == "kr" else "SPY"
+
+    def row(key: str, name: str, desc: str) -> str:
+        x = g.get(key)
+        if not x:
+            return ""
+        exc = x["exc"]
+        cls = "up" if exc > 0.0005 else ("down" if exc < -0.0005 else "flat")
+        sub = name.startswith("└")
+        miss = f" · 일봉 없어 뺌 {x['miss']}" if x.get("miss") else ""
+        return (f'<div class="pe-row{" sub" if sub else ""}" title="{_esc(desc)}">'
+                f'<div class="pe-top"><span class="pe-nm">{_esc(name)}</span>'
+                f'<span class="pe-x {cls}">{_pp_pt(exc)}</span></div>'
+                f'<div class="pe-sub">수익률 {_pct(x["ret"])} · 시장보다 나은 비율 {x["hit"] * 100:.0f}% · '
+                f'{x["days"]}일 · {x["tickers"]}종목{miss}</div></div>')
+
+    parts = []
+    for track, title in (("stable", "안정형"), ("growth", "성장형")):
+        rows = "".join(row(k, name, desc) for k, t, name, desc in picks_eval.GROUPS if t == track)
+        if rows:
+            parts.append(f'<div class="pe-grp"><div class="pe-h">{title} <span>시장 대비</span></div>{rows}</div>')
+    mkt = v.get("mkt")
+    nb = int(res_m.get("no_bench") or 0)
+    foot = (f'<div class="pe-mkt">같은 기간 시장({bench}) 평균 {_pct(mkt)} · 출발일 {v["mature"]}일 '
+            f'({_esc(res_m.get("first") or "")} ~) · 시장 대비 = 묶음 수익률 − {bench}'
+            + (f' · 지수 일봉이 모자라 앞 출발일 {nb}일은 뺌' if nb else "") + '</div>')
+    return f'<div class="dash-pe">{"".join(parts)}{foot}</div>'
+
+
 def render_paper_curve(pts: list, bench_name: str, width: int = 340, height: int = 118) -> str:
     """모의 매수 누적수익률 선 (11/16, paper.curve) — 묶음 가치(진한 선) · 시장(점선), 100 = 시작.
 

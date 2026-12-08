@@ -980,12 +980,51 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
     out["paper"] = pp
     print(f"  모의 매수 실험: {pp}")
     try:
+        pe = build_picks_eval(out_dir, markets, bench_raw=bench_raw,
+                              bars={"kr": kr_bars, "us": us_bars})
+    except Exception as exc:  # noqa: BLE001 - 검증이 실패해도 수집은 그대로
+        pe = {"skipped": f"{type(exc).__name__}: {str(exc)[:160]}"}
+    out["picks_eval"] = pe
+    print(f"  후보 성과 검증: {pe}")
+    try:
         bt = build_backtest(out_dir, {"kr": kr_bars, "us": us_bars})
     except Exception as exc:  # noqa: BLE001 - 백테스트가 실패해도 수집은 그대로
         bt = {"skipped": f"{type(exc).__name__}: {str(exc)[:160]}"}
     out["backtest_tech"] = bt
     print(f"  차트 전략 백테스트: {bt}")
     return out
+
+
+def build_picks_eval(out_dir: str, markets=("us", "kr"), *, bench_raw: dict | None = None,
+                     bars: dict | None = None, now: float | None = None) -> dict:
+    """후보 성과 검증 (picks_eval.py, 12/08) — 방금 쓴 후보 기록 + 이번 회차 1년 일봉으로
+    후보 · 빠진 종목 · 미달 표본 · 시장의 5 · 10 · 20거래일 수익률. 새로 받는 데이터 없음,
+    매 회차 다시 계산(이어받지 않음). 로그: 시장마다 출발일 수 · 기간별 끝난 출발일 수 · 후보 시장 대비."""
+    import picks_eval  # noqa: PLC0415
+    import universe  # noqa: PLC0415
+
+    hist = _read_prev(out_dir, "picks_history.json")
+    if not hist.get("days"):
+        return {"skipped": "후보 기록 없음"}
+    res = picks_eval.build(hist, bars or {}, bench_raw or {}, now=now,
+                           markets=tuple(m for m in ("kr", "us") if m in markets))
+    size_b = _write_out(out_dir, "picks_eval.json", universe.dump(res))
+    log = {"bytes": size_b}
+    for m in ("kr", "us"):
+        r = res.get(m)
+        if not r:
+            continue
+        if r.get("skipped"):
+            log[m] = r["skipped"]
+            continue
+        hh = {}
+        for h, v in (r.get("h") or {}).items():
+            g = (v.get("g") or {}).get("s")
+            hh[h] = (f"{v['mature']}일 · 후보 시장 대비 {g['exc'] * 100:+.2f}%p" if g
+                     else f"{v['need']}거래일 더" if v.get("need") else "없음")
+        log[m] = {"starts": r["starts"], "bar": r["bar"], **({"no_bench": r["no_bench"]} if r["no_bench"] else {}),
+                  "h": hh}
+    return log
 
 
 def build_backtest(out_dir: str, bars: dict, *, now: float | None = None) -> dict:

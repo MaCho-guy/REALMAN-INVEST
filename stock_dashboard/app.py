@@ -2358,9 +2358,9 @@ def _picks_history_line(market: str, use_demo: bool) -> None:
         n, first = 0, ""
     st.markdown(ui.render_legend(
         f"<b>후보 기록</b> {n}일치" + (f" ({first}부터)" if first else "")
-        + " — 날마다 안정형 · 성장형 후보와 종가를 남깁니다. 4주 넘게 쌓이면 '후보에 오른 종목이 "
-        "이후 시장 대비 어땠나' 를 비교해 규칙을 고칩니다. 모의 매수 기록은 "
-        f"{config.where('paper', market)}."),
+        + " — 날마다 안정형 · 성장형 후보와 종가를 남깁니다. '후보에 오른 종목이 이후 시장 · 관문에서 "
+        f"빠진 종목보다 어땠나' 는 {config.where('paper', market)} › 후보 성과 검증(12/08부터), "
+        "모의 매수 기록은 같은 화면의 모의 매수."),
         unsafe_allow_html=True)
 
 
@@ -2673,12 +2673,56 @@ def render_lab_tab(use_demo: bool, *, market: str = "kr") -> None:
     둘을 한 화면에: ① 모의 매수(후보 규칙을 가상으로 사고판 기록, 11/13)
     ② 차트 전략 백테스트(CCI · −DMI · OBV 규칙을 과거 1년 일봉에, 11/13).
     """
-    views = {"paper": "모의 매수 (후보 규칙)", "test": "차트 전략 백테스트"}
+    views = {"paper": "모의 매수 (후보 규칙)", "eval": "후보 성과 검증", "test": "차트 전략 백테스트"}
     pick = _view_pick(views, f"lab_view_{market}", "paper")
     if pick == "test":
         _render_backtest(market, use_demo)
+    elif pick == "eval":
+        _render_picks_eval(market, use_demo)
     else:
         _render_paper(market, use_demo)
+
+
+def _render_picks_eval(market: str, use_demo: bool) -> None:
+    """후보 성과 검증 (12/08, picks_eval.py) — 후보에 오른 종목이 그 뒤 시장 · 관문에서 빠진
+    종목보다 나았나. 수집기가 후보 기록 + 일봉으로 계산한 picks_eval.json 만 읽음(통신 1번)."""
+    import picks_eval  # noqa: PLC0415
+
+    res = _universe_or_none("picks_eval", use_demo) or {}
+    r = res.get(market) or {}
+    src = "네이버 금융" if market == "kr" else "Yahoo Finance"
+    st.markdown(ui.render_section_head(
+        "후보 성과 검증",
+        f"후보에 오른 종목이 그 뒤 시장 · 관문에서 빠진 종목보다 나았나 · 출발일 {r.get('starts', 0)}일 "
+        f"({r.get('first') or '—'} ~ {r.get('last') or '—'}) · 계산 {_when_kst(res.get('made'))} · "
+        f"출처 후보 기록 + {src} 일봉(조정 종가)"), unsafe_allow_html=True)
+    if not r or r.get("skipped") or not r.get("h"):
+        why = r.get("skipped") if r else ""
+        st.markdown(ui.render_notice(
+            "아직 결과가 없습니다 — 다음 수집(06:43 · 15:43)에서 처음 계산됩니다."
+            + (f" ({why})" if why else "")), unsafe_allow_html=True)
+        return
+    hs = sorted(r["h"], key=int)
+    best = picks_eval.best_horizon(r)
+    labels = {h: f"{h}거래일" + ("" if (r["h"][h] or {}).get("mature") else " (대기)") for h in hs}
+    h = _view_pick(labels, f"pe_h_{market}", best)
+    st.markdown(ui.render_notice(ui.picks_eval_headline(r, h)), unsafe_allow_html=True)
+    html = ui.render_picks_eval(r, market, h)
+    if html:
+        st.markdown(html, unsafe_allow_html=True)
+    st.markdown(ui.render_rule_box("읽는 법", [
+        "<b>출발</b> — 후보 기록 하루 = 출발일 하나. 그날 기록 시각의 종가(한국 15:30 · 미국 06:00 "
+        "KST 기준)에 묶음 종목을 똑같이 샀다고 보고, 지수 거래일로 N일 뒤 종가까지의 수익률",
+        "<b>시장 대비</b> — 묶음 평균 수익률 − 같은 기간 지수(KODEX 200 · SPY). 그날 묶음 안 종목을 "
+        "똑같이 평균한 뒤, 출발일들을 똑같이 평균(종목이 많은 날이 결과를 끌지 않게)",
+        "<b>묶음</b> — 관문에서 빠짐 = 품질은 통과했는데 가격 부담 높음 · 선행 EPS 90일 −5% 이하 · "
+        "실적 추세 악화에 걸린 종목(한 종목이 여러 이유에 들 수 있음) · 품질 미달 표본 = 미달 종목 중 "
+        "늘 같은 12분의 1 · 일봉이 없는 종목(대상 목록에서 빠짐 등)은 빼고 수를 적음",
+        "<b>주의</b> — 출발일이 하루씩 겹쳐(20거래일 창 둘이 19일을 같이 씀) 'n일' 은 독립 표본 n개가 "
+        "아닙니다. 한 장세만 담긴 <b>첫 측정</b>이지 규칙이 맞다 · 틀렸다는 결론이 아닙니다. "
+        "후보는 그 종가를 본 뒤에 정해지므로 '그 종가에 샀다' 는 조금 유리한 가정(모의 매수와 같음) · "
+        "수수료 · 세금 없음 · 실제 매매 아님",
+    ]), unsafe_allow_html=True)
 
 
 def _render_chart_position(market: str, use_demo: bool) -> None:

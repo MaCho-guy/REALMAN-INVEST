@@ -249,6 +249,8 @@ UNIVERSE_URLS["picks_history"] = os.environ.get("PICKS_HISTORY_URL",
 #: 모의 매수 실험 — 후보 상위를 '샀다고 치고' 근거가 깨지면 '판다' (paper.py, 11/13)
 UNIVERSE_URLS["paper_portfolio"] = os.environ.get("PAPER_PORTFOLIO_URL",
                                                   _DATA_RAW + "paper_portfolio.json")
+#: 후보 성과 검증 (picks_eval.py, 12/08) — 후보 기록 + 수집기 일봉으로 매 회차 다시 계산
+UNIVERSE_URLS["picks_eval"] = os.environ.get("PICKS_EVAL_URL", _DATA_RAW + "picks_eval.json")
 # 차트 전략 백테스트 (techtest.py, 11/13) — 매 회차 1년 일봉으로 다시 계산 (이어받지 않음)
 UNIVERSE_URLS["backtest_tech"] = os.environ.get("BACKTEST_TECH_URL",
                                                 _DATA_RAW + "backtest_tech.json")

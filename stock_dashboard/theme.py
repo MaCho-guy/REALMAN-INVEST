@@ -2120,6 +2120,23 @@ def build_rules() -> str:
   .dash-paper .pp-curve {{ display: block; width: 100%; max-width: 560px; height: auto; }}
   .dash-paper .pp-ev ul {{ margin: 0; padding-left: 1.1em; font-size: var(--fs-2); }}
   .dash-paper .pp-ev li {{ margin: 3px 0; }} .dash-paper .pp-ev li span {{ color: var(--dash-ink-muted); }}
+  /* 후보 성과 검증 (12/08, picks_eval) */
+  .dash-pe .pe-grp {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
+                     border-radius: var(--r-card); margin: 8px 0; }}
+  .dash-pe .pe-h {{ display: flex; justify-content: space-between; padding: 7px 12px 5px; font-weight: 700;
+                   border-bottom: 1px solid var(--dash-divider); }}
+  .dash-pe .pe-h span {{ font-weight: 400; font-size: var(--fs-1); color: var(--dash-ink-2); }}
+  .dash-pe .pe-row {{ padding: 6px 12px; border-top: 1px solid var(--dash-divider); }}
+  .dash-pe .pe-h + .pe-row {{ border-top: 0; }}
+  .dash-pe .pe-row.sub {{ padding-left: 22px; }}
+  .dash-pe .pe-top {{ display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }}
+  .dash-pe .pe-nm {{ font-weight: 600; }}
+  .dash-pe .pe-row.sub .pe-nm {{ font-weight: 400; }}
+  .dash-pe .pe-x {{ font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }}
+  .dash-pe .pe-x.up {{ color: var(--dash-up); }} .dash-pe .pe-x.down {{ color: var(--dash-down); }}
+  .dash-pe .pe-sub, .dash-pe .pe-mkt {{ font-size: var(--fs-1); color: var(--dash-ink-2);
+                                        font-variant-numeric: tabular-nums; }}
+  .dash-pe .pe-mkt {{ margin: 2px 2px 8px; }}
   /* 거래 장부 · 논거 변경점 나누기 (12/04) */
   .dash-paper .pp-lg, .dash-paper .pp-ev {{ margin-top: 14px; }}
   .dash-paper .pp-lg-list {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);

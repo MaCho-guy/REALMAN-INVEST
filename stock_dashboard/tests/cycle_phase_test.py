@@ -94,8 +94,14 @@ print("── 레이어 1 스프레드")
 P = ph.prices
 check("DDR4 8Gb 스프레드 = 현물/고정 − 1 (같은 품목)",
       abs(ph.spread - (P.ddr4_8gb_spot / P.ddr4_8gb_contract - 1) * 100) < 1e-9, f"{ph.spread:.2f}%")
-check("기준일(11/3) 스프레드 +70.3%", round(ph.ref_spread, 1) == 70.3)
-check("11/12 스프레드 +62.6% (§8-1 정정값)", round(ph.spread, 1) == 62.6, f"{ph.spread:.2f}")
+# 기록의 가격은 갱신할 때마다 바뀝니다 — 숫자 검사는 11/12 값을 넣은 사본으로 합니다 (12/08).
+p1112 = copy.deepcopy(raw())
+p1112["prices"].update(ddr4_8gb_spot=44.714, ddr4_8gb_contract=27.5, ref_ddr4_8gb_spot=46.821)
+ph1112 = cp.parse(p1112)
+check("기준일(11/3) 스프레드 +70.3% (11/12 값 사본)", round(ph1112.ref_spread, 1) == 70.3)
+check("11/12 스프레드 +62.6% (§8-1 정정값 사본)", round(ph1112.spread, 1) == 62.6, f"{ph1112.spread:.2f}")
+check("기준일 스프레드 = 기준 현물/지금 고정가 − 1",
+      abs(ph.ref_spread - (P.ref_ddr4_8gb_spot / P.ddr4_8gb_contract - 1) * 100) < 1e-9)
 check("DDR5 변화 = 현물/기준 − 1",
       abs(ph.ddr5_change_pct - (P.ddr5_16gb_spot / P.ref_ddr5_16gb_spot - 1) * 100) < 1e-9)
 nocon = copy.deepcopy(raw())
@@ -208,7 +214,9 @@ print("── 요약 줄")
 r = sm.row_cycle({}, [], ph, today)
 check("머리말이 국면부터", r.headline.startswith("D램 ②후반 (전환 감시)"), r.headline)
 check("전환 감시만으로는 '볼 것 있음' 아님", r.level == "quiet")
-check("낸드가 먼저 둔화한 것을 적음", "낸드 ③진입 먼저 둔화" in r.detail)
+nand = ph.track("nand")
+check("낸드가 먼저 둔화한 것을 적음 (기록의 국면 글 그대로)",
+      nand.phase >= 3 and f"낸드 {nand.short} 먼저 둔화" in r.detail, r.detail)
 r_old = sm.row_cycle({}, [], ph, ph.as_of + dt.timedelta(days=15))
 check("판정이 오래되면 '볼 것 있음'", r_old.level == "watch" and "점검 필요" in r_old.detail)
 r_diff = sm.row_cycle(three_up, [], ph, today)

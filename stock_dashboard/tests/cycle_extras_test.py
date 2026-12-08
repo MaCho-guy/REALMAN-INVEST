@@ -181,22 +181,31 @@ check("3일 뒤 — 오래된 근거 없음", ph.stale_evidence(day) == [])
 far = max(c.evidence_date for c in ph.checklist) + dt.timedelta(days=cp.EVIDENCE_STALE_DAYS + 1)
 check("31일 지나면 전 항목 재확인", len(ph.stale_evidence(far)) == len(ph.checklist))
 
+# 날짜를 박아 두면 기록을 갱신할 때마다 깨집니다 — 판정일 기준으로 만듭니다 (12/08).
+later = (ph.as_of + dt.timedelta(days=4)).isoformat()
 moved = copy.deepcopy(real)
-moved["as_of"] = "2026-11-20"
+moved["as_of"] = later
 pm = cp.parse(moved)
 check("판정일만 바꾸고 이력 안 적으면 경고", "다릅니다" in pm.history_gap())
 board = ui.render_phase_board(pm, pm.as_of, {})
 check("보드에 이력 경고", "판정 이력" in board)
 changed = copy.deepcopy(real)
-changed["history"].append({"as_of": "2026-11-20", "phases": {**real["history"][-1]["phases"], "dram": "③진입"},
+changed["history"].append({"as_of": later, "phases": {**real["history"][-1]["phases"], "dram": "③진입"},
                            "lit": 4, "status": "전환 감시"})
 pc = cp.parse(changed)
 check("이력 변화 감지 — 마지막 줄에서 dram 바뀜", pc.changes_at(len(pc.history) - 1) == {"dram"})
 
 b = ui.render_phase_board(ph, day, {})
-check("보드: 점등 강도 요약 (강 1 · 중 3)", "강 1 · 중 3" in b, b[b.find("ph-lit"):b.find("ph-lit") + 80])
+sc = ph.strength_counts
+want = " · ".join(f"{lbl} {sc[k]}" for k, lbl in ((3, "강"), (2, "중"), (1, "약")) if sc.get(k))
+check(f"보드: 점등 강도 요약 ({want})", bool(want) and want in b, b[b.find("ph-lit"):b.find("ph-lit") + 80])
 cl = ui.render_phase_checklist(ph, day, {})
-check("체크리스트: 근거 날짜 · 강도 점", "근거 11/12" in cl and "●●●" in cl and "확인 11/16" in cl)
+lit1 = next(c for c in ph.checklist if c.state == "lit")
+unlit1 = next(c for c in ph.checklist if c.state == "unlit")
+md = lambda d: f"{d.month}/{d.day}"
+check("체크리스트: 근거 날짜 · 강도 점",
+      f"근거 {md(lit1.evidence_date)}" in cl and f"확인 {md(unlit1.evidence_date)}" in cl
+      and ("●●●" in cl) == bool(sc.get(3)), f"근거 {md(lit1.evidence_date)} · 확인 {md(unlit1.evidence_date)}")
 check("체크리스트: 강도 정의 문구", "여러 출처" in cl)
 cl_old = ui.render_phase_checklist(ph, far, {})
 check("오래되면 '재확인'", "재확인" in cl_old and "cl-ev old" in cl_old)

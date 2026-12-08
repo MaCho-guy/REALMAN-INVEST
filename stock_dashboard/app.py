@@ -1840,6 +1840,188 @@ def _render_holding_checks(shown, use_demo: bool, market: str) -> None:
             st.markdown(ui.render_holding_checks(ok), unsafe_allow_html=True)
 
 
+def _thesis_source(use_demo: bool):
+    """Secrets 의 THESIS (표) — 없으면 환경변수 THESIS(TOML 글), 그것도 없으면 None.
+    데모 모드는 thesis.DEMO. 보유 정보라 저장소 · data 브랜치 · 로그에는 쓰지 않습니다."""
+    import thesis  # noqa: PLC0415
+
+    if use_demo:
+        return thesis.DEMO
+    try:
+        got = st.secrets.get("THESIS")
+    except Exception:  # noqa: BLE001 - secrets 파일이 없는 PC 등
+        got = None
+    return got if got is not None else os.environ.get("THESIS")
+
+
+def _thesis_facts(sym: str, market: str, meta: dict, phase, quote, today, div_hist, div_note: str) -> dict:
+    """한 종목의 사실 — 판정은 thesis.evaluate. 모두 이미 받아 둔 값(수집기 파일 · 사이클 기록 ·
+    시세 · 배당 캐시)이라 새로 받는 것이 없습니다."""
+    import thesis  # noqa: PLC0415
+
+    facts: dict = {}
+    screens = {thesis.norm(r.get("t")): r for r in (meta.get("screens") or []) if isinstance(r, dict)}
+    frows = {thesis.norm(k): v for k, v in (meta.get("frows") or {}).items()}
+    summ, fr = screens.get(sym), frows.get(sym) or {}
+    facts["fund_src"] = f"수집기 {_when_kst(meta.get('p'))}"
+    src = "DART" if market == "kr" else "SEC"
+    facts["quality_src"] = f"{src} 재무 · {_when_kst(meta.get('q'))} 심사"
+    facts["price_src"] = f"역DCF · {_when_kst(meta.get('p'))} 수집"
+    if summ:
+        sc = buffett.from_summary(summ)
+        if sc is not None and sc.ok:
+            facts["quality"] = bool(buffett.quality_pass(sc, market))
+            facts["quality_note"] = f"판정 {sc.known_count} 중 통과 {sc.passed_count} · 미달 {sc.failed_count}"
+        gr = summ.get("gr")
+        facts["td"] = bool(gr.get("td")) if isinstance(gr, dict) and gr else None
+    if fr:
+        f = fr.get("f") or {}
+        facts["eps90"] = f.get("c90")
+        facts["eps_note"] = funnel.eps_old_note(f).strip() if f.get("old") else ""
+        if f.get("c90") is None:
+            facts["eps_note"] = "선행 EPS 추정 없음 (야후)"
+        facts["price_state"] = funnel.price_state(fr.get("p"))
+        facts["price_note"] = integrate._price(fr)[1]
+    elif summ:
+        facts["eps_note"] = "선행 EPS · 가격 계산 대상 아님 (품질 6개 기준 미만)"
+        facts["price_note"] = "가격 계산 대상 아님 (품질 6개 기준 미만)"
+    facts["eps_src"] = f"야후 애널리스트 평균 · {_when_kst(meta.get('p'))} 수집"
+    if phase is not None and phase.ok:
+        facts["phases"] = {t.key: (t.phase, t.short) for t in phase.tracks}
+        facts["main_track"] = phase.checklist_track
+        facts["lit"] = phase.lit_count
+        facts["inventory"] = phase.layer2_lit
+        stale = " · 판정 14일 넘음 — 점검 필요" if phase.is_stale(today) else ""
+        facts["cycle_src"] = (f"사이클 판정 기록 {phase.as_of:%m/%d}{stale}"
+                              if phase.as_of else "사이클 판정 기록")
+    high = (getattr(quote, "extra", None) or {}).get("high_52w") if quote is not None else None
+    price = getattr(quote, "price", None) if quote is not None else None
+    if price and isinstance(high, (int, float)) and high > 0:
+        facts["off_high"] = price / high - 1
+        facts["high_src"] = (f"{'네이버' if market == 'kr' else '야후'} 시세 · 52주 고점 "
+                             + (f"{high:,.0f}" if market == "kr" else f"{high:,.2f}"))
+    else:
+        facts["high_src"] = "시세에 52주 고점이 없음"
+    if div_hist is None:
+        facts["div_note"] = div_note
+    else:
+        facts["div_change"], facts["div_note"] = thesis.dividend_change(div_hist, today)
+    facts["div_src"] = "야후 배당 기록 · 12시간 저장"
+    return facts
+
+
+def _render_thesis(shown, data, use_demo: bool, market: str) -> None:
+    """논거 점검 (12/08, thesis.py) — 보유 종목마다 내가 적은 '산 이유 · 팔 조건' 을 지금 데이터로 대조.
+
+    Secrets 의 THESIS 표만 읽습니다(공개 저장소 · data 브랜치 · 로그에 안 씀). 조건이 없는
+    보유 종목은 Secrets 에 붙여 넣을 초안을 보여 줍니다."""
+    import thesis  # noqa: PLC0415
+
+    today = _today_kst()
+    items, problems = thesis.parse(_thesis_source(use_demo))
+    try:
+        positions = portfolio.load(use_demo)[0]
+    except Exception:  # noqa: BLE001
+        positions = []
+    held_all = {thesis.norm(p.symbol): p for p in positions}
+    held = {k for k, p in held_all.items() if p.market == market}
+    mine = {k: v for k, v in items.items() if thesis.market_of(k) == market}
+    if not mine and not held and not problems:
+        return
+    names: dict = {}
+    quotes: dict = {}
+    for inst in (*config.SECTION_WATCHLIST.instruments, *config.SECTION_LOCAL.instruments):
+        k = thesis.norm(inst.symbol)
+        if k in mine or k in held:
+            names.setdefault(k, inst.name)
+            quotes.setdefault(k, pick_quote(inst, data))
+    for k in held | set(mine):
+        if k in held_all and k not in quotes:
+            q, nm = _portfolio_quote(held_all[k], data)
+            quotes[k], names[k] = q, names.get(k) or nm
+    if market == "kr":
+        kr_names = _kr_name_map()
+        for k in held | set(mine):
+            if not names.get(k) or names[k] == k:
+                names[k] = kr_names.get(k, k)
+    phase = load_phase()
+    meta = _integrated(use_demo, market)[1] if (mine or held) else {}
+    div_raw, div_wait = None, ""
+    if any(c.kind == "dividend" for th in mine.values() for c in th.conds):
+        try:
+            targets = _dividend_targets(use_demo)
+            div_raw = load_dividends.peek(tuple(x[0] for x in targets), use_demo)
+        except Exception:  # noqa: BLE001
+            div_raw = None
+        if div_raw is None:
+            div_wait = "배당 기록을 받는 중 — 잠시 뒤 다시 열면 붙음"
+    div_by = {}
+    for ysym, d in (div_raw or {}).items():
+        key = ysym.split(".")[0] if ysym.upper().endswith((".KS", ".KQ")) else thesis.norm(ysym)
+        div_by[key] = (d or {}).get("history") or []
+    cards = []
+    for k, th in mine.items():
+        hist = div_by.get(k) if div_raw is not None else None
+        note = div_wait if div_raw is None else ("" if k in div_by else "배당 기록 대상 아님 (보유 · 관심에 없음)")
+        facts = _thesis_facts(k, market, meta, phase, quotes.get(k), today, hist, note)
+        cards.append((th, thesis.evaluate(th, facts)))
+    cards = thesis.order(cards, today)
+    sm = thesis.summary(cards, today)
+    missing = sorted(held - set(mine))
+    st.markdown(ui.render_section_head(
+        "논거 점검 — 내 종목",
+        f"내가 적은 팔 조건을 지금 데이터로 대조 · 켜짐 {sm['on']}종목 · 다시 볼 날 지남 {sm['late']} · "
+        f"기준: 수집기 {_when_kst(meta.get('p')) if meta else '—'} · 사이클 기록 · 시세"
+        + (" · 데모 — 지어낸 예시" if use_demo else ""), len(cards)), unsafe_allow_html=True)
+    probs = list(problems)
+    if sm["bad"]:
+        probs.append(f"읽지 못한 조건 {sm['bad']}개 — 카드의 '읽지 못함' 줄을 고쳐 주세요(조건 메뉴의 이름 그대로)")
+    if probs:
+        st.markdown(ui.render_notice("<b>THESIS 확인 필요</b> — " + " · ".join(ui._esc(x) for x in probs)),
+                    unsafe_allow_html=True)
+    if cards:
+        st.markdown(ui.render_thesis_cards(cards, today, names, held), unsafe_allow_html=True)
+    elif not problems:
+        st.markdown(ui.render_notice(
+            f"<b>보유 {len(held)}종목에 산 이유 · 팔 조건이 아직 없습니다.</b> 아래 초안을 고쳐 Secrets 에 "
+            "붙여 넣으면, 여기서 매번 지금 데이터와 대조합니다(켜짐 · 꺼짐 · 판정 불가)."), unsafe_allow_html=True)
+    if missing and cards:
+        st.markdown(ui.render_legend(
+            f"조건 없는 보유 {len(missing)}종목: " + " · ".join(ui._esc(names.get(k, k)) for k in missing)
+            + " — 초안은 아래 접는 칸"), unsafe_allow_html=True)
+    no_th = [k for k in held_all if k not in items]
+    if no_th:
+        exposure = getattr(phase, "exposure", {}) if phase is not None else {}
+        screened: set = set()
+        with_eps: set = set()
+        for mk in {thesis.market_of(k) for k in no_th}:
+            mm = meta if mk == market and meta else _integrated(use_demo, mk)[1]
+            screened |= {thesis.norm(r.get("t")) for r in (mm.get("screens") or []) if isinstance(r, dict)}
+            with_eps |= {thesis.norm(t) for t, fr in (mm.get("frows") or {}).items()
+                         if ((fr or {}).get("f") or {}).get("c90") is not None}
+        rows = []
+        for k in sorted(no_th, key=lambda x: (thesis.market_of(x) != market, x)):
+            if k in exposure:
+                kind = "memory" if k in with_eps else "memory_only"
+            else:
+                kind = "screened" if k in screened else "other"
+            rows.append((k, names.get(k) or getattr(held_all.get(k), "symbol", k), kind))
+        with st.expander(f"초안 — 조건 없는 보유 {len(no_th)}종목 (한 · 미 같이, Secrets 에 붙여 넣기)",
+                         expanded=not cards):
+            st.code(thesis.draft(rows, today), language="toml")
+            st.markdown(ui.render_legend(
+                "산 이유(why)와 조건(sell)을 고친 뒤 Streamlit Cloud → 앱 설정 → Secrets 의 PORTFOLIO 줄 아래에 "
+                "붙여 넣습니다. 초안의 조건은 자동 판정 예시일 뿐이고, 무엇을 팔 조건으로 둘지는 직접 정합니다. "
+                "메모리 사이클 종목 · 품질 심사 종목 · 그 밖(ETF 등)에 따라 예시가 다릅니다."),
+                unsafe_allow_html=True)
+    with st.expander("조건 메뉴 — 자동으로 판정되는 이름", expanded=False):
+        st.markdown(ui.render_thesis_menu(), unsafe_allow_html=True)
+        st.markdown(ui.render_legend(
+            "<b>켜짐</b> = 내가 적은 조건이 지금 데이터로 성립 — 매도 지시가 아니라 적어 둔 기준을 다시 볼 때라는 "
+            "뜻입니다. <b>판정 불가</b> = 그 종목에 그 데이터가 없음(ETF · 지수 밖 · 추정 없음). 조건은 Secrets 에만 "
+            "있고 공개 저장소 · 수집기에는 가지 않습니다."), unsafe_allow_html=True)
+
+
 def render_holdings_tab(data: dict[str, dict[str, Quote]], fx,
                         use_demo: bool, phone: bool = False,
                         *, market: str = "all") -> None:
@@ -1860,6 +2042,12 @@ def render_holdings_tab(data: dict[str, dict[str, Quote]], fx,
     except Exception:  # noqa: BLE001 - 신호를 못 구해도 표는 그립니다
         found = []
     _render_portfolio(data, fx, use_demo, market)
+    if market in ("kr", "us"):
+        try:
+            _render_thesis(shown, data, use_demo, market)
+        except Exception as exc:  # noqa: BLE001 - 논거 칸이 내 종목 화면을 무너뜨리지 않게
+            st.markdown(ui.render_notice(
+                f"논거 점검을 그리지 못했습니다 ({type(exc).__name__})."), unsafe_allow_html=True)
 
     # 차트 상태 칸 — 이미 받아 둔 일봉이 있을 때만. 없으면 이번엔 빼고
     # 뒤에서 받기 시작합니다 (내 종목 화면이 50종목 일봉을 기다리지 않게).

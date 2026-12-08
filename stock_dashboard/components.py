@@ -6052,6 +6052,53 @@ def _pct(v) -> str:
     return "—" if v is None else f"{v * 100:+.1f}%"
 
 
+def render_thesis_cards(cards, today, names: dict, held: set) -> str:
+    """논거 점검 카드 (12/08, thesis.py) — 종목마다 산 이유 · 다시 볼 날 · 팔 조건(켜짐 · 꺼짐 ·
+    판정 불가 · 직접 확인 · 읽지 못함)과 그 근거 · 출처. cards = thesis.order(...) 결과."""
+    import thesis as _th  # noqa: PLC0415
+
+    out = []
+    for th, results in cards:
+        n_on = sum(1 for r in results if r.state == _th.ON)
+        n_auto = sum(1 for r in results if r.state in (_th.ON, _th.OFF))
+        rv_cls, rv_txt = _th.review_state(th, today)
+        cls = " on" if n_on else (" late" if rv_cls == "late" else "")
+        name = names.get(th.symbol) or th.symbol
+        head = (f'<div class="th-head"><span class="th-nm">{_esc(name)}</span>'
+                + (f'<span class="th-sym">{_esc(th.symbol)}</span>' if name != th.symbol else "")
+                + f'<span class="th-tag">{"보유" if th.symbol in held else "관심"}</span>'
+                + f'<span class="th-cnt{" on" if n_on else ""}">켜짐 {n_on}/{n_auto}</span>'
+                + (f'<span class="th-rv {rv_cls}">{_esc(rv_txt)}</span>' if rv_txt else "") + "</div>")
+        why = (f'<div class="th-why"><b>산 이유</b> {_esc(th.why)}</div>' if th.why
+               else '<div class="th-why th-empty">산 이유가 비어 있음 — why 칸에 한 줄</div>')
+        rows = []
+        for r in results:
+            src = f' · <span class="th-src">{_esc(r.src)}</span>' if r.src else ""
+            rows.append(f'<li class="th-c {r.state}"><span class="th-s {r.state}">{_th.STATE_WORD[r.state]}</span>'
+                        f'<span class="th-r">{_esc(r.cond.raw or "(빈 조건)")}</span>'
+                        f'<div class="th-d">{_esc(r.detail)}{src}</div></li>')
+        if not rows:
+            rows.append('<li class="th-c bad"><span class="th-s bad">조건 없음</span>'
+                        '<span class="th-r">sell 칸이 비어 있음</span></li>')
+        warn = "".join(f'<div class="th-warn">{_esc(w)}</div>' for w in th.problems)
+        out.append(f'<div class="th-card{cls}">{head}{why}<ul class="th-list">{"".join(rows)}</ul>{warn}</div>')
+    return f'<div class="dash-th">{"".join(out)}</div>' if out else ""
+
+
+def render_thesis_menu() -> str:
+    """조건 메뉴 — 자동으로 판정되는 이름 · 예시 · 데이터 출처 (HTML 목록)."""
+    import thesis as _th  # noqa: PLC0415
+
+    items = []
+    for k in _th.MENU:
+        name, numeric, _unit, ex, src = _th.CONDITIONS[k]
+        items.append(f"<li><code>{_esc(ex)}</code> — {_esc(name)}{' (숫자를 바꿔 씀)' if numeric else ''}"
+                     f" · <span class=\"th-src\">{_esc(src)}</span></li>")
+    items.append("<li><code>직접: (아무 글)</code> — 자동 판정 대신 다시 볼 날에 직접 확인 "
+                 "(메뉴에 없는 글은 모두 이렇게 둠)</li>")
+    return f'<ul class="dash-th-menu">{"".join(items)}</ul>'
+
+
 def _pp_pt(v) -> str:
     """%p 글 — 소수(0.012) → '+1.2%p'."""
     return "—" if v is None else f"{v * 100:+.1f}%p"

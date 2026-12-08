@@ -2125,6 +2125,34 @@ def build_rules() -> str:
   .dash-paper .pp-curve {{ display: block; width: 100%; max-width: 560px; height: auto; }}
   .dash-paper .pp-ev ul {{ margin: 0; padding-left: 1.1em; font-size: var(--fs-2); }}
   .dash-paper .pp-ev li {{ margin: 3px 0; }} .dash-paper .pp-ev li span {{ color: var(--dash-ink-muted); }}
+  /* 논거 점검 (12/08, thesis) */
+  .dash-th .th-card {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
+                      border-radius: var(--r-card); padding: 9px 12px; margin: 8px 0; }}
+  .dash-th .th-card.on {{ border-color: var(--dash-badge-error); border-left-width: 4px; }}
+  .dash-th .th-card.late {{ border-left: 4px solid var(--dash-accent); }}
+  .dash-th .th-head {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }}
+  .dash-th .th-nm {{ font-weight: 700; }}
+  .dash-th .th-sym, .dash-th .th-src {{ color: var(--dash-ink-2); font-size: var(--fs-1); }}
+  .dash-th .th-tag, .dash-th .th-cnt, .dash-th .th-rv {{ font-size: var(--fs-1); padding: 0 6px;
+                      border: 1px solid var(--dash-border); border-radius: var(--r-pill); white-space: nowrap; }}
+  .dash-th .th-cnt.on {{ border-color: var(--dash-badge-error); color: var(--dash-badge-error); font-weight: 700; }}
+  .dash-th .th-rv.late {{ border-color: var(--dash-accent); color: var(--dash-accent); font-weight: 700; }}
+  .dash-th .th-why {{ margin: 5px 0 3px; }}
+  .dash-th .th-why b {{ font-weight: 600; color: var(--dash-ink-2); font-size: var(--fs-1); margin-right: 4px; }}
+  .dash-th .th-empty {{ color: var(--dash-ink-2); }}
+  .dash-th .th-list {{ list-style: none; margin: 4px 0 0; padding: 0; }}
+  .dash-th .th-c {{ padding: 5px 0; border-top: 1px solid var(--dash-divider); }}
+  .dash-th .th-s {{ display: inline-block; min-width: 4.6em; text-align: center; font-size: var(--fs-1);
+                   font-weight: 700; padding: 0 6px; margin-right: 6px; border-radius: var(--r-pill);
+                   border: 1px solid var(--dash-border); color: var(--dash-ink-2); }}
+  .dash-th .th-s.on {{ background: var(--dash-badge-error); border-color: var(--dash-badge-error); color: #fff; }}
+  .dash-th .th-s.off {{ color: var(--dash-ink); }}
+  .dash-th .th-s.bad {{ border-style: dashed; color: var(--dash-badge-error); }}
+  .dash-th .th-r {{ font-weight: 600; overflow-wrap: anywhere; }}
+  .dash-th .th-d {{ font-size: var(--fs-1); color: var(--dash-ink-2); margin-top: 2px; overflow-wrap: anywhere; }}
+  .dash-th .th-warn {{ font-size: var(--fs-1); color: var(--dash-badge-error); margin-top: 4px; }}
+  .dash-th-menu {{ margin: 4px 0 0 1.1em; padding: 0; }}
+  .dash-th-menu li {{ margin: 3px 0; overflow-wrap: anywhere; }}
   /* 후보 성과 검증 (12/08, picks_eval) */
   .dash-pe .pe-grp {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
                      border-radius: var(--r-card); margin: 8px 0; }}

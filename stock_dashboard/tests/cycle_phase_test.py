@@ -96,12 +96,25 @@ check("DDR4 8Gb 스프레드 = 현물/고정 − 1 (같은 품목)",
       abs(ph.spread - (P.ddr4_8gb_spot / P.ddr4_8gb_contract - 1) * 100) < 1e-9, f"{ph.spread:.2f}%")
 # 기록의 가격은 갱신할 때마다 바뀝니다 — 숫자 검사는 11/12 값을 넣은 사본으로 합니다 (12/08).
 p1112 = copy.deepcopy(raw())
-p1112["prices"].update(ddr4_8gb_spot=44.714, ddr4_8gb_contract=27.5, ref_ddr4_8gb_spot=46.821)
+p1112["prices"].update(ddr4_8gb_spot=44.714, ddr4_8gb_contract=27.5, ref_ddr4_8gb_spot=46.821,
+                       ref_ddr4_8gb_contract=None)
 ph1112 = cp.parse(p1112)
 check("기준일(11/3) 스프레드 +70.3% (11/12 값 사본)", round(ph1112.ref_spread, 1) == 70.3)
 check("11/12 스프레드 +62.6% (§8-1 정정값 사본)", round(ph1112.spread, 1) == 62.6, f"{ph1112.spread:.2f}")
-check("기준일 스프레드 = 기준 현물/지금 고정가 − 1",
-      abs(ph.ref_spread - (P.ref_ddr4_8gb_spot / P.ddr4_8gb_contract - 1) * 100) < 1e-9)
+# 12/08: 기준일 스프레드는 기준일 당시 고정가로 — 새 달 고정가를 넣어도 기준일 값이 안 바뀝니다.
+check("기록에 기준일 고정가가 있음", bool(P.ref_ddr4_8gb_contract))
+check("기준일 스프레드 = 기준 현물/기준일 고정가 − 1",
+      abs(ph.ref_spread - (P.ref_ddr4_8gb_spot / P.ref_ddr4_8gb_contract - 1) * 100) < 1e-9, f"{ph.ref_spread:.2f}%")
+check("실제 기록 — 기준일(11/3) 스프레드 +70.3%", P.ref_date != dt.date(2026, 11, 3) or round(ph.ref_spread, 1) == 70.3)
+moved_con = copy.deepcopy(raw())
+moved_con["prices"]["ddr4_8gb_contract"] = P.ddr4_8gb_contract * 1.1
+check("새 달 고정가를 넣어도 기준일 스프레드는 그대로",
+      abs(cp.parse(moved_con).ref_spread - ph.ref_spread) < 1e-9)
+noref = copy.deepcopy(raw())
+noref["prices"].pop("ref_ddr4_8gb_contract", None)
+pn = cp.parse(noref)
+check("기준일 고정가가 없는 예전 기록 → 지금 고정가로 (예전 동작)",
+      abs(pn.ref_spread - (P.ref_ddr4_8gb_spot / P.ddr4_8gb_contract - 1) * 100) < 1e-9)
 check("DDR5 변화 = 현물/기준 − 1",
       abs(ph.ddr5_change_pct - (P.ddr5_16gb_spot / P.ref_ddr5_16gb_spot - 1) * 100) < 1e-9)
 nocon = copy.deepcopy(raw())

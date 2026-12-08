@@ -119,6 +119,10 @@ class Prices:
     ref_date: dt.date | None = None
     ref_ddr5_16gb_spot: float | None = None
     ref_ddr4_8gb_spot: float | None = None
+    #: 기준일 당시의 고정가 (2026-12-08). 고정가는 달마다 바뀌는데 칸이 하나뿐이라, 새 달
+    #: 고정가를 넣으면 기준일 스프레드까지 새 값으로 다시 계산됐습니다 (+70.3% 가 +67.2% 로).
+    #: 없으면 예전처럼 지금 고정가를 씁니다 — 예전 기록도 그대로 읽힙니다.
+    ref_ddr4_8gb_contract: float | None = None
     source: str = ""
 
 
@@ -233,8 +237,10 @@ class Phase:
 
     @property
     def ref_spread(self) -> float | None:
+        """기준일 스프레드(%) — 기준일 현물 ÷ **기준일 당시 고정가**. 그 값이 기록에 없으면
+        지금 고정가로 계산합니다(예전 동작)."""
         p = self.prices
-        return self._spread(p.ref_ddr4_8gb_spot, p.ddr4_8gb_contract)
+        return self._spread(p.ref_ddr4_8gb_spot, p.ref_ddr4_8gb_contract or p.ddr4_8gb_contract)
 
     @property
     def ddr5_change_pct(self) -> float | None:
@@ -373,6 +379,7 @@ def parse(data: dict) -> Phase:
         ref_date=_date(p.get("ref_date")),
         ref_ddr5_16gb_spot=_num(p.get("ref_ddr5_16gb_spot")),
         ref_ddr4_8gb_spot=_num(p.get("ref_ddr4_8gb_spot")),
+        ref_ddr4_8gb_contract=_num(p.get("ref_ddr4_8gb_contract")),
         source=str(p.get("source") or ""))
 
     exposure: dict[str, Exposure] = {}

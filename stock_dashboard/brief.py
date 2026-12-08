@@ -94,6 +94,27 @@ def _from_triggers(triggers) -> list[Line]:
     return out
 
 
+def _from_triggers_folded(triggers) -> list[Line]:
+    """임계값 줄을 **한 줄로** — 바로 아래에 '임계값 도달' 섹션이 있는 화면용 (12/08).
+
+    매크로 탭은 브리핑 바로 밑에 같은 지표를 한 줄씩 다시 적습니다. 폰에서 같은
+    문장이 두 번 연달아 나와(12/03 실측: CPI · 코어 PCE) 이름과 건수만 남깁니다.
+    무게는 가장 무거운 것을 따라 그대로 — 위에 오는 순서 · 머리 줄 '지금 볼 것' 은 같습니다.
+    """
+    rows = sorted(triggers or (), key=lambda t: -t.severity)
+    if not rows:
+        return []
+    names = []
+    for t in rows:
+        nm = getattr(getattr(getattr(t, "reading", None), "spec", None), "name", "") or t.title
+        if nm not in names:
+            names.append(nm)
+    shown = " · ".join(names[:4]) + (f" 외 {len(names) - 4}" if len(names) > 4 else "")
+    top = rows[0].severity
+    return [Line("매크로", f"임계값에 닿은 지표 {len(rows)}건 — {shown}. 숫자와 기준은 바로 아래 "
+                 "'임계값 도달' 에 있습니다.", HOT if top >= 3 else WARM)]
+
+
 def _from_sentiment(fg, vix_state) -> list[Line]:
     """공포탐욕 + VIX 를 한 줄로 묶습니다.
 
@@ -201,14 +222,17 @@ def _from_sessions(sessions) -> list[Line]:
 
 
 def compose(*, readings=None, triggers=None, fg=None, vix_state=None,
-            exports=None, trends=None, sessions=None) -> list[Line]:
+            exports=None, trends=None, sessions=None,
+            fold_triggers: bool = False) -> list[Line]:
     """재료를 받아 브리핑 줄을 만듭니다.
 
     전부 선택 인자입니다. 한 소스가 실패해도 나머지로 브리핑이 나와야
     합니다 — 수출을 못 받았다고 아침 브리핑이 통째로 비면 안 됩니다.
+
+    fold_triggers — 임계값 줄을 이름 · 건수 한 줄로 (바로 아래에 '임계값 도달' 이 있을 때).
     """
     lines: list[Line] = []
-    lines += _from_triggers(triggers)
+    lines += (_from_triggers_folded(triggers) if fold_triggers else _from_triggers(triggers))
     lines += _from_trends(trends)
     lines += _from_exports(exports)
     lines += _from_sentiment(fg, vix_state)

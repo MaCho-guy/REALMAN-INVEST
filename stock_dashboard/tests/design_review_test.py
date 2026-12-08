@@ -90,6 +90,38 @@ _pf2 = dict(_pf, curve={})
 _h2 = ui.render_paper(_pf2, "kr")
 check("곡선이 없으면 예전 요약 줄 그대로 (큰 숫자 없음)", "pp-hero" not in _h2 and "안정형" in _h2)
 
+print("\n=== 12/08 중복 줄이기 · 폰 머리 ===")
+import brief  # noqa: E402
+_T = types.SimpleNamespace
+_tr = [_T(title="CPI (전년대비) +0.4%p", detail="임계값 ±0.3%p", severity=2,
+          reading=_T(spec=_T(name="CPI (전년대비)"))),
+       _T(title="코어 PCE +3.3%", detail="기준 2.5 상회", severity=3,
+          reading=_T(spec=_T(name="코어 PCE (전년대비)")))]
+_full = brief.compose(triggers=_tr)
+_fold = brief.compose(triggers=_tr, fold_triggers=True)
+check("기본 compose 는 임계값 한 줄씩 (예전 그대로)", len([x for x in _full if x.topic == "매크로"]) == 2)
+_m = [x for x in _fold if x.topic == "매크로"]
+check("fold — 한 줄 · 건수 · 이름 · 아래 섹션 안내", len(_m) == 1 and "2건" in _m[0].text
+      and "코어 PCE (전년대비)" in _m[0].text and "임계값 도달" in _m[0].text, _m[0].text if _m else "")
+check("fold — 무게는 가장 무거운 것 (머리 줄 '지금 볼 것' 그대로)",
+      _m and _m[0].severity == brief.HOT and brief.headline(_fold).startswith("지금 볼 것"))
+check("fold — 임계값 없으면 줄 없음", brief.compose(triggers=[], fold_triggers=True) == [])
+check("매크로 탭 브리핑은 fold", "fold_triggers=True" in _app)
+check("변화 감지 — 관련 헤드라인은 종목의 첫 카드에만",
+      "news_shown" in _app and "heads.get(sym) if i == 0 else None" in _app)
+_sm = types.SimpleNamespace(attention_titles=["내 종목", "섹터 온도"], attention_count=2,
+                            verdict="내 종목 — 지금 확인 2건")
+check("판정 띠 — 이름 목록에 vb-names (폰에서 숨김)", 'class="vb-sub vb-names"' in ui.render_summary_band(_sm))
+_sm0 = types.SimpleNamespace(attention_titles=[], attention_count=0, verdict="조용")
+check("판정 띠 — 조용할 때 문장은 그대로", 'class="vb-sub"' in ui.render_summary_band(_sm0)
+      and "다 봤고" in ui.render_summary_band(_sm0))
+check("폰 머리 — 머리띠 누름 통과 · ⋮ 만 눌림 · 위 여백 12px · 설정 줄 오른쪽 비움",
+      'header[data-testid="stHeader"] * { pointer-events: none !important; }' in _rev
+      and '[data-testid="stMainMenu"] * { pointer-events: auto !important; }' in _rev
+      and "padding-top: 12px !important" in _rev and "padding-right: 42px !important" in _rev)
+check("폰 — 섹터 강세 칩 숨김 (막대만) · 넓은 화면 규칙은 그대로",
+      ".heat-sum { display: none !important; }" in _rev and ".heat-sum { display: grid" in _css)
+
 print()
 if FAILS:
     print(f"실패 {len(FAILS)}개: {FAILS}")

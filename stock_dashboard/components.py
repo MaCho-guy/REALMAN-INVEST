@@ -2607,10 +2607,12 @@ def render_summary_band(summary) -> str:
         sub = f"볼 것이 있는 곳 {len(names)} — " + " · ".join(names)
     else:
         sub = f"볼 것이 있는 곳 {attention}"
+    # 12/08: 이름 목록은 바로 아래 카드 제목들과 같습니다 — 폰에서는 숨김(vb-names).
+    sub_cls = "vb-sub vb-names" if (attention and names) else "vb-sub"
     return (
         f'<div class="dash-verdict-band{cls}">'
         f'<div class="vb-main">{_esc(summary.verdict)}</div>'
-        f'<div class="vb-sub">{_esc(sub)}</div></div>'
+        f'<div class="{sub_cls}">{_esc(sub)}</div></div>'
     )
 
 

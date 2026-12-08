@@ -2062,8 +2062,10 @@ def render_stock_tab(data: dict[str, dict[str, Quote]], fx, use_demo: bool,
         targets = tuple(sig_mod.news_targets(sigs, limit=1))
         heads = (load_news(targets, use_demo) if use_demo
                  else _soft(load_news, targets, use_demo, default={})) or {}
-        for sig in sigs:
-            st.markdown(ui.render_signal_card(sig, heads.get(sym)), unsafe_allow_html=True)
+        for i, sig in enumerate(sigs):
+            # 한 종목 화면 — 관련 헤드라인은 첫 카드에만 (12/08, 카드마다 같은 3줄이었음)
+            st.markdown(ui.render_signal_card(sig, heads.get(sym) if i == 0 else None),
+                        unsafe_allow_html=True)
 
     # ── 최근 공시 ─────────────────────────────────────────────────────────
     def part_filings() -> None:
@@ -5383,6 +5385,9 @@ def render_briefing_section(use_demo: bool, *, readings=None,
     lines = brief.compose(
         readings=readings, triggers=triggers, fg=fg, vix_state=vix_state,
         exports=exports, trends=trends, sessions=sessions,
+        # 12/08: 이 브리핑은 매크로 탭에서만 그리고, 바로 아래가 '임계값 도달' 입니다 —
+        # 같은 문장을 두 번 적지 않게 임계값은 이름 · 건수 한 줄로.
+        fold_triggers=True,
     )
     st.markdown(
         ui.render_section_head(
@@ -6283,10 +6288,17 @@ def render_signals_tab(data: dict[str, dict[str, Quote]], use_demo: bool,
     # 지금·이번 주는 펼쳐서, 참고는 접어서 — 화면이 할 일 목록으로 범람하지 않게
     urgent, fyi = sig_mod.split_by_urgency(found)
     cli = runner.cli_info()
+    # 12/08: 같은 종목 카드가 여럿이면(새 공시 + 52주 위치) 관련 헤드라인 3줄이 카드마다
+    # 똑같이 반복됐습니다 — 그 종목의 **첫 카드에만** 붙입니다. 뉴스를 받는 횟수는 그대로.
+    news_shown: set = set()
 
     def draw(sig, slot) -> None:
+        sym = sig.inst.symbol
+        heads = None if sym in news_shown else headlines.get(sym)
+        if heads:
+            news_shown.add(sym)
         slot.markdown(
-            ui.render_signal_card(sig, headlines.get(sig.inst.symbol)),
+            ui.render_signal_card(sig, heads),
             unsafe_allow_html=True,
         )
         if not sig.prompt:

@@ -4022,6 +4022,32 @@ def build_review_rules() -> str:
   .dash-paper .pp-hero-s { font-size: var(--fs-1); color: var(--dash-ink-muted); margin-top: 5px; }
   .dash-paper .pp-h2 { margin-top: 4px; color: var(--dash-ink-2); }
 
+  /* ── 12/08 ① 폰 머리 — 스트림릿 머리띠(60px)를 비워 두지 않고 설정 · 갱신 줄을 그 높이에 ──
+     실제 앱(375px)에서 잰 것: 본문(판정 띠) 시작 335 → 284px. 머리띠는 투명 · 누름 통과,
+     ⋮ 메뉴만 눌림. 설정 · 갱신은 ⋮ 왼쪽에 붙도록 오른쪽 42px 비움. 넓은 화면은 그대로.
+     선택자는 위 '위 여백 3.9rem' 규칙([data-testid=stMain] .block-container — 특이도 0,2,0)
+     보다 세야 해서 둘을 겹칩니다. */
+  @media (max-width: 640px) {
+    header[data-testid="stHeader"] { background: transparent !important;
+      pointer-events: none !important; }
+    header[data-testid="stHeader"] * { pointer-events: none !important; }
+    header[data-testid="stHeader"] [data-testid="stMainMenu"],
+    header[data-testid="stHeader"] [data-testid="stMainMenu"] * { pointer-events: auto !important; }
+    [data-testid="stMain"] div[data-testid="stMainBlockContainer"].block-container {
+      padding-top: 12px !important; }
+    [data-testid="stMain"] div[data-testid="stHorizontalBlock"]:has(.dash-ctrlmark) {
+      padding-right: 42px !important; box-sizing: border-box !important; }
+  }
+
+  /* ── 12/08 중복 줄이기 (폰) ──
+     섹터 온도: 강세 · 약세 칩 = 바로 아래 '시장 대비 강약' 막대의 위 · 아래 3개와 같은 값
+     (1개월 · KODEX 200 대비) → 폰에서는 막대만. 넓은 화면은 칩 그대로.
+     요약: 판정 띠의 '볼 것이 있는 곳 — 이름들' = 바로 아래 카드 제목들 → 폰에서는 숨김. */
+  @media (max-width: 640px) {
+    .heat-sum { display: none !important; }
+    .dash-verdict-band .vb-sub.vb-names { display: none; }
+  }
+
   /* ── ⑤ 요약 상태 칩 — 좌우 여백 (전에는 0 이라 '볼 것 있음' 이 테두리에 닿거나 넘침) ── */
   .dash-srow { grid-template-columns: auto 1fr; }
   .dash-srow-chip { padding: 3px 7px; min-width: 48px; }

@@ -71,6 +71,15 @@ check("틀린 곳을 줄로 알려 줌 — 표가 아닌 종목(파일 전체) �
       any("SCHD" in p and "표 형식" in p for p in probs)
       and any("memo" in p for p in items["005930"].problems)
       and any("내일" in p for p in items["005930"].problems), str(probs) + str(items["005930"].problems))
+swallowed = th.parse('PORTFOLIO = "MU:1@1"\n[THESIS."MU"]\nwhy = "a"\nsell = ["재고 점등"]\n'
+                     'ANTHROPIC_API_KEY = "sk-비밀값"\nDART_API_KEY = "xyz"\n')
+check("THESIS 를 위에 두어 뒤의 설정 줄이 표로 빨려 들어감 — 파일 전체 문제로 이름만 알림(값은 안 보임)",
+      len(swallowed[1]) == 2 and "ANTHROPIC_API_KEY" in swallowed[1][0] and "맨 아래" in swallowed[1][0]
+      and not any("비밀값" in p or "xyz" in p for p in swallowed[1]) and not swallowed[0]["MU"].problems
+      and swallowed[0]["MU"].conds[0].kind == "inventory", swallowed)
+check("소문자 모르는 칸은 예전처럼 그 카드에 (빨려 든 설정으로 보지 않음)",
+      th.parse({"MU": {"why": "a", "memo": "b"}})[1] == []
+      and any("memo" in p for p in th.parse({"MU": {"why": "a", "memo": "b"}})[0]["MU"].problems))
 check("TOML 글로 적어도 읽음 · 형식 오류는 던지지 않고 글로", th.parse('[THESIS."MU"]\nwhy = "a"\nsell = ["재고 점등"]\n')[0]["MU"].conds[0].kind == "inventory"
       and th.parse('[THESIS.MU\nwhy=')[0] == {} and "TOML" in th.parse('[THESIS.MU\nwhy=')[1][0])
 check("비었거나 이상한 값 — 빈 결과(던지지 않음)", th.parse(None) == ({}, []) and th.parse("") == ({}, [])
@@ -145,6 +154,8 @@ pi, pp = th.parse(back)
 check("초안을 그대로 붙여 넣어도 읽지 못하는 조건 없음",
       not pp and all(c.kind != th.BAD for t in pi.values() for c in t.conds))
 check("초안에 '권유 아님 · 직접 정함' 안내", "직접 정합니다" in d and "예시" in d)
+check("초안 안내 — Secrets '맨 아래' 에 (위에 두면 뒤 설정이 표로 빨려 듦)",
+      "맨 아래" in d and "PORTFOLIO 줄 아래" not in d)
 
 print("\n=== 카드 ===")
 html = ui.render_thesis_cards(cards, TODAY, {"MU": "마이크론"}, {"MU"})

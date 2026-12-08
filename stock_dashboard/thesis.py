@@ -8,7 +8,9 @@
 규칙(integrate.assess — 선행 EPS −5% · 실적 추세)만 걸려 있었습니다.
 
 **어디에 적나 — 저장소가 아니라 Secrets** (보유 수량 PORTFOLIO 와 같은 곳, 공개 저장소 · data
-브랜치 · 수집 로그에는 남지 않습니다). TOML 표로, PORTFOLIO 줄 아래에:
+브랜치 · 수집 로그에는 남지 않습니다). TOML 표로, **Secrets 맨 아래에** — TOML 에서는 [표] 머리
+아래 줄이 모두 그 표에 들어가므로, 위에 두면 그 뒤의 PORTFOLIO · API 키 줄이 THESIS 안으로
+빨려 들어가 앱에서 빠집니다(12/08 검수에서 찾음 — parse 가 그런 칸을 보면 알림):
 
     [THESIS."MU"]
     why = "HBM 점유율 확대 · 2027 물량 선판매"
@@ -186,6 +188,17 @@ _FIELDS = {"why": "why", "이유": "why", "산이유": "why",
            "review": "review", "재검토": "review", "다시볼날": "review"}
 
 
+# [THESIS."X"] 표 안에 이런 칸이 있으면 — Secrets 에서 THESIS 를 위에 두어 그 뒤의 설정 줄이 표로
+# 빨려 들어간 것. 값은 비밀일 수 있어 이름만 알립니다.
+_ROOT_LIKE = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
+_SECRET_WORDS = ("KEY", "TOKEN", "SECRET", "PASSWORD", "PORTFOLIO")
+
+
+def _looks_swallowed(field) -> bool:
+    s = str(field)
+    return bool(_ROOT_LIKE.match(s)) or any(w in s.upper() for w in _SECRET_WORDS)
+
+
 def parse(src) -> tuple[dict[str, Thesis], list[str]]:
     """Secrets 의 THESIS (매핑 또는 TOML 글) → ({종목: Thesis}, [파일 전체 문제]).
 
@@ -215,7 +228,10 @@ def parse(src) -> tuple[dict[str, Thesis], list[str]]:
         th = Thesis(symbol=sym)
         for fk, fv in body.items():
             name = _FIELDS.get(_squash(fk))
-            if name is None:
+            if name is None and _looks_swallowed(fk):
+                problems.append(f"[THESIS.\"{sym}\"] 표 안에 '{fk}' 가 있습니다 — THESIS 가 Secrets 위쪽에 있어 그 아래 "
+                                f"'{fk}' 줄이 표로 들어가 앱에서 빠졌을 수 있습니다. THESIS 표들을 Secrets 맨 아래로 옮겨 주세요")
+            elif name is None:
                 th.problems.append(f"모르는 칸 '{fk}' — 무시함 (쓸 수 있는 칸: why · sell · review)")
             elif name == "why":
                 th.why = str(fv or "").strip()
@@ -418,7 +434,8 @@ def draft(items, today: dt.date, *, days: int = 90) -> str:
     screened(품질 심사 대상) · other(ETF · 지수 밖)."""
     review = (today + dt.timedelta(days=days)).isoformat()
     lines = ["# 초안 — 산 이유(why)와 팔 조건(sell)을 직접 고친 뒤, Streamlit Cloud → 앱 설정 → Secrets 의",
-             "# PORTFOLIO 줄 아래에 붙여 넣으세요. 조건 이름은 '조건 메뉴' 그대로 써야 자동으로 판정됩니다.",
+             "# 맨 아래에 붙여 넣으세요. [표] 아래 줄은 모두 그 표에 들어가므로 다른 '이름 = 값' 줄",
+             "# (PORTFOLIO · API 키)보다 뒤에 둡니다. 조건 이름은 '조건 메뉴' 그대로 써야 자동으로 판정됩니다.",
              "# 아래 조건은 대시보드가 자동 판정할 수 있는 예시일 뿐 — 무엇을 팔 조건으로 둘지는 직접 정합니다."]
     for sym, name, kind in items:
         conds = DRAFT_CONDS.get(kind, DRAFT_CONDS["other"])

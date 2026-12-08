@@ -2014,10 +2014,14 @@ def _render_thesis(shown, data, use_demo: bool, market: str) -> None:
             rows.append((k, names.get(k) or getattr(held_all.get(k), "symbol", k), kind))
         with st.expander(f"초안 — 조건 없는 보유 {len(no_th)}종목 (한 · 미 같이, Secrets 에 붙여 넣기)",
                          expanded=not cards):
-            st.code(thesis.draft(rows, today), language="toml")
+            text = thesis.draft(rows, today)
+            try:                                  # 폰에서 옆으로 밀지 않게 — 스트림릿 1.39+
+                st.code(text, language="toml", wrap_lines=True)
+            except TypeError:
+                st.code(text, language="toml")
             st.markdown(ui.render_legend(
-                "산 이유(why)와 조건(sell)을 고친 뒤 Streamlit Cloud → 앱 설정 → Secrets 의 PORTFOLIO 줄 아래에 "
-                "붙여 넣습니다. 초안의 조건은 자동 판정 예시일 뿐이고, 무엇을 팔 조건으로 둘지는 직접 정합니다. "
+                "산 이유(why)와 조건(sell)을 고친 뒤 Streamlit Cloud → 앱 설정 → Secrets 의 맨 아래에 붙여 "
+                "넣습니다([표] 아래 줄은 모두 그 표에 들어가 위에 두면 API 키 같은 설정이 빠짐). 초안의 조건은 자동 판정 예시일 뿐이고, 무엇을 팔 조건으로 둘지는 직접 정합니다. "
                 "메모리 사이클 종목 · 품질 심사 종목 · 그 밖(ETF 등)에 따라 예시가 다릅니다."),
                 unsafe_allow_html=True)
     with st.expander("조건 메뉴 — 자동으로 판정되는 이름", expanded=False):

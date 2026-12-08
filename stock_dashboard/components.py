@@ -5820,7 +5820,15 @@ def render_briefing_view(bf, parsed: dict | None, rest_md: str = "",
     hero = ('<header class="bf-hero">'
             f'<div class="bf-meta">{_esc(bf.date)} · {_esc(bf.age_label)} · 아침 예약 작업이 쓴 글</div>'
             f'<h2>{_esc(bf.title or "제목 없음")}</h2>{lead}{stale}{warn}</header>')
-    grid = f'<div class="bf-grid">{"".join(secs)}</div>' if secs else ""
+    # 12/08 넓은 화면 정리: 맨 앞에 이어진 숫자 구역(지수 · 반도체 · 매크로)만 한 줄 격자에,
+    # 그 뒤 구역과 덧붙인 글 카드는 'bf-flow'(넓은 화면 최대 3단, 폰 1단)에 순서대로 넣습니다.
+    # 전에는 980px 상한 + 글 구역이 줄 하나를 통째로 써서 1920px 화면에서 오른쪽 약 460px 와
+    # 카드 안쪽이 비었고, 숫자 구역이 뒤에 하나 남는 날(11/20 · 12/04)은 한 칸만 차고 두 칸이 빔.
+    # 문서 순서는 그대로라 폰 화면은 같습니다.
+    n_lead = 0
+    while n_lead < len(secs) and 'class="bf-sec bf-num"' in secs[n_lead][:40]:
+        n_lead += 1
+    grid = f'<div class="bf-grid">{"".join(secs[:n_lead])}</div>' if n_lead else ""
     # 덧붙인 글 — 제목(#)마다 카드 한 장, 제목 앞 글은 '참고' 카드 (12:52 "문단마다 카드로")
     cards: list[str] = []
     for title, md in _bf_split_headings(rest_md):
@@ -5828,7 +5836,8 @@ def render_briefing_view(bf, parsed: dict | None, rest_md: str = "",
         if not inner:
             continue
         cards.append(f'<section class="bf-sec bf-wide bf-more"><h3>{_esc(title)}</h3>{inner}</section>')
-    more = f'<div class="bf-grid bf-grid-more">{"".join(cards)}</div>' if cards else ""
+    flow_items = secs[n_lead:] + cards
+    more = f'<div class="bf-flow">{"".join(flow_items)}</div>' if flow_items else ""
     src = ""
     if bf.sources:
         items = "".join(

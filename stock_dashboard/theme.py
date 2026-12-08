@@ -4131,6 +4131,20 @@ def build_review_rules() -> str:
   }
   .dash-sig-icon { display: none; }
 
+  /* ══ 12/08 넓은 화면 아침 브리핑 (사용자 "PC화면 아침 브리핑 가로 남는 칸 정리") ══
+     잰 것(1920px): 본문 칸 1,445px 중 브리핑이 980px(.dash-brf 상한 — 11/13, 본문 폭을 넓힌
+     11/19 전 값) → 오른쪽 약 465px 빔. 글 구역은 한 줄 통째(980px)인데 글 줄은 46em(644px)
+     까지라 카드 안쪽도 빔. 이제: 상한 없음 · 숫자 구역 줄과 그 아래 글 카드(bf-flow)가 같은
+     3칸 선에 맞음(격자 auto-fit 300px · 다단 300px, 둘 다 최대 3칸 → 칸 수가 같음).
+     글 카드는 다단이라 높이가 달라도 빈 칸이 안 생김. 폰은 1단 — 예전과 같음. */
+  .dash-brf { max-width: none; }
+  .dash-brf .bf-lead { max-width: 64em; }
+  .dash-brf .bf-flow { columns: 3 300px; column-gap: 10px; margin-bottom: 10px; }
+  .dash-brf .bf-flow > .bf-sec { display: block; break-inside: avoid;
+    -webkit-column-break-inside: avoid; margin: 0 0 10px; }
+  .dash-brf .bf-flow > .bf-sec:last-child { margin-bottom: 0; }
+  @media (max-width: 640px) { .dash-brf .bf-flow { columns: auto; column-count: 1; } }
+
   /* ── ⑤ 요약 상태 칩 — 좌우 여백 (전에는 0 이라 '볼 것 있음' 이 테두리에 닿거나 넘침) ── */
   .dash-srow { grid-template-columns: auto 1fr; }
   .dash-srow-chip { padding: 3px 7px; min-width: 48px; }

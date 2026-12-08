@@ -177,6 +177,39 @@ check("data-t 칸 폰에서 왼쪽 정렬", "table.dash-stk2 td[data-t]:not(.mk)
 check("변화 감지 이모지 숨김 (HTML 은 그대로)", ".dash-sig-icon { display: none; }" in _rev
       and "dash-sig-icon" in open("components.py", encoding="utf-8").read())
 
+print("\n=== 12/08 넓은 화면 아침 브리핑 ===")
+import briefing_store as _bfs  # noqa: E402
+
+
+def _kv(lb):
+    return {"kind": "kv", "label": lb, "cells": ["1", "+1%"], "note": ""}
+
+
+_parsed = {"sections": [
+    {"lead": "한 줄 요약", "rows": []},
+    {"title": "지수", "rows": [_kv("S&P"), _kv("나스닥")]},
+    {"title": "반도체", "rows": [_kv("NVDA"), _kv("MU")]},
+    {"title": "매크로", "rows": [_kv("10년물"), _kv("WTI")]},
+    {"title": "내 지표체계 연결", "rows": [{"kind": "text", "text": "가 글"}, {"kind": "text", "text": "나 글"}]},
+    {"title": "오늘 볼 것", "rows": [_kv("22:30 CPI"), _kv("23:00 연설")]},
+]}
+_bf = _bfs.Briefing(date="2026-12-04", title="브리핑", body="", sources=[])
+_bh = ui.render_briefing_view(_bf, _parsed, "# 리스크 요인\n- 하나\n# 확인하면 좋은 질문\n- 둘")
+_g = _bh[_bh.index('<div class="bf-grid">'):_bh.index('<div class="bf-flow">')]
+_f = _bh[_bh.index('<div class="bf-flow">'):]
+check("숫자 구역 줄 = 맨 앞에 이어진 셋만", _g.count('class="bf-sec bf-num"') == 3 and "지수" in _g
+      and "매크로" in _g and "오늘 볼 것" not in _g)
+check("그 뒤(글 구역 · 뒤에 남은 숫자 구역 · 덧붙인 글)는 bf-flow 에 순서대로",
+      _f.index("내 지표체계 연결") < _f.index("오늘 볼 것") < _f.index("리스크 요인")
+      < _f.index("확인하면 좋은 질문"))
+check("문서 순서 그대로 (폰 화면 같음)",
+      _bh.index("지수") < _bh.index("매크로") < _bh.index("내 지표체계 연결") < _bh.index("리스크 요인"))
+_bh0 = ui.render_briefing_view(_bf, {"sections": [{"title": "글만", "rows": [{"kind": "text", "text": "가"}]}]}, "")
+check("숫자 구역이 없으면 격자 없이 bf-flow 만", 'class="bf-grid"' not in _bh0 and 'class="bf-flow"' in _bh0)
+check("넓은 화면 — 980px 상한 없음 · 3칸 다단 · 카드 안 끊김 · 폰 1단",
+      ".dash-brf { max-width: none; }" in _rev and "columns: 3 300px" in _rev
+      and "break-inside: avoid" in _rev and "column-count: 1" in _rev)
+
 print()
 if FAILS:
     print(f"실패 {len(FAILS)}개: {FAILS}")

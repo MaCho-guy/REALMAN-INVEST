@@ -4033,6 +4033,10 @@ def build_review_rules() -> str:
     header[data-testid="stHeader"] * { pointer-events: none !important; }
     header[data-testid="stHeader"] [data-testid="stMainMenu"],
     header[data-testid="stHeader"] [data-testid="stMainMenu"] * { pointer-events: auto !important; }
+    /* 머리띠가 투명이라 내리면 ⋮ 가 본문 위에 뜹니다 — 바탕을 깔아 글자와 겹쳐 읽히지 않게 */
+    header[data-testid="stHeader"] [data-testid="stMainMenu"] button {
+      background: var(--dash-page) !important; border-radius: var(--r-pill) !important;
+      box-shadow: 0 0 0 4px var(--dash-page); }
     [data-testid="stMain"] div[data-testid="stMainBlockContainer"].block-container {
       padding-top: 12px !important; }
     [data-testid="stMain"] div[data-testid="stHorizontalBlock"]:has(.dash-ctrlmark) {

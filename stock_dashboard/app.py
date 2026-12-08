@@ -1854,6 +1854,12 @@ def _thesis_source(use_demo: bool):
     return got if got is not None else os.environ.get("THESIS")
 
 
+def _th_at(ts, verb: str) -> str:
+    """'12/08 15:51 수집' — 시각이 없으면 '수집 시각 모름' (데모 · 수집기 파일을 못 받음).
+    _when_kst 의 '?' 는 다른 화면이 쓰니 그대로 둡니다."""
+    return f"{_when_kst(ts)} {verb}" if ts else f"{verb} 시각 모름"
+
+
 def _thesis_facts(sym: str, market: str, meta: dict, phase, quote, today, div_hist, div_note: str) -> dict:
     """한 종목의 사실 — 판정은 thesis.evaluate. 모두 이미 받아 둔 값(수집기 파일 · 사이클 기록 ·
     시세 · 배당 캐시)이라 새로 받는 것이 없습니다."""
@@ -1863,10 +1869,10 @@ def _thesis_facts(sym: str, market: str, meta: dict, phase, quote, today, div_hi
     screens = {thesis.norm(r.get("t")): r for r in (meta.get("screens") or []) if isinstance(r, dict)}
     frows = {thesis.norm(k): v for k, v in (meta.get("frows") or {}).items()}
     summ, fr = screens.get(sym), frows.get(sym) or {}
-    facts["fund_src"] = f"수집기 {_when_kst(meta.get('p'))}"
+    facts["fund_src"] = f"수집기 · {_th_at(meta.get('p'), '수집')}"
     src = "DART" if market == "kr" else "SEC"
-    facts["quality_src"] = f"{src} 재무 · {_when_kst(meta.get('q'))} 심사"
-    facts["price_src"] = f"역DCF · {_when_kst(meta.get('p'))} 수집"
+    facts["quality_src"] = f"{src} 재무 · {_th_at(meta.get('q'), '심사')}"
+    facts["price_src"] = f"역DCF · {_th_at(meta.get('p'), '수집')}"
     if summ:
         sc = buffett.from_summary(summ)
         if sc is not None and sc.ok:
@@ -1885,7 +1891,7 @@ def _thesis_facts(sym: str, market: str, meta: dict, phase, quote, today, div_hi
     elif summ:
         facts["eps_note"] = "선행 EPS · 가격 계산 대상 아님 (품질 6개 기준 미만)"
         facts["price_note"] = "가격 계산 대상 아님 (품질 6개 기준 미만)"
-    facts["eps_src"] = f"야후 애널리스트 평균 · {_when_kst(meta.get('p'))} 수집"
+    facts["eps_src"] = f"야후 애널리스트 평균 · {_th_at(meta.get('p'), '수집')}"
     if phase is not None and phase.ok:
         facts["phases"] = {t.key: (t.phase, t.short) for t in phase.tracks}
         facts["main_track"] = phase.checklist_track
@@ -1971,7 +1977,7 @@ def _render_thesis(shown, data, use_demo: bool, market: str) -> None:
     st.markdown(ui.render_section_head(
         "논거 점검 — 내 종목",
         f"내가 적은 팔 조건을 지금 데이터로 대조 · 켜짐 {sm['on']}종목 · 다시 볼 날 지남 {sm['late']} · "
-        f"기준: 수집기 {_when_kst(meta.get('p')) if meta else '—'} · 사이클 기록 · 시세"
+        f"기준: 수집기 {_th_at(meta.get('p'), '수집') if meta else '—'} · 사이클 기록 · 시세"
         + (" · 데모 — 지어낸 예시" if use_demo else ""), len(cards)), unsafe_allow_html=True)
     probs = list(problems)
     if sm["bad"]:

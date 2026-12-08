@@ -6059,15 +6059,18 @@ def render_thesis_cards(cards, today, names: dict, held: set) -> str:
 
     out = []
     for th, results in cards:
+        # 분모 = 적은 조건 전부(카드 줄 수와 같게). 데이터가 없어 못 본 조건은 따로 셈 —
+        # '켜짐 0' 이 '다 괜찮음' 으로 읽히지 않게 (12/08 실제 앱: '0/2' 인데 줄은 3개라 헷갈림)
         n_on = sum(1 for r in results if r.state == _th.ON)
-        n_auto = sum(1 for r in results if r.state in (_th.ON, _th.OFF))
+        n_na = sum(1 for r in results if r.state == _th.NA)
         rv_cls, rv_txt = _th.review_state(th, today)
         cls = " on" if n_on else (" late" if rv_cls == "late" else "")
         name = names.get(th.symbol) or th.symbol
         head = (f'<div class="th-head"><span class="th-nm">{_esc(name)}</span>'
                 + (f'<span class="th-sym">{_esc(th.symbol)}</span>' if name != th.symbol else "")
                 + f'<span class="th-tag">{"보유" if th.symbol in held else "관심"}</span>'
-                + f'<span class="th-cnt{" on" if n_on else ""}">켜짐 {n_on}/{n_auto}</span>'
+                + f'<span class="th-cnt{" on" if n_on else ""}">켜짐 {n_on}/{len(results)}'
+                + (f" · 판정 불가 {n_na}" if n_na else "") + "</span>"
                 + (f'<span class="th-rv {rv_cls}">{_esc(rv_txt)}</span>' if rv_txt else "") + "</div>")
         why = (f'<div class="th-why"><b>산 이유</b> {_esc(th.why)}</div>' if th.why
                else '<div class="th-why th-empty">산 이유가 비어 있음 — why 칸에 한 줄</div>')

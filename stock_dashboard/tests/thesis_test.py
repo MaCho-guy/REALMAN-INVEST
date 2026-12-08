@@ -149,10 +149,19 @@ check("초안에 '권유 아님 · 직접 정함' 안내", "직접 정합니다"
 print("\n=== 카드 ===")
 html = ui.render_thesis_cards(cards, TODAY, {"MU": "마이크론"}, {"MU"})
 check("카드 — 이름 · 보유/관심 · 켜짐 n/m · 다시 볼 날 · 산 이유 없음 안내 · 조건 줄과 근거",
-      'class="dash-th"' in html and "마이크론" in html and "켜짐 6/11" in html and ">보유<" in html
+      'class="dash-th"' in html and "마이크론" in html and "켜짐 6/" in html and ">보유<" in html
       and ">관심<" in html and "7일 지남" not in html and "다시 볼 날 01/01" in html
       and "산 이유가 비어 있음" in html and 'th-s on">켜짐' in html and "선행EPS90 &lt;= -5" in html
       and "야후 · 12/08 15:51 수집" in html and 'th-s bad">읽지 못함' in html, html[:300])
+n_all = len(cards[[c[0].symbol for c in cards].index("MU")][1])
+n_na = sum(1 for r in cards[[c[0].symbol for c in cards].index("MU")][1] if r.state == th.NA)
+check("켜짐 n/m 의 m = 적은 조건 전부(카드 줄 수) · 못 본 조건은 '판정 불가 k' 로 따로",
+      f"켜짐 6/{n_all}" in html and (f"판정 불가 {n_na}<" in html if n_na else True), (n_all, n_na))
+check("판정 불가가 없으면 꼬리 없음",
+      "판정 불가" not in ui.render_thesis_cards(
+          [(th.Thesis("Z", conds=[th.parse_cond("가격 부담 높음")]),
+            th.evaluate(th.Thesis("Z", conds=[th.parse_cond("가격 부담 높음")]), {"price_state": "light"}))],
+          TODAY, {}, set()).split("th-list")[0])
 check("조건이 없는 카드는 '조건 없음'", "조건 없음" in ui.render_thesis_cards([(th.Thesis("Z", why="a"), [])], TODAY, {}, set()))
 check("글은 이스케이프 (산 이유에 꺾쇠)", "<script>" not in ui.render_thesis_cards(
     [(th.Thesis("Z", why="<script>x</script>"), [])], TODAY, {}, set()))

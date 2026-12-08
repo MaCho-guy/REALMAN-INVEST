@@ -6146,7 +6146,8 @@ def render_picks_eval(res_m: dict, market: str, h: str) -> str:
         exc = x["exc"]
         cls = "up" if exc > 0.0005 else ("down" if exc < -0.0005 else "flat")
         sub = name.startswith("└")
-        miss = f" · 일봉 없어 뺌 {x['miss']}" if x.get("miss") else ""
+        # miss = 일봉이 없어 뺀 (종목 × 출발일) 건수 — '9종목 · 뺌 10' 이 '10종목 뺌' 으로 읽혀 '건' 을 붙임 (12/08)
+        miss = f" · 일봉 없어 뺀 {x['miss']}건" if x.get("miss") else ""
         return (f'<div class="pe-row{" sub" if sub else ""}" title="{_esc(desc)}">'
                 f'<div class="pe-top"><span class="pe-nm">{_esc(name)}</span>'
                 f'<span class="pe-x {cls}">{_pp_pt(exc)}</span></div>'

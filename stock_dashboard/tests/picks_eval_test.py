@@ -133,7 +133,7 @@ res10 = pe.evaluate(H2, "kr", BARS, BENCH, horizons=(2, 9))
 html = ui.render_picks_eval(res10, "kr", "2")
 check("카드 — 안정형 · 성장형 묶음, 후보 줄에 시장 대비 · 수익률 · 이긴 비율 · 표본",
       'class="dash-pe"' in html and "후보 · 안정형" in html and "시장보다 나은 비율 25%" in html
-      and "2일 · 3종목" in html and "KODEX 200" in html and "일봉 없어 뺌" in html)
+      and "2일 · 3종목" in html and "KODEX 200" in html and "일봉 없어 뺀 " in html and "건" in html.split("일봉 없어 뺀 ")[1][:6])
 check("카드 — 결과 없는 기간은 빈 글", ui.render_picks_eval(res10, "kr", "9") == "")
 check("카드 — 지수 일봉이 모자라 뺀 출발일을 적음",
       "앞 출발일 3일은 뺌" in ui.render_picks_eval({**res10, "no_bench": 3}, "kr", "2")

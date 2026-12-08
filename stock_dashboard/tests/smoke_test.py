@@ -288,7 +288,10 @@ with tempfile.TemporaryDirectory() as tmp:
     with open(os.path.join(tmp, "MU", "decoder.html"), "w", encoding="utf-8") as fh:
         fh.write("<h1>마이크론</h1>")
     with open(os.path.join(tmp, "MU", "meta.json"), "w", encoding="utf-8") as fh:
-        fh.write('{"name":"Micron","generated":"2026-11-01","mode":"web",'
+        # 12/08: 생성일을 박아 두면(전 "2026-11-01") 90일(SIGNAL_STALE_DAYS) 뒤 — 2027-01-30 무렵 —
+        # 부터 이 검사가 실패해 무엇을 올리든 배포가 막힘. '최근' 은 오늘 기준 3일 전으로
+        _recent = (__import__("datetime").date.today() - __import__("datetime").timedelta(days=3)).isoformat()
+        fh.write('{"name":"Micron","generated":"' + _recent + '","mode":"web",'
                  '"sources":["https://sec.gov/x"]}')
     doc = analysis_store.load(tmp, "MU")
     check_true("decoder 읽힘", "decoder" in doc.html and "마이크론" in doc.html["decoder"])

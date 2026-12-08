@@ -34,6 +34,14 @@ check("수집 워크플로에 '앱 깨우기' 단계가 맨 끝(data 올린 뒤)
 check("건너뛴 · 실패한 회차에도 돌고(!cancelled) 실패해도 수집은 그대로(continue-on-error) · 시간 한도",
       "if: ${{ !cancelled() }}" in tail and "continue-on-error: true" in tail
       and "timeout-minutes:" in tail and "stock_dashboard/tools/wake_app.py" in tail)
+import re as _re  # noqa: E402
+_age = _re.search(r'"\$age" -lt (\d+)', wf)
+# 12/08: 깨우기는 06:43 · 15:43 KST — 간격이 최대 15시간. 건너뛰기 기준이 그보다 짧으면
+# 늦게 온 예비 실행이 밤에 전체 수집을 돌림(12/08 05:44 실제로 있었음 — 미국 장중 가격)
+check("예비 실행 건너뛰기 기준(16시간) ≥ 깨우기 간격 최대 15시간 · 안내 글도 같은 숫자",
+      _age is not None and int(_age.group(1)) >= 15 * 3600 + 30 * 60 and int(_age.group(1)) == 16 * 3600
+      and "16시간 안에 수집한 결과가 있어" in wf and "8시간 안에" not in wf,
+      _age.group(0) if _age else "조건 없음")
 check("워크플로 사본과 같음",
       wf == pathlib.Path("tools/collect_workflow.yml").read_text(encoding="utf-8"))
 src = pathlib.Path("tools/wake_app.py").read_text(encoding="utf-8")

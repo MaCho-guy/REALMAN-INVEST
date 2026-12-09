@@ -51,8 +51,15 @@ RAW = {"e0": 10.0, "e1": 12.0, "m0": 9.9, "m1": 11.9, "p0": 9.5, "p1": 11.5,
 
 print("=== ① 관심 종목 목록 ===")
 kr_w, us_w = funnel.watch_symbols("kr"), funnel.watch_symbols("us")
-check("한국 — 삼성전자 · SK하이닉스 · 현대차 등 (공개 관심 목록), 우선주는 뺌",
-      kr_w[:3] == ["005930", "000660", "005380"] and "005935" not in kr_w and all(len(t) == 6 for t in kr_w), str(kr_w))
+check("한국 — 관심종목(SECTION_WATCHLIST)의 국내 종목만: 삼성전자 · SK하이닉스 · 삼성증권 · SK스퀘어",
+      kr_w == [i.symbol for i in config.SECTION_WATCHLIST.instruments if i.symbol.isdigit()]
+      and kr_w[:2] == ["005930", "000660"] and all(len(t) == 6 for t in kr_w), str(kr_w))
+# 12/09 사용자 "왜 자꾸 관심종목에 현대차가 들어가 있는거야" — 11/14 · 11/17 에도 같은 지적.
+# 국내 본주(SECTION_LOCAL)는 괴리율 기준 가격일 뿐 — 관심에 없으면 어디에도 '관심' 으로 넣지 않음
+_ref_only = [i.symbol for i in config.SECTION_LOCAL.instruments
+             if i.symbol not in {w.symbol for w in config.SECTION_WATCHLIST.instruments}]
+check("국내 본주에만 있는 종목(현대차 · 삼성전자우)은 관심 종목 선행 EPS 에 없음",
+      "005380" in _ref_only and not set(_ref_only) & set(kr_w + us_w), str(_ref_only))
 check("미국 — ETF(QQQ · SCHD) 뺌, MU · MSFT 있음",
       "MU" in us_w and "MSFT" in us_w and "QQQ" not in us_w and "SCHD" not in us_w, str(us_w))
 check("보유(PORTFOLIO)는 수집기로 안 감 — 관심 목록 함수는 config 만 읽음",

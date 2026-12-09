@@ -257,12 +257,17 @@ def watch_symbols(market: str) -> list[str]:
     """선행 EPS 를 따로 받을 관심 종목 (12/09, 사용자 "말한대로 반영해주고") — 깔때기(품질 통과)
     밖이라 수집기가 추정을 안 받던 삼성전자 · SK하이닉스 등.
 
-    출처는 저장소에 이미 공개된 관심 목록(config.SECTION_WATCHLIST · SECTION_LOCAL)뿐 — 보유
-    (Secrets 의 PORTFOLIO)는 수집기로 보내지 않습니다. ETF(메모에 'ETF')와 우선주(이름이 '우' 로
-    끝남)는 야후에 추정이 없어 뺍니다. 한국 = 6자리 코드, 미국 = 심사 표기(BRK.B). 목록 순서 그대로.
+    출처는 저장소에 이미 공개된 관심 목록(config.SECTION_WATCHLIST)뿐 — 보유(Secrets 의
+    PORTFOLIO)는 수집기로 보내지 않습니다. ETF(메모에 'ETF')와 우선주(이름이 '우' 로 끝남)는 야후에
+    추정이 없어 뺍니다. 한국 = 6자리 코드, 미국 = 심사 표기(BRK.B). 목록 순서 그대로.
+
+    **국내 본주(SECTION_LOCAL)는 읽지 않습니다** — 괴리율 화면의 기준 가격일 뿐 관심 종목이
+    아닙니다(app._reference_only 와 같은 규칙). 12/09 처음 판이 SECTION_LOCAL 까지 읽어 현대차가
+    들어갔다가 사용자 지적("왜 자꾸 관심종목에 현대차가 들어가 있는거야") — 11/14 · 11/17 에도
+    같은 지적으로 화면에서 뺐던 종목입니다.
     """
     out: list[str] = []
-    for sec in (config.SECTION_LOCAL, config.SECTION_WATCHLIST):
+    for sec in (config.SECTION_WATCHLIST,):
         for inst in sec.instruments:
             sym = str(inst.symbol or "").strip()
             kr = sym.isdigit() and len(sym) == 6

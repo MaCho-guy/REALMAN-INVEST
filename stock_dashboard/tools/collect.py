@@ -987,7 +987,7 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
     out["picks_eval"] = pe
     print(f"  후보 성과 검증: {pe}")
     try:
-        bt = build_backtest(out_dir, {"kr": kr_bars, "us": us_bars})
+        bt = build_backtest(out_dir, {"kr": kr_bars, "us": us_bars}, bench_raw=bench_raw)
     except Exception as exc:  # noqa: BLE001 - 백테스트가 실패해도 수집은 그대로
         bt = {"skipped": f"{type(exc).__name__}: {str(exc)[:160]}"}
     out["backtest_tech"] = bt
@@ -1027,8 +1027,13 @@ def build_picks_eval(out_dir: str, markets=("us", "kr"), *, bench_raw: dict | No
     return log
 
 
-def build_backtest(out_dir: str, bars: dict, *, now: float | None = None) -> dict:
-    """차트 전략 백테스트 (techtest.py, 11/13) — 차트 조건 단계가 받은 1년 일봉을 다시 씀."""
+def build_backtest(out_dir: str, bars: dict, *, now: float | None = None,
+                   bench_raw: dict | None = None) -> dict:
+    """차트 전략 백테스트 (techtest.py, 11/13) — 차트 조건 단계가 받은 1년 일봉을 다시 씀.
+
+    12/09: 시장 전체 과매도 비율 검증(techtest.breadth)에 시장 지수 일봉(bench_raw — 수집 맨
+    앞에서 받은 것)을 넘깁니다. 없으면 후보 전체 동일 비중 지수로 계산합니다(새 통신 없음)."""
+    import paper  # noqa: PLC0415
     import buffett  # noqa: PLC0415
     import integrate  # noqa: PLC0415
     import techtest  # noqa: PLC0415
@@ -1056,8 +1061,18 @@ def build_backtest(out_dir: str, bars: dict, *, now: float | None = None) -> dic
                 if ok_q and not funnel_eps_down((frows.get(sc.ticker) or {}).get("f")):
                     allowed.add(sc.ticker)
         keyed = {fix(k): x for k, x in b.items()}
-        res[m] = techtest.run(keyed, names, allowed)
+        bsym = paper.BENCH.get(m, "")
+        res[m] = techtest.run(keyed, names, allowed, market=(bench_raw or {}).get(bsym),
+                              market_name=bsym)
         info[m] = {k: (x["trades"], x["avg"]) for k, x in res[m]["variants"].items()}
+        br = res[m].get("breadth") or {}
+        info[m]["M"] = ({"mkt": br.get("mkt"), "days": br.get("days"),
+                         "now": (br.get("now") or {}).get("r"),
+                         "above": (br.get("now") or {}).get("above"),
+                         **{h: (((br.get("h") or {}).get(h) or {}).get("hi") or {}).get("apart")
+                            for h in ("20", "60")},
+                         **{f"d{h}": ((br.get("h") or {}).get(h) or {}).get("diff")
+                            for h in ("20", "60")}} if br else "없음")
         tm = (res[m].get("timing") or {}).get("all") or {}
         info[m]["T"] = {h: ((tm.get(h) or {}).get("n"), (tm.get(h) or {}).get("diff"))
                         for h in ("20", "60")}
@@ -1093,24 +1108,32 @@ def _market_inputs(out_dir: str, m: str):
     return screens, frows, rows, semis, new
 
 
+#: 시장 지수 일봉 길이 — 종목 일봉(네이버 300봉 · 야후 1년)과 같게 (12/09)
+BENCH_BARS_KR = 300
+BENCH_PERIOD_US = "1y"
+
+
 def _bench_history(syms) -> dict:
     """시장 지수 일봉 {심볼: {"date", "close"}} — 11/16: 11/13 16:44 뒤로 한 번도 못 받아
     (야후가 수집 끝무렵 요청을 막는 것으로 보임 — 같은 회차 선행 EPS 도 급감) '같은 기간
     시장' 이 0% 로 멈춰 있었음. 한국 KODEX 200 은 종목 일봉과 같은 네이버에서, 미국 SPY 는
-    야후를 3번까지 다시 시도. 수집 맨 앞에서 한 번 받고(11/16), 모의 매수 단계에서 빠진 것만 다시."""
+    야후를 3번까지 다시 시도. 수집 맨 앞에서 한 번 받고(11/16), 모의 매수 단계에서 빠진 것만 다시.
+    12/09: 받는 길이를 종목 일봉과 같게(한국 120 → 300봉 · 미국 6개월 → 1년) — 같은 주소 ·
+    같은 요청 수. 시장 전체 과매도 비율 검증(techtest.breadth)이 1년치 지수를 쓰고, 후보 성과
+    검증의 앞 출발일이 2027년 5월부터 빠지던 것(지수 120봉)도 같이 늦춰집니다."""
     import time as _t  # noqa: PLC0415
 
     from sources import naver, yahoo  # noqa: PLC0415
     out_ = {}
     for s_ in syms:
         if s_.endswith(".KS"):
-            d, _e = naver.fetch_ohlc(s_.split(".")[0], count=120)
+            d, _e = naver.fetch_ohlc(s_.split(".")[0], count=BENCH_BARS_KR)
             if d.get("close"):
                 out_[s_] = d
                 continue
         for wait in (0, 3, 8):
             _t.sleep(wait)
-            got, _e = yahoo.fetch_ohlc([s_], period="6mo")
+            got, _e = yahoo.fetch_ohlc([s_], period=BENCH_PERIOD_US)
             if (got.get(s_) or {}).get("close"):
                 out_[s_] = got[s_]
                 break

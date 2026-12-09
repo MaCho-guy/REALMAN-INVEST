@@ -6489,6 +6489,117 @@ def render_timing_card(tm: dict | None) -> str:
             '</div></div>')
 
 
+#: 시장 지수 이름 (techtest.breadth 의 mkt)
+_BR_INDEX = {"069500.KS": "KODEX 200", "SPY": "SPY", "ew": "후보 전체 동일 비중", "index": "시장 지수"}
+#: 겹치지 않는 창이 이보다 적으면 '우연일 수 있음' 을 붙임
+BREADTH_FEW = 5
+
+
+def _br_bucket(br: dict, r: float) -> str:
+    """비율 r 이 어느 구간인가 (techtest.breadth 의 bucket 과 같은 규칙) — hi | mid | lo."""
+    lo, hi = (list(br.get("cuts") or []) + [None, None])[:2]
+    if lo is None or hi is None or not hi > lo:
+        return "mid"
+    return "hi" if r >= hi else ("lo" if r <= lo else "mid")
+
+
+def _br_zone(br: dict, b: str | None = None) -> str:
+    """구간 이름 — '높은 날 구간(48% 이상)' 꼴. b 를 안 주면 수집기가 적어 둔 지금 구간."""
+    lo, hi = (list(br.get("cuts") or []) + [None, None])[:2]
+    b = b or (br.get("now") or {}).get("b")
+    if lo is None or hi is None:
+        return ""
+    if b == "hi":
+        return f"높은 날 구간({hi * 100:.0f}% 이상)"
+    if b == "lo":
+        return f"낮은 날 구간({lo * 100:.0f}% 이하)"
+    return f"보통 구간({lo * 100:.0f}~{hi * 100:.0f}%)"
+
+
+def breadth_now_text(br: dict | None, where: str = "", ratio: float | None = None) -> str:
+    """차트 위치 화면의 한 줄 (12/09) — 지금 과매도 비율이 지난 1년 중 어디쯤이고, 비율이 높았던
+    날 뒤 지수가 어땠나. 결과가 없으면 빈 글. 글만 돌려줌 — 화면은 render_notice 로 감쌈.
+
+    ratio = 화면이 방금 센 비율(0~1). 주면 그 값의 위치를 수집기 분포(dist)에서 읽어, 바로 윗줄의
+    'n / m (x%)' 와 같은 숫자를 기준으로 말합니다. 안 주거나 분포가 없으면 수집기의 지금 값.
+    """
+    now = (br or {}).get("now") or {}
+    if not br or now.get("r") is None or not br.get("h"):
+        return ""
+    dist = br.get("dist") if isinstance(br.get("dist"), list) else None
+    if ratio is not None and dist:
+        above = sum(1 for v in dist if v > ratio * 1000 + 1e-9) / len(dist)
+        zone = _br_zone(br, _br_bucket(br, ratio))
+        out = (f"지난 {br.get('days', 0)}거래일 가운데 과매도 쪽 비율이 지금보다 높았던 날 "
+               f"<b>{above * 100:.0f}%</b> · {zone}.")
+    else:
+        out = (f"<b>과매도 쪽 비율 {now['r'] * 100:.0f}%</b> ({_esc(str(now.get('d', ''))[5:10])} 종가 · "
+               f"수집기 계산) — 지난 {br.get('days', 0)}거래일 가운데 이보다 높았던 날 "
+               f"<b>{(now.get('above') or 0) * 100:.0f}%</b> · {_br_zone(br)}.")
+    c = (br["h"].get("20") or {})
+    hi, al = c.get("hi") or {}, c.get("all") or {}
+    if hi.get("n") and al.get("n"):
+        idx = _BR_INDEX.get(str(br.get("mkt")), str(br.get("mkt") or "시장 지수"))
+        few = " · 표본이 적어 우연일 수 있음" if (hi.get("apart") or 0) < BREADTH_FEW else ""
+        out += (f" 비율이 높았던 날(상위 25%) 뒤 20거래일 수익률({_esc(idx)})은 평균 "
+                f"<b>{_pct(hi.get('avg'))}</b>, 아무 날은 {_pct(al.get('avg'))} — 겹치지 않는 창 "
+                f"{hi.get('apart', 0)}개{few}")
+    return out + (f" · 자세히는 {where} M 카드" if where else "")
+
+
+def render_breadth_card(br: dict | None) -> str:
+    """시장 전체 과매도 비율 (12/09, techtest.breadth) — 비율이 높았던 날 뒤에 지수가 더 올랐나.
+    카드 한 장 (T 카드와 같은 틀 — 새 CSS 없음)."""
+    title = '<div class="pp-top"><b>M · 시장 전체 과매도 비율</b>'
+    lead = ('<div class="pp-sub">지수 구성 종목 가운데 \'과매도 쪽\'(차트 조건과 같은 판정) 비율이 '
+            '높았던 날 뒤에 지수가 더 올랐나 — 지난 1년 날마다 비율을 다시 세어 높은 날(상위 25%) · '
+            '보통 · 낮은 날(하위 25%)로 나눠 비교</div>')
+    if not br or not isinstance(br, dict) or not br.get("h") or not br.get("now"):
+        return (f'<div class="pp-list"><div class="pp-row">{title}</div>{lead}'
+                '<div class="pp-sub">아직 결과가 없습니다 — 다음 수집(06:43 · 15:43)부터 계산</div>'
+                '</div></div>')
+    now = br["now"]
+    d20 = (br["h"].get("20") or {}).get("diff")
+    cls = "flat" if d20 is None else ("up" if d20 > 0.0005 else ("down" if d20 < -0.0005 else "flat"))
+    lines = [f'<div class="pp-sub">지금({_esc(str(now.get("d", ""))[5:10])} 종가) <b>{now.get("os", 0)} / '
+             f'{now.get("n", 0)} = {(now.get("r") or 0) * 100:.0f}%</b> — 지난 {br.get("days", 0)}거래일 '
+             f'가운데 이보다 높았던 날 {(now.get("above") or 0) * 100:.0f}% · {_br_zone(br)}</div>']
+    few = False
+    for h in ("20", "60"):
+        c = br["h"].get(h) or {}
+        hi, mid, lo, al = (c.get(k) or {} for k in ("hi", "mid", "lo", "all"))
+        if not al.get("n"):
+            lines.append(f'<div class="pp-sub">{h}거래일 뒤 — 아직 사례 없음</div>')
+            continue
+        few = few or (hi.get("apart") or 0) < BREADTH_FEW
+
+        def part(name, v, bold=False):
+            if not v.get("n"):
+                return f"{name} 사례 없음"
+            val = f'<b>{_pct(v.get("avg"))}</b>' if bold else _pct(v.get("avg"))
+            return f"{name} {val}"
+        # 두 줄로: ① 구간별 평균 ② 높은 날 − 아무 날 · 표본 (폰에서 한 줄에 다 넣으면 읽기 힘듦)
+        lines.append(
+            f'<div class="pp-sub">{h}거래일 뒤 지수 — {part("높은 날", hi, True)} · {part("보통", mid)} · '
+            f'{part("낮은 날", lo)} · 아무 날 {_pct(al.get("avg"))}</div>')
+        if hi.get("n"):
+            lines.append(
+                f'<div class="pp-sub">└ 높은 날 − 아무 날 <b>{_pp(c.get("diff"))}</b> · 높은 날 {hi["n"]}일'
+                f'(겹치지 않는 창 {hi.get("apart", 0)}개)'
+                + (f' · 그 뒤 오른 비율 {hi["win"] * 100:.0f}%' if hi.get("win") is not None else "")
+                + '</div>')
+    idx = _BR_INDEX.get(str(br.get("mkt")), str(br.get("mkt") or "시장 지수"))
+    note = (f'지수 = {_esc(idx)} 종가 · 기간 {_esc(br.get("from", "—"))} ~ {_esc(br.get("to", "—"))} · '
+            f'{br.get("n_syms", 0)}종목. 높은 날은 며칠씩 붙어 나오고 창이 서로 겹쳐, 실제 표본은 '
+            "'겹치지 않는 창' 수에 가깝습니다"
+            + (f" — 지금 {BREADTH_FEW}개 미만이라 우연일 수 있음" if few else "")
+            + ". 구간 경계는 기간 전체를 보고 정한 값(그날에는 알 수 없던 기준)이고, 1년 남짓 · 한 장세 "
+            "기준입니다. 종목 판정 · 순서에는 쓰지 않습니다")
+    return (f'<div class="pp-list"><div class="pp-row">{title}'
+            f'<span class="pp-r {cls}">20일 {_pp(d20)}</span></div>{lead}{"".join(lines)}'
+            f'<div class="pp-st">{note}</div></div></div>')
+
+
 def backtest_rank(res: dict) -> list[str]:
     """변형 키를 '같은 기간 후보 전체 대비' 큰 순으로 (끝난 거래가 있는 것만). (11/17)"""
     import techtest  # noqa: PLC0415
@@ -6556,6 +6667,7 @@ def render_backtest(res: dict, market: str, recent: str = "A", *, keys=None,
     if not extras:
         return f'<div class="dash-paper">{"".join(out)}</div>' if out else ""
     out.append(render_timing_card(res.get("timing")))
+    out.append(render_breadth_card(res.get("breadth")))
     for k, label in (("A", "A 기본"), ("S", "S 스토캐스틱 확인"), ("C", "C 펀더멘털 통과만")):
         sig = (res.get("signals") or {}).get(k)
         if sig is None:

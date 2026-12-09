@@ -40,6 +40,15 @@
   남짓만 쓰므로 30봉부터 판정(화면은 일목 · 120일선 때문에 120봉을 요구하지만 꼬리표
   자체와는 무관). 같은 날 여러 종목이 몰리면(급락일) 사례 수보다 실제 표본이 적습니다 —
   사례가 나온 날 수를 같이 적습니다.
+
+시장 전체 과매도 비율 (breadth(), 12/09 — 사용자 승인 "제안대로 진행해줘")
+  질문: 지수 구성 종목 가운데 '과매도 쪽'(ChartRow.side == "os", 화면 차트 조건과 같은 판정)
+  비율이 높았던 날 뒤에 시장이 더 올랐나. 지난 1년 날마다 비율을 다시 세고(그날까지의 값만),
+  비율이 높은 날(상위 25%) · 보통 · 낮은 날(하위 25%)로 나눠 20 · 60거래일 뒤 지수 수익률을
+  비교합니다. 지수 = 시장 지수 일봉(KODEX 200 · SPY)이 기간을 덮으면 그것, 아니면 후보 전체
+  동일 비중 지수(_ew_index). 비율이 높은 날은 며칠씩 붙어 나오고 20 · 60일 창이 서로 겹치므로
+  날 수와 함께 '겹치지 않는 창' 수(apart — 앞에서부터 N거래일 이상 떨어진 날만 셈)를 적습니다
+  — 독립 표본은 그 수에 가깝습니다. 종목 판정 · 순서에는 쓰지 않습니다.
 """
 from __future__ import annotations
 
@@ -234,8 +243,15 @@ def _bb_state(p):
     return "", ""
 
 
-def tag(ind: dict, i: int) -> bool:
-    """i 번째 봉에서 화면의 '타이밍' 꼬리표(과매도 진입)가 붙는가 — 그날까지의 값만 씀."""
+def _se(ind: dict, i: int) -> tuple[str, bool]:
+    """i 번째 봉의 (종목의 쪽, 과매도 진입 여부) — 화면과 같은 함수에 그날까지의 값만 넣음.
+
+    타이밍(tag)과 과매도 비율(side_at)이 같은 봉을 두 번 세지 않게 ind 안에 기억합니다.
+    """
+    memo = ind.setdefault("_se", {})
+    got = memo.get(i)
+    if got is not None:
+        return got
     lo = max(0, i - 5)                       # zone_state 는 마지막 4봉만 봄 (최근 3봉 교차)
     cc, sk = ind["cci"][lo:i + 1], ind["sk"][lo:i + 1]
     states, sides = {}, {}
@@ -247,7 +263,18 @@ def tag(ind: dict, i: int) -> bool:
     states["bb"], sides["bb"] = _bb_state(ind["pb"][i])
     row = cs.ChartRow("", bars=cs.MIN_BARS, price=ind["c"][i], cci=ind["cci"][i],
                       stoch_k=ind["sk"][i], states=states, sides=sides)
-    return cs.is_os_entry(row)
+    memo[i] = got = (row.side, cs.is_os_entry(row))
+    return got
+
+
+def tag(ind: dict, i: int) -> bool:
+    """i 번째 봉에서 화면의 '타이밍' 꼬리표(과매도 진입)가 붙는가 — 그날까지의 값만 씀."""
+    return _se(ind, i)[1]
+
+
+def side_at(ind: dict, i: int) -> str:
+    """i 번째 봉에서 종목의 쪽 — 'os' 과매도 / 'ob' 과매수 / 'mixed' / '' (화면 ChartRow.side)."""
+    return _se(ind, i)[0]
 
 
 def timing(inds: dict, allowed: set | None = None) -> dict:
@@ -296,7 +323,105 @@ def timing(inds: dict, allowed: set | None = None) -> dict:
     return out
 
 
-def run(bars_by_sym: dict, names: dict | None = None, allowed: set | None = None) -> dict:
+#: 시장 전체 과매도 비율 — 몇 거래일 뒤 지수와 비교하나
+BREADTH_H = (20, 60)
+#: 그날 판정된 종목이 전체의 이 비율 이상일 때만 '그날의 비율' 로 침 (상장 초기 · 빠진 봉)
+BREADTH_MIN_SHARE = 0.5
+#: 높은 날 · 낮은 날 = 비율 분포의 위 · 아래 이만큼
+BREADTH_Q = 0.25
+#: 비율을 잰 날이 이보다 적으면 결과를 내지 않음
+BREADTH_MIN_DAYS = 60
+#: 시장 지수 일봉이 비율을 잰 날의 이만큼을 덮어야 지수로 씀 (모자라면 동일 비중 지수)
+BREADTH_INDEX_COVER = 0.9
+
+
+def _bucket_stats(rs: list, apart: int) -> dict:
+    rs = sorted(rs)
+    return {"n": len(rs), "apart": apart,
+            "avg": round(sum(rs) / len(rs), 4) if rs else None,
+            "med": round(rs[len(rs) // 2], 4) if rs else None,
+            "win": round(sum(1 for r in rs if r > 0) / len(rs), 3) if rs else None}
+
+
+def breadth(inds: dict, market: dict | None = None, market_name: str = "") -> dict:
+    """시장 전체 과매도 쪽 비율과 그 뒤 지수 수익률 (12/09).
+
+    market = 시장 지수 일봉 {"date": [...], "close": [...]} (종목 일봉과 같은 날짜 형식).
+    반환: {n_syms, mkt, from, to, days, cuts: [낮은 날 ≤, 높은 날 ≥], dist: [천분율 오름차순],
+           now: {d, os, n, r, above(이보다 높았던 날의 비율), b(hi|mid|lo)},
+           h: {"20": {all, hi, mid, lo: {n, apart(겹치지 않는 창 수), avg, med, win},
+                      diff(hi.avg − all.avg)}, "60": …}}
+    비율을 잰 날이 BREADTH_MIN_DAYS 보다 적으면 {} (화면은 '다음 수집부터').
+    """
+    cnt: dict[str, list[int]] = {}
+    for ind in inds.values():
+        dates = ind["date"]
+        for i in range(WARMUP, ind["n"]):
+            d = dates[i]
+            if not d:
+                continue
+            c = cnt.setdefault(d, [0, 0])
+            c[0] += 1
+            c[1] += side_at(ind, i) == "os"
+    need = max(1.0, len(inds) * BREADTH_MIN_SHARE)
+    days = sorted(d for d, (n, _o) in cnt.items() if n >= need)
+    if len(days) < BREADTH_MIN_DAYS:
+        return {}
+    ratio = {d: cnt[d][1] / cnt[d][0] for d in days}
+    # 지수 — 시장 지수 일봉이 기간을 덮으면 그것, 아니면 후보 전체 동일 비중
+    series, name = None, "ew"
+    if market and market.get("close") and market.get("date"):
+        m = {d: c for d, c in zip(market["date"], market["close"]) if d and c}
+        if sum(1 for d in days if d in m) >= BREADTH_INDEX_COVER * len(days):
+            series, name = m, (market_name or "index")
+    if series is None:
+        series = _ew_index(inds)
+    mdays = sorted(series)
+    pos = {d: j for j, d in enumerate(mdays)}
+    vals = sorted(ratio.values())
+    lo_cut = vals[int((len(vals) - 1) * BREADTH_Q)]
+    hi_cut = vals[-1 - int((len(vals) - 1) * BREADTH_Q)]
+
+    def bucket(r: float) -> str:
+        if hi_cut > lo_cut and r >= hi_cut:
+            return "hi"
+        if hi_cut > lo_cut and r <= lo_cut:
+            return "lo"
+        return "mid"
+
+    out_h = {}
+    for h in BREADTH_H:
+        got = {"all": [], "hi": [], "mid": [], "lo": []}
+        apart = {"all": 0, "hi": 0, "mid": 0, "lo": 0}
+        seen: dict[str, int] = {}
+        for d in days:
+            j = pos.get(d)
+            if j is None or j + h >= len(mdays) or not series[d]:
+                continue
+            r = series[mdays[j + h]] / series[d] - 1.0
+            for k in ("all", bucket(ratio[d])):
+                got[k].append(r)
+                if k not in seen or j - seen[k] >= h:      # 앞 창과 안 겹치는 날만 셈
+                    apart[k] += 1
+                    seen[k] = j
+        cell = {k: _bucket_stats(got[k], apart[k]) for k in got}
+        a, hi = cell["all"]["avg"], cell["hi"]["avg"]
+        cell["diff"] = None if a is None or hi is None else round(hi - a, 4)
+        out_h[str(h)] = cell
+    end = days[-1]
+    r_now = ratio[end]
+    return {"n_syms": len(inds), "mkt": name, "from": days[0], "to": end, "days": len(days),
+            "cuts": [round(lo_cut, 4), round(hi_cut, 4)],
+            # 비율 분포(천분율 · 오름차순) — 화면이 자기가 센 비율의 위치를 같은 분포에서 읽게
+            "dist": [round(v * 1000) for v in vals],
+            "now": {"d": end, "os": cnt[end][1], "n": cnt[end][0], "r": round(r_now, 4),
+                    "above": round(sum(1 for v in vals if v > r_now) / len(vals), 3),
+                    "b": bucket(r_now)},
+            "h": out_h}
+
+
+def run(bars_by_sym: dict, names: dict | None = None, allowed: set | None = None, *,
+        market: dict | None = None, market_name: str = "") -> dict:
     """시장 하나 — {variants: {이름: 요약}, signals: {A: [...], C: [...]}, window}."""
     names = names or {}
     inds = {s: x for s, x in ((s, indicators(b)) for s, b in bars_by_sym.items()) if x}
@@ -345,4 +470,8 @@ def run(bars_by_sym: dict, names: dict | None = None, allowed: set | None = None
                                 "d": ind["date"][-1]})
             out["signals"][var] = sig
     out["timing"] = timing(inds, allowed)
+    try:
+        out["breadth"] = breadth(inds, market, market_name)
+    except Exception:  # noqa: BLE001 - 새 계산이 실패해도 백테스트 결과는 그대로
+        out["breadth"] = {}
     return out

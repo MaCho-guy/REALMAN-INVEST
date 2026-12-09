@@ -416,7 +416,10 @@ def assess(summary: dict | None, frow: dict | None, row, market: str,
         return c
     fr = frow or {}
     c.lamps["quality"], c.notes["quality"] = _quality(sc, market)
-    if fr:
+    if fr and "p" not in fr:        # 관심 종목 줄(12/09, 수집기 funnel.watch_rows) — 선행 EPS 만
+        c.lamps["price"], c.notes["price"] = GRAY, "가격 계산 대상 아님 (품질 6개 기준 미만)"
+        c.lamps["eps"], c.notes["eps"] = _eps(fr.get("f"))
+    elif fr:
         c.lamps["price"], c.notes["price"] = _price(fr)
         c.lamps["eps"], c.notes["eps"] = _eps(fr.get("f"))
     else:

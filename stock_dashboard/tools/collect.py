@@ -588,9 +588,12 @@ def build_funnel_us(app, out_dir: str, *, caps_fn=None, ohlc_fn=None, eps_fn=Non
     charts = {row.ticker: row for row in chart_signals.build_rows(
         [(sym[r["t"]], r.get("n", "")) for r in todo], ohlc, oerr)}
     prev_f = _read_prev(out_dir, "funnel_us.json")
-    eps, t_eps = _eps_trends(sym.values(), eps_fn,
-                             first=funnel.eps_stale_first(prev_f.get("rows"),
-                                                          lambda t: str(t).replace(".", "-")))
+    # 12/09: 깔때기 밖 관심 종목(공개 목록)의 선행 EPS 도 같은 요청 맨 앞에서 (funnel.watch_symbols)
+    to_y = lambda t: str(t).replace(".", "-")  # noqa: E731
+    watch = funnel.watch_symbols("us")
+    w_need = [to_y(t) for t in watch if t not in sym]
+    eps, t_eps = _eps_trends(w_need + list(sym.values()), eps_fn,
+                             first=set(w_need) | funnel.eps_stale_first(prev_f.get("rows"), to_y))
     rows = []
     for r in todo:
         s = sym[r["t"]]
@@ -604,12 +607,17 @@ def build_funnel_us(app, out_dir: str, *, caps_fn=None, ohlc_fn=None, eps_fn=Non
                "universe_made": prev.get("made")}
     if carry["on"]:
         payload["eps_carry"] = carry
+    wrows, _wc = funnel.watch_rows(watch, rows, eps, prev_f.get("watch"), prev_f.get("rows"),
+                                   prev_f.get("made"), to_y)
+    if wrows:
+        payload["watch"] = wrows
     size_b = _write_out(out_dir, "funnel_us.json", universe.dump(payload))
     return {"n": len(rows), "caps": len(caps), "bars": sum(1 for r in rows if not r["c"].get("e")),
             "light": sum(1 for r in rows if funnel.is_light(r["p"])),
             "priced": sum(1 for r in rows if funnel.price_known(r["p"])),
             "os": sum(1 for r in rows if funnel.is_oversold(r["c"])),
             "eps": sum(1 for r in rows if r.get("f") and r["f"].get("c90") is not None),
+            "watch": len(wrows), "watch_eps": sum(1 for r in wrows if (r.get("f") or {}).get("c90") is not None),
             "sec_eps": t_eps, "eps_carry": carry, "eps_retry": dict(LAST_EPS_RETRY),
             "sec": time.time() - t0, "sec_caps": t_caps, "bytes": size_b}
 
@@ -692,7 +700,11 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
         ohlc, oerr = {}, {c: f"일봉 실패: {type(exc).__name__}" for c in codes}
     charts = {row.ticker: row for row in chart_signals.build_rows(
         [(r["t"], r.get("n", "")) for r in todo], ohlc, oerr)}
-    eps, t_eps = _eps_trends(codes, eps_fn, first=funnel.eps_stale_first(prev.get("rows")))
+    # 12/09: 깔때기 밖 관심 종목(삼성전자 · SK하이닉스 등, 공개 목록)의 선행 EPS 도 같은 요청 맨 앞에서
+    watch = funnel.watch_symbols("kr")
+    w_need = [t for t in watch if t not in set(codes)]
+    eps, t_eps = _eps_trends(w_need + codes, eps_fn,
+                             first=set(w_need) | funnel.eps_stale_first(prev.get("rows")))
     rows = [{"t": r["t"], "f": funnel.eps_part(eps.get(r["t"])),
              "p": funnel.price_part(r["t"], r["d"], caps.get(r["t"])),
              "c": funnel.chart_part(charts[r["t"]])} for r in todo]
@@ -703,6 +715,9 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
                "n_members": len(members)}
     if carry["on"]:
         payload["eps_carry"] = carry
+    wrows, _wc = funnel.watch_rows(watch, rows, eps, prev.get("watch"), prev.get("rows"), prev.get("made"))
+    if wrows:
+        payload["watch"] = wrows
     size_b = _write_out(out_dir, name, universe.dump(payload))
     ok = [r for r in screens if r.get("y") and not r.get("e")]
     verdicts = [c[1] for r in ok for c in r.get("c") or []]
@@ -718,6 +733,7 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
             "light": sum(1 for r in rows if funnel.is_light(r["p"])),
             "os": sum(1 for r in rows if funnel.is_oversold(r["c"])),
             "eps": sum(1 for r in rows if r.get("f") and r["f"].get("c90") is not None),
+            "watch": len(wrows), "watch_eps": sum(1 for r in wrows if (r.get("f") or {}).get("c90") is not None),
             "sec_eps": t_eps, "eps_carry": carry, "eps_retry": dict(LAST_EPS_RETRY),
             "sec": time.time() - t0, "sec_q": t_q, "bytes": size_b}
 
@@ -933,6 +949,7 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
                   f"(예전 판정 중 7/9 {k['pass7']}) · "
                   f"가격 판정 {k['priced']}/{k['todo']} (부담 낮음 {k['light']}) · "
                   f"차트 과매도 쪽 {k['os']} · 선행 EPS {k['eps']} ({k['sec_eps']:.0f}초{_retry_of(k)}){_carry_txt(k)} · "
+                  f"관심 종목 선행 EPS {k.get('watch_eps', 0)}/{k.get('watch', 0)} · "
                   f"{k['sec']:.0f}초 (품질 {k['sec_q']:.0f}초) · "
                   f"{k['bytes'] / 1024:.0f} KB")
     us_bars: dict = {}
@@ -965,6 +982,7 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
             print(f"  미국 깔때기: 품질 통과 {f['n']}종목 → 시가총액 {f['caps']} · 일봉 {f['bars']} · "
                   f"가격 판정 {f['priced']} (부담 낮음 {f['light']}) · 차트 과매도 쪽 {f['os']} · "
                   f"선행 EPS {f['eps']} ({f['sec_eps']:.0f}초{_retry_of(f)}){_carry_txt(f)} · "
+                  f"관심 종목 선행 EPS {f.get('watch_eps', 0)}/{f.get('watch', 0)} · "
                   f"{f['sec']:.0f}초 (시가총액 {f['sec_caps']:.0f}초) · {f['bytes'] / 1024:.0f} KB")
     try:
         h = build_picks_history(out_dir, markets)
@@ -995,8 +1013,12 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
     return out
 
 
+#: 후보 성과 검증 — 이번 회차 일봉에 없는 기록 종목(대상 목록에서 빠짐 등)을 따로 받는 상한 (시장마다)
+EVAL_EXTRA_MAX = 40
+
+
 def build_picks_eval(out_dir: str, markets=("us", "kr"), *, bench_raw: dict | None = None,
-                     bars: dict | None = None, now: float | None = None) -> dict:
+                     bars: dict | None = None, now: float | None = None, gone_fn=None) -> dict:
     """후보 성과 검증 (picks_eval.py, 12/08) — 방금 쓴 후보 기록 + 이번 회차 1년 일봉으로
     후보 · 빠진 종목 · 미달 표본 · 시장의 5 · 10 · 20거래일 수익률. 새로 받는 데이터 없음,
     매 회차 다시 계산(이어받지 않음). 로그: 시장마다 출발일 수 · 기간별 끝난 출발일 수 · 후보 시장 대비."""
@@ -1006,10 +1028,30 @@ def build_picks_eval(out_dir: str, markets=("us", "kr"), *, bench_raw: dict | No
     hist = _read_prev(out_dir, "picks_history.json")
     if not hist.get("days"):
         return {"skipped": "후보 기록 없음"}
-    res = picks_eval.build(hist, bars or {}, bench_raw or {}, now=now,
+    # 12/09 (사용자 승인 — 생존 편향): 기록에 나온 종목 중 이번 회차 일봉에 없는 것(대상 목록에서
+    # 빠진 종목 등)은 따로 받습니다 — 출처는 종목 일봉과 같음(_gone_history). 못 받으면 예전처럼 miss.
+    bars = {m: dict(v or {}) for m, v in (bars or {}).items()}
+    extra = {}
+    for m in (x for x in ("kr", "us") if x in markets):
+        have = bars.setdefault(m, {})
+        to_bar = (lambda t: t) if m == "kr" else (lambda t: str(t).replace(".", "-"))
+        need = [t for t in picks_eval.wanted(hist, m) if to_bar(t) not in have]
+        if not need:
+            continue
+        ask = need[:EVAL_EXTRA_MAX]
+        try:
+            got = (gone_fn or _gone_history)(m, ask) or {}
+        except Exception:  # noqa: BLE001 - 못 받아도 검증은 그대로 (miss 로 셈)
+            got = {}
+        for t, d in got.items():
+            have[to_bar(t)] = d
+        extra[m] = f"{len(got)}/{len(need)}"
+    res = picks_eval.build(hist, bars, bench_raw or {}, now=now,
                            markets=tuple(m for m in ("kr", "us") if m in markets))
     size_b = _write_out(out_dir, "picks_eval.json", universe.dump(res))
     log = {"bytes": size_b}
+    if extra:
+        log["extra_bars"] = extra             # '받음/필요' — 대상 목록에서 빠진 종목 등
     for m in ("kr", "us"):
         r = res.get(m)
         if not r:

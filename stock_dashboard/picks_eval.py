@@ -16,7 +16,10 @@
   · H 거래일 뒤(지수 일봉의 거래일로 셈) 종가까지의 수익률. 시장 대비 = 종목 − 같은 기간 지수.
   · 묶음 평균: 그날 묶음 안 종목을 똑같은 비중으로 평균 → 출발일들을 똑같은 비중으로 평균.
     (종목 수가 많은 날이 결과를 끌지 않게.)
-  · 일봉이 없는 종목(대상 목록에서 빠짐 · 상장 폐지)은 빼고 수를 셈(miss).
+  · 일봉이 없는 종목(상장 폐지 · 거래 정지)은 빼고 수를 셈(miss). 12/09 부터 수집기가 대상
+    목록(지수)에서 빠진 종목의 일봉도 따로 받아 넣음(wanted) — 빠진 종목은 주가가 내려 빠진
+    경우가 많아, 빼고 세면 후보가 실제보다 좋아 보임(생존 편향). 12/08 첫 결과 한국 성장형
+    관측의 17% 가 이 때문에 빠져 있었음(4종목).
   · 일봉은 수집기의 조정 종가(한국 네이버 · 미국 야후) — 배당 · 분할 반영.
 
 **읽을 때 주의 (화면에도 적음)**
@@ -80,6 +83,23 @@ def _members(snap: dict) -> dict[str, list[str]]:
     for k in ("qh", "qs", "gn"):
         out[k] = list(snap.get(k) or [])
     return out
+
+
+#: wanted 순서 — 후보부터 (수집기가 받는 수에 상한이 있어 중요한 묶음이 먼저)
+WANT_ORDER = ("s", "g", "x", "gx", "qh", "gn", "qs")
+
+
+def wanted(history: dict | None, market: str) -> list[str]:
+    """후보 기록의 모든 출발일 · 묶음에 나온 티커(기록 표기, 중복 없음) — 후보 · 성장형 먼저.
+    수집기가 이 중 이번 회차 일봉에 없는 종목(대상 목록에서 빠짐 등)만 따로 받습니다(12/09)."""
+    seen: dict[str, None] = {}
+    snaps = [snap for _cd, snap in starts(history, market)]
+    for key in WANT_ORDER:
+        for snap in snaps:
+            for t in _members(snap).get(key) or []:
+                if t and t not in seen:
+                    seen[t] = None
+    return list(seen)
 
 
 def _at_or_before(bars: dict | None, day: str) -> tuple[int, float] | None:

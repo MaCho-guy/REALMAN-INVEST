@@ -551,8 +551,9 @@ check("등 설명에 지난 값 표시 · 색은 그대로",
 _col = pathlib.Path("tools/collect.py").read_text(encoding="utf-8")
 check("수집기 — 한 · 미 깔때기 둘 다 이어 쓰기 · 로그",
       _col.count("funnel.carry_eps(rows,") == 2 and "_carry_txt(f)" in _col and "_carry_txt(k)" in _col)
-check("수집기 — 한 · 미 깔때기 둘 다 지난번에 빈 종목부터 묻기",
-      _col.count("first=funnel.eps_stale_first(") == 2)
+# 12/09: 맨 앞은 관심 종목(삼성전자 등, funnel.watch_symbols) — 그다음 지난번에 빈 종목
+check("수집기 — 한 · 미 깔때기 둘 다 관심 종목 · 지난번에 빈 종목부터 묻기",
+      _col.count("first=set(w_need) | funnel.eps_stale_first(prev") == 2)
 check("check_funnel — 이어 쓰기 검사", "check_eps_carry(d)" in pathlib.Path(
     "tools/check_funnel.py").read_text(encoding="utf-8"))
 for _wfp in ("tools/collect_workflow.yml", "../.github/workflows/collect.yml"):

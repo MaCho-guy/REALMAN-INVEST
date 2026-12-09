@@ -1795,6 +1795,7 @@ def _render_holding_checks(shown, use_demo: bool, market: str) -> None:
     _cands, meta = _integrated(use_demo, market)
     screens = {r.get("t"): r for r in (meta.get("screens") or []) if isinstance(r, dict)}
     frows, rows = meta.get("frows") or {}, meta.get("rows") or {}
+    wrows = meta.get("wrows") or {}
     names: dict = {}
     for inst in shown:
         names[inst.symbol] = inst.name
@@ -1812,7 +1813,7 @@ def _render_holding_checks(shown, use_demo: bool, market: str) -> None:
         if t not in screens:
             skipped += 1
             continue
-        items.append(integrate.assess(screens[t], frows.get(t), rows.get(t), market,
+        items.append(integrate.assess(screens[t], frows.get(t) or wrows.get(t), rows.get(t), market,
                                       name=nm if nm != sym else "", ticker=t))
     if not items:
         return
@@ -1867,7 +1868,8 @@ def _thesis_facts(sym: str, market: str, meta: dict, phase, quote, today, div_hi
 
     facts: dict = {}
     screens = {thesis.norm(r.get("t")): r for r in (meta.get("screens") or []) if isinstance(r, dict)}
-    frows = {thesis.norm(k): v for k, v in (meta.get("frows") or {}).items()}
+    frows = {thesis.norm(k): v for k, v in (meta.get("wrows") or {}).items()}   # 관심 종목 줄(12/09) 먼저,
+    frows.update({thesis.norm(k): v for k, v in (meta.get("frows") or {}).items()})  # 깔때기 줄이 이김
     summ, fr = screens.get(sym), frows.get(sym) or {}
     facts["fund_src"] = f"수집기 · {_th_at(meta.get('p'), '수집')}"
     src = "DART" if market == "kr" else "SEC"
@@ -1886,8 +1888,12 @@ def _thesis_facts(sym: str, market: str, meta: dict, phase, quote, today, div_hi
         facts["eps_note"] = funnel.eps_old_note(f).strip() if f.get("old") else ""
         if f.get("c90") is None:
             facts["eps_note"] = "선행 EPS 추정 없음 (야후)"
-        facts["price_state"] = funnel.price_state(fr.get("p"))
-        facts["price_note"] = integrate._price(fr)[1]
+        if "p" in fr:
+            facts["price_state"] = funnel.price_state(fr.get("p"))
+            facts["price_note"] = integrate._price(fr)[1]
+        else:                                   # 관심 종목 줄 — 선행 EPS 만 있음
+            facts["price_state"] = "na"
+            facts["price_note"] = "가격 계산 대상 아님 (품질 6개 기준 미만)"
     elif summ:
         facts["eps_note"] = "선행 EPS · 가격 계산 대상 아님 (품질 6개 기준 미만)"
         facts["price_note"] = "가격 계산 대상 아님 (품질 6개 기준 미만)"
@@ -2003,7 +2009,7 @@ def _render_thesis(shown, data, use_demo: bool, market: str) -> None:
         for mk in {thesis.market_of(k) for k in no_th}:
             mm = meta if mk == market and meta else _integrated(use_demo, mk)[1]
             screened |= {thesis.norm(r.get("t")) for r in (mm.get("screens") or []) if isinstance(r, dict)}
-            with_eps |= {thesis.norm(t) for t, fr in (mm.get("frows") or {}).items()
+            with_eps |= {thesis.norm(t) for t, fr in {**(mm.get("wrows") or {}), **(mm.get("frows") or {})}.items()
                          if ((fr or {}).get("f") or {}).get("c90") is not None}
         rows = []
         for k in sorted(no_th, key=lambda x: (thesis.market_of(x) != market, x)):
@@ -2440,11 +2446,14 @@ def _integrated(use_demo: bool, market: str = "kr") -> tuple[list, dict]:
     semis = {fix(d.get("ticker")) for d in items if d.get("s")}
     new = {fix(d.get("ticker")) for d in items if d.get("new")}
     cands = integrate.build(screens, frows, rows, hits, semis, new, market=market)
+    # 12/09: 깔때기 밖 관심 종목의 선행 EPS 줄 (수집기 funnel.watch_rows — 가격 · 차트 칸 없음).
+    # 후보 계산(integrate.build)에는 넣지 않고 내 종목 · 근거 · 논거 점검의 '선행 EPS' 에만.
+    wrows = {r.get("t"): r for r in (fpay.get("watch") or []) if isinstance(r, dict) and r.get("t")}
     meta = {"q": q_made, "p": fpay.get("made"), "c": cpay.get("made"),
             "t": upay.get("made"), "have": bool(screens),
             "eps_carry": fpay.get("eps_carry") if isinstance(fpay.get("eps_carry"), dict) else None,
             "chart": bool(items), "trade": bool(hits), "market": market,
-            "screens": screens, "frows": frows, "rows": rows, "semis": semis, "new": new}
+            "screens": screens, "frows": frows, "wrows": wrows, "rows": rows, "semis": semis, "new": new}
     return cands, meta
 
 
@@ -2762,7 +2771,7 @@ def render_basis_tab(data, fx, use_demo: bool, phone: bool = False, *,
         if pick not in by_s:
             pick = items[0]
         st.session_state[f"basis_pick_{market}"] = pick
-        c, sc, fr = by_c.get(pick), by_s.get(pick), frows.get(pick) or {}
+        c, sc, fr = by_c.get(pick), by_s.get(pick), frows.get(pick) or (meta.get("wrows") or {}).get(pick) or {}
         if c is not None:
             st.markdown(ui.render_candidate_cards([c], 1), unsafe_allow_html=True)
             why = (f"<b>빠진 이유</b> — {c.excluded}" if c.excluded

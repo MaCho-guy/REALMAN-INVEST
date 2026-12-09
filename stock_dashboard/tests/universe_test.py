@@ -1066,8 +1066,9 @@ with tempfile.TemporaryDirectory() as out:
         "screens": [dict(buffett.to_summary(_all9, s="Utilities", d=_d), t="BRK.B")]}), encoding="utf-8")
     fe = collect.build_funnel_us(None, out, caps_fn=lambda sy: {x: 2.0e9 for x in sy},
                                  ohlc_fn=lambda sy: demo_mod.demo_chart_ohlc([(x, x) for x in sy]),
-                                 eps_fn=lambda sy: {x: _raw for x in sy} if list(sy) == ["BRK-B"] else {})
+                                 eps_fn=lambda sy: {x: _raw for x in sy} if "BRK-B" in list(sy) else {})
     _fr = universe.parse(pathlib.Path(out, "funnel_us.json").read_text(encoding="utf-8"))["rows"][0]
+    # 12/09: 같은 요청 맨 앞에 관심 종목(funnel.watch_symbols)도 묻습니다 — 'BRK-B 가 들어 있으면' 으로
     check("수집기가 선행 EPS 를 깔때기 파일에 싣는다 (야후 표기 BRK-B 로 묻고 BRK.B 로 적음)",
           fe["eps"] == 1 and _fr["t"] == "BRK.B" and _fr["f"]["n"] > 0 and "c90" in _fr["f"], str(_fr.get("f")))
     _boom = lambda sy: (_ for _ in ()).throw(RuntimeError("야후 실패"))  # noqa: E731

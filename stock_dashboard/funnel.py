@@ -253,6 +253,59 @@ def eps_stale_first(prev_rows: list | None, to_sym=None) -> set:
             and (not r.get("f") or (r.get("f") or {}).get("old"))}
 
 
+def watch_symbols(market: str) -> list[str]:
+    """선행 EPS 를 따로 받을 관심 종목 (12/09, 사용자 "말한대로 반영해주고") — 깔때기(품질 통과)
+    밖이라 수집기가 추정을 안 받던 삼성전자 · SK하이닉스 등.
+
+    출처는 저장소에 이미 공개된 관심 목록(config.SECTION_WATCHLIST · SECTION_LOCAL)뿐 — 보유
+    (Secrets 의 PORTFOLIO)는 수집기로 보내지 않습니다. ETF(메모에 'ETF')와 우선주(이름이 '우' 로
+    끝남)는 야후에 추정이 없어 뺍니다. 한국 = 6자리 코드, 미국 = 심사 표기(BRK.B). 목록 순서 그대로.
+    """
+    out: list[str] = []
+    for sec in (config.SECTION_LOCAL, config.SECTION_WATCHLIST):
+        for inst in sec.instruments:
+            sym = str(inst.symbol or "").strip()
+            kr = sym.isdigit() and len(sym) == 6
+            if not sym or (market == "kr") != kr or (not kr and inst.source != "yahoo"):
+                continue
+            if "ETF" in (inst.note or "") or "ETF" in inst.name or inst.name.endswith("우"):
+                continue
+            t = sym if kr else sym.upper().replace("-", ".")
+            if t not in out:
+                out.append(t)
+    return out
+
+
+def watch_rows(watch, rows: list, eps: dict, prev_watch: list | None, prev_rows: list | None,
+               prev_made: float | None, to_sym=None, now: float | None = None) -> tuple[list, dict]:
+    """관심 종목 줄 [{"t", "f", "p90"?}] (12/09) — 깔때기 줄이 있는 종목은 그 f 를 그대로(새로 안
+    물음), 없으면 이번에 받은 추정(eps 는 야후 표기 → 원자료). 못 받은 종목은 지난 관심 줄 값을
+    이어 씀(carry_eps 와 같은 72시간 규칙).
+
+    p90 = 지난 회차의 같은 종목 c90 — 알림이 '이번 회차에 −5% 선을 넘었나' 를 보려고(data 브랜치는
+    회차마다 새로 올라가 지난 파일이 남지 않음). 지난 관심 줄이 없으면(첫 회차) 지난 깔때기 줄 값.
+    돌려줌: (줄 목록, 이어 쓰기 결과)
+    """
+    fix = to_sym or (lambda t: t)
+    by_row = {r.get("t"): r for r in rows or [] if isinstance(r, dict)}
+    prev_c = {r.get("t"): (r.get("f") or {}).get("c90") for r in prev_rows or []
+              if isinstance(r, dict) and r.get("f")}
+    prev_c.update({w.get("t"): (w.get("f") or {}).get("c90") for w in prev_watch or []
+                   if isinstance(w, dict) and w.get("f")})
+    out, own = [], []
+    for t in watch:
+        if t in by_row:
+            row = {"t": t, "f": by_row[t].get("f")}
+        else:
+            row = {"t": t, "f": eps_part(eps.get(fix(t)))}
+            own.append(row)
+        if prev_c.get(t) is not None:
+            row["p90"] = prev_c[t]
+        out.append(row)
+    carry = carry_eps(own, [w for w in prev_watch or [] if isinstance(w, dict)], prev_made, now=now)
+    return out, carry
+
+
 def eps_old_note(f: dict | None, fmt=None) -> str:
     """이어 쓴 값이면 ' (지난 수집 MM/DD HH:MM 값)' — 아니면 빈 글."""
     old = (f or {}).get("old")

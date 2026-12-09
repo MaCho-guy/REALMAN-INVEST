@@ -2461,24 +2461,34 @@ def _integrated(use_demo: bool, market: str = "kr") -> tuple[list, dict]:
     return cands, meta
 
 
+def _valband_src(market: str, vals: list, meta: dict) -> str:
+    """'과거 대비' 줄의 출처 · 기준 시각 한 구절 (12/09)."""
+    ats = [float(v["at"]) for v in vals if isinstance(v, dict) and v.get("at")]
+    src = ("재무 DART · 월봉 네이버" if market == "kr"
+           else "재무 · 주식 수 SEC · 월봉 · 분할 야후")
+    return (f"출처 {src}(주 1회 다시 받음" + (f" · 최근 {_when_kst(max(ats))}" if ats else "")
+            + f") · 시가총액 · 주가 {_when_kst(meta.get('p'))} 수집")
+
+
 def _valband_note(market: str, cands, meta: dict) -> str:
-    """'과거 대비' 줄 설명 (12/09, valband.py) — 그 줄이 붙은 종목이 하나라도 있을 때만.
-    글만 돌려줌 (출처 · 기준 시각 포함)."""
+    """'과거 …' 줄 설명 (12/09, valband.py) — 그 줄이 붙은 종목이 하나라도 있을 때만.
+    글만 돌려줌 (출처 · 기준 시각 포함). 범위 · 가운데값 같은 자세한 값은 근거 탭."""
     vals = [c.val for c in cands or [] if isinstance(getattr(c, "val", None), dict)]
     if not vals:
         return ""
-    ats = [float(v["at"]) for v in vals if v.get("at")]
-    src = "재무 DART · 월봉 네이버" if market == "kr" else "재무 SEC · 월봉 야후"
-    return ("<b>과거 대비</b>(카드 맨 아래 줄 — 판정 · 순서에 안 씀) = 지금 PBR · PER 이 그 종목 "
-            "자신의 지난 최대 10년 월말 값들 가운데 어디쯤인가(머리의 괄호 = 실제로 잰 기간). '아래에서 "
-            "34%' 는 지금보다 배수가 낮았던 달이 34% 라는 뜻(0% 가장 쌈 · 100% 가장 비쌈), 뒤 괄호는 "
-            "그 기간의 가장 낮은 · 높은 배수. PBR = 시가총액 ÷ 자본, PER = "
-            "시가총액 ÷ 최근 회계연도 순이익(선행 아님 · 적자인 달은 뺌). 과거 시가총액은 <b>지금 주식 "
-            "수 × 그 달 종가</b>로 어림해, 자사주를 많이 사들인 회사는 지금 위치가 실제보다 높게(증자가 "
-            "많았으면 낮게) 나옵니다. 배수 값 자체는 계산 기준이 달라 포털 표기와 다를 수 있습니다"
-            f"(같은 기준으로 자기 과거와 견주는 용도). 출처 {src}(주 1회 다시 받음"
-            + (f" · 최근 {_when_kst(max(ats))}" if ats else "")
-            + f") · 시가총액 · 주가 {_when_kst(meta.get('p'))} 수집")
+    shares = ("과거 시가총액은 그 달 종가에 주식 수를 곱해 어림합니다 — <b>미국은 SEC 의 회계연도별 주식 "
+              "수(분할 반영)로 보정</b>하고, 보정하지 못한 종목은 지금 주식 수 기준이라 자사주를 많이 "
+              "사들인 회사의 위치가 실제보다 높게 나옵니다(종목별 보정 여부는 근거 화면)."
+              if market != "kr" else
+              "과거 시가총액은 <b>지금 주식 수 × 그 달 종가</b>로 어림해(한국은 연도별 주식 수를 받는 곳이 "
+              "없음), 자사주를 많이 사들인 회사는 지금 위치가 실제보다 높게(증자가 많았으면 낮게) 나옵니다.")
+    return ("<b>과거 n년</b>(카드 맨 아래 줄 — 판정 · 순서에 안 씀) = 지금 PBR · PER 이 그 종목 "
+            "자신의 지난 최대 10년 월말 값들 가운데 어디쯤인가. '아래 34%' 는 지금보다 배수가 낮았던 "
+            "달이 34% 라는 뜻(0% 가장 쌈 · 100% 가장 비쌈). PBR = 시가총액 ÷ 자본, PER = 시가총액 ÷ "
+            f"최근 회계연도 순이익(선행 아님 · 적자인 달은 뺌). {shares} 범위 · 가운데값은 "
+            f"{config.where('basis', market)} 화면의 '과거 범위 대비' 칸. 배수 값 자체는 계산 기준이 "
+            "달라 포털 표기와 다를 수 있습니다(같은 기준으로 자기 과거와 견주는 용도). "
+            + _valband_src(market, vals, meta))
 
 
 def _kr_integrated(use_demo: bool) -> tuple[list, dict]:
@@ -2817,12 +2827,6 @@ def render_basis_tab(data, fx, use_demo: bool, phone: bool = False, *,
                    f"{config.KR_QUALITY_MIN_KNOWN}개 이상)" if kr else
                    f"9개 중 {config.DISCOVER_QUALITY_MIN}개 이상 통과)")),
                 unsafe_allow_html=True)
-            import valband as _vbm  # noqa: PLC0415
-            _vline = _vbm.line(integrate._val(fr))           # 12/09 — 과거 범위 대비 PBR · PER
-            if _vline:
-                st.markdown(ui.render_notice(ui._esc(_vline) + " (판정에 안 씀 — 설명은 "
-                                             f"{config.where('picks', market)} 화면 아래)"),
-                            unsafe_allow_html=True)
         if fr:
             pv, pn = funnel.price_cells(fr.get("p"))
             ev, en = funnel.eps_cells(fr.get("f"))
@@ -2830,6 +2834,15 @@ def render_basis_tab(data, fx, use_demo: bool, phone: bool = False, *,
                 st.markdown(ui.render_legend(
                     f"<b>가격(역DCF 요구 성장률)</b> {pv} — {pn} · <b>선행 EPS 90일</b> {ev} {en} "
                     f"· 가격 계산 {_when_kst(meta.get('p'))}"), unsafe_allow_html=True)
+        # 과거 범위 대비 밸류에이션 (12/09) — 카드에는 위치만, 범위 · 가운데값 · 보정 여부는 여기
+        import valband as _vbm  # noqa: PLC0415
+        _vv = integrate._val(fr)
+        _vd = _vbm.detail(_vv, market) if _vv else []
+        if _vd:
+            with st.expander(f"과거 범위 대비 — {_vbm.line(_vv)}", expanded=False):
+                st.markdown(ui.render_rule_box(
+                    "과거 범위 대비 밸류에이션 (참고 — 판정에 안 씀)",
+                    _vd + [_valband_src(market, [_vv], meta)]), unsafe_allow_html=True)
         # 추가 확인 (11/13) — 후보 판정에 넣지 않는 참고 항목
         summ = next((r for r in (meta.get("screens") or [])
                      if isinstance(r, dict) and r.get("t") == pick), None)

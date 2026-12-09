@@ -139,6 +139,14 @@ def _throttle() -> None:
         _last_request_at = time.monotonic()
 
 
+#: 금액이 아니라 **주식 수**로 보고되는 태그 — 단위가 'shares' 라 USD 칸에는 없습니다 (12/09).
+#: 과거 범위 대비 밸류에이션 위치(valband.py)가 과거 주식 수를 보정하는 데 씁니다.
+SHARE_TAGS: tuple[str, ...] = (
+    "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "WeightedAverageNumberOfSharesOutstandingBasic",
+)
+
+
 def parse_facts(payload: dict, cik: int, *, keep: set[str] | None = None,
                 taxonomies: tuple[str, ...] = ("us-gaap", "ifrs-full"),
                 unit: str = "USD") -> CompanyFacts:
@@ -167,7 +175,7 @@ def parse_facts(payload: dict, cik: int, *, keep: set[str] | None = None,
                 continue
             if not isinstance(body, dict):
                 continue
-            rows = (body.get("units") or {}).get(unit)
+            rows = (body.get("units") or {}).get("shares" if tag in SHARE_TAGS else unit)
             if not isinstance(rows, list):
                 continue
 

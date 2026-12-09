@@ -1010,7 +1010,8 @@ def run_checks(screen: Screen, th: Thresholds | None = None) -> Screen:
 #:   4 (2026-11-12): 역DCF 입력의 FCF 에서 주식보상비용을 뺌
 #:   5 (2026-11-13): 성장 지표(growth.metrics → 심사 묶음의 `gr`) · 성장형 통과 종목에도 역DCF 입력
 #:   6 (2026-12-09): 밸류에이션 위치용 연도별 순이익 · 자본(valband.inputs → 심사 묶음의 `v`)
-SCREEN_REV = 6
+#:   7 (2026-12-09): 회계연도별 주식 수(SEC 희석 가중평균 · 제출일 → `v.s`) — 과거 주식 수 보정용
+SCREEN_REV = 7
 
 #: 연간 보고서 양식 — 이 양식으로 낸 12개월 구간의 끝이 회계연도 말입니다
 ANNUAL_FORMS = ("10-K", "20-F", "40-F")

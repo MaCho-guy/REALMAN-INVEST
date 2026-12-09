@@ -11,7 +11,19 @@
   · 과거 시가총액 = 지금 시가총액 × (그 달 종가 ÷ 지금 주가). **지금 주식 수가 과거에도
     같았다고 보는 것**이라, 자사주를 많이 사들인 회사는 과거 시가총액 · 배수가 실제보다 낮게
     잡혀 지금 위치가 실제보다 높게(비싸게) 나오고, 증자가 많았던 회사는 반대입니다.
-    (미국은 SEC 주식 수로 보정할 수 있으나 SEC 읽기 코드를 고쳐야 해 미룸 — 사용자 결정.)
+  · **미국은 주식 수 보정** (12/09 저녁, 사용자 "제안대로 해줘"): SEC 의 회계연도별 희석 가중평균
+    주식 수(없으면 기본)로 위 값에 (그 해 주식 수 ÷ 지금 배수에 쓴 해의 주식 수)를 곱합니다.
+    SEC 값은 '보고 당시' 숫자라 분할 전 보고분은 분할 뒤 기준으로 맞춥니다 — 그 값을 실은
+    보고서의 **제출일 뒤**에 일어난 분할 비율을 전부 곱함(분할 뒤에 낸 보고서는 비교란까지
+    이미 고쳐 적혀 있음 — 12/09 NVDA 실제 응답으로 확인: 2021년 4:1 · 2024년 10:1 을 거쳐도
+    8개 회계연도가 245~253억 주로 이어짐). 분할 날짜는 월봉에서 얻어 달 단위까지만 압니다.
+    다음이면 보정하지 않고 지금 주식 수 기준으로 둡니다(v 에 adj 없음): 분할 이력을 모름 ·
+    제출과 분할이 같은 달 · 쓰는 해(가운데 · 최근)의 주식 수가 빔 · 이웃한 해의 주식 수가
+    SHARE_STEP(1.45배) 넘게 뜀(분할을 놓쳤거나 큰 합병). 주식 수가 최근 해만 있으면(GOOGL 은
+    2022 회계연도부터 — 그 전에는 주식 종류별로만 보고) 앞 해는 가장 이른 값으로 두는 부분
+    보정(adj = 2). 한국은 연도별 주식 수를 받는 곳이 없어 보정하지 않습니다.
+    실제 값으로 본 크기(12/09 SEC): AAPL 희석 주식 수 2017 회계연도 210억 → 2026 회계연도 147억
+    (−30%) — 보정 전에는 2017~2018년 배수가 그만큼 낮게 잡혔습니다.
   · PBR = 시가총액 ÷ 자본(미국 StockholdersEquity · 한국 자본총계), PER = 시가총액 ÷ 최근
     회계연도 순이익(최근 12개월 합이 아님 — 연간 재무만 받습니다). 순이익이 0 이하인 달은
     PER 에서 빼고 '적자 달' 로 셉니다. **과거 선행 PER 은 무료 출처에 없어 만들지 않습니다.**
@@ -46,14 +58,34 @@ PX_MAX_AGE_DAYS = 6.5
 PX_MAX_FETCH = 130
 #: 연도 줄을 최대 몇 해 싣나
 MAX_YEARS = 12
+#: 주식 수 단위 (천 주) · 이웃한 해의 주식 수가 이 배수 넘게 뛰면 보정을 믿지 않음
+SHARE_UNIT = 1_000
+SHARE_STEP = 1.45
 
 
 # ── 심사 때: 연도별 재무 추리기 ────────────────────────────────────────────────
 
-def inputs(screen) -> dict | None:
+def share_rows(facts) -> list:
+    """SEC companyfacts → 회계연도별 주식 수 [[회계연도 말, 주식 수, 제출일], …] (12/09 저녁).
+
+    희석 가중평균(없는 해는 기본) · 연간 구간만 · 같은 기간은 가장 늦게 낸 값(sources.edgar_xbrl
+    .dedupe) — 그 제출일이 분할 보정의 기준입니다. 못 읽으면 빈 목록.
+    """
+    from sources.edgar_facts import SHARE_TAGS  # noqa: PLC0415
+
+    try:
+        got = facts.annual_merged(SHARE_TAGS)
+    except Exception:  # noqa: BLE001
+        return []
+    return [[f.end, f.val, f.filed] for f in got
+            if _day(f.end) and _day(f.filed) and isinstance(f.val, (int, float)) and f.val > 0]
+
+
+def inputs(screen, shares=None) -> dict | None:
     """심사 직후(연도별 숫자가 메모리에 있을 때) {"u": 단위, "r": [[회계연도 말, 순이익, 자본], …]}.
 
     금액은 UNIT(백만) 단위 정수, 없는 값은 None. 쓸 줄이 없으면 None.
+    shares = share_rows() 결과를 주면 "s": [[회계연도 말, 주식 수(천 주), 제출일], …] 도 실음(미국).
     """
     rows = []
     for y in getattr(screen, "years", None) or []:
@@ -64,7 +96,15 @@ def inputs(screen) -> dict | None:
         rows.append([end, None if ni is None else round(ni / UNIT),
                      None if eq is None else round(eq / UNIT)])
     rows.sort(key=lambda r: r[0])
-    return {"u": UNIT, "r": rows[-MAX_YEARS:]} if rows else None
+    if not rows:
+        return None
+    out = {"u": UNIT, "r": rows[-MAX_YEARS:]}
+    first = out["r"][0][0]
+    sh = sorted([str(e)[:10], round(float(n) / SHARE_UNIT), str(f)[:10]] for e, n, f in shares or []
+                if str(e)[:10] >= first)
+    if sh:
+        out["s"] = sh[-MAX_YEARS:]
+    return out
 
 
 # ── 월봉 묶기 ─────────────────────────────────────────────────────────────────
@@ -116,8 +156,11 @@ def monthly(pairs) -> list[tuple[str, float]]:
     return [(_ym_of(i), by[i][1]) for i in sorted(by)]
 
 
-def pack(months, at: float, src: str = "") -> dict | None:
-    """[(YYYY-MM, 종가)] → 이어 둘 모양 {"at", "m0", "c": [빈 달은 None], "src"}."""
+def pack(months, at: float, src: str = "", splits=None) -> dict | None:
+    """[(YYYY-MM, 종가)] → 이어 둘 모양 {"at", "m0", "c": [빈 달은 None], "src", "sp"?}.
+
+    splits = [[날짜, 비율], …] 를 주면(빈 목록 = '분할 없음' 도) "sp": [[YYYY-MM, 비율], …] 로 실음.
+    None 이면 '모름' — 키를 넣지 않습니다."""
     ms = monthly(months)
     if not ms:
         return None
@@ -127,6 +170,9 @@ def pack(months, at: float, src: str = "") -> dict | None:
            "c": [None if by.get(i) is None else round(by[i], 4) for i in range(i0, i1 + 1)]}
     if src:
         out["src"] = src
+    if splits is not None:
+        out["sp"] = [[str(d)[:7], round(float(r), 6)] for d, r in splits
+                     if _ym_index(str(d)[:7]) is not None and isinstance(r, (int, float)) and r > 0]
     return out
 
 
@@ -190,24 +236,76 @@ def _row_at(rows, day: dt.date):
     return got
 
 
-def _stat(vals: list, now: float | None, digits: int) -> dict | None:
+def _stat(vals: list, now: float | None, digits: int, base: list | None = None) -> dict | None:
+    """base = 보정 전(지금 주식 수 기준) 값들 — 주면 q0(보정 전 위치)를 같이 적어 차이를 잴 수 있게."""
     if now is None or len(vals) < MIN_MONTHS:
         return None
     s = sorted(vals)
-    return {"x": round(now, digits), "q": round(sum(1 for v in s if v < now) / len(s), 3),
-            "lo": round(s[0], digits), "hi": round(s[-1], digits),
-            "med": round(s[len(s) // 2], digits), "n": len(s)}
+    out = {"x": round(now, digits), "q": round(sum(1 for v in s if v < now) / len(s), 3),
+           "lo": round(s[0], digits), "hi": round(s[-1], digits),
+           "med": round(s[len(s) // 2], digits), "n": len(s)}
+    if base:
+        out["q0"] = round(sum(1 for v in base if v < now) / len(base), 3)
+    return out
+
+
+def adj_shares(v: dict | None, splits) -> dict | None:
+    """{회계연도 말: 분할을 지금 기준으로 맞춘 주식 수} — 믿을 수 없으면 None (머리말 참고).
+
+    splits = [[YYYY-MM 또는 날짜, 비율], …] (빈 목록 = 분할 없음 · None = 모름).
+    """
+    if splits is None or not isinstance((v or {}).get("s"), list):
+        return None
+    sp = []
+    for item in splits:
+        try:
+            i, r = _ym_index(str(item[0])[:7]), float(item[1])
+        except (TypeError, ValueError, IndexError):
+            return None
+        if i is None or not r > 0:
+            return None
+        sp.append((i, r))
+    out: dict = {}
+    for row in v["s"]:
+        try:
+            end, n, filed = _day(row[0]), float(row[1]) * SHARE_UNIT, _ym_index(str(row[2])[:7])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if end is None or filed is None or not n > 0:
+            continue
+        k = 1.0
+        for i, r in sp:
+            if i == filed:
+                return None                           # 같은 달 — 제출이 분할 앞인지 뒤인지 모름
+            if i > filed:
+                k *= r
+        out[end] = n * k
+    ends = sorted(out)
+    for a, b in zip(ends, ends[1:]):
+        if not (1 / SHARE_STEP <= out[b] / out[a] <= SHARE_STEP):
+            return None                               # 분할을 놓쳤거나 큰 합병 — 보정하지 않음
+    return out or None
+
+
+def _shares_at(adj: dict, end: dt.date) -> float | None:
+    if end in adj:
+        return adj[end]
+    near = min(adj, key=lambda d: abs((d - end).days))
+    return adj[near] if abs((near - end).days) <= 10 else None   # 52 · 53주 회계연도의 며칠 차이
 
 
 def position(v: dict | None, months, cap: float | None, price: float | None,
-             today: dt.date | None = None) -> dict | None:
+             today: dt.date | None = None, splits=None) -> dict | None:
     """지금 PBR · PER 이 자기 과거 범위의 어디쯤인가.
 
     v = inputs() · months = [(YYYY-MM, 분할 반영 월말 종가)] · cap = 지금 시가총액 ·
-    price = 지금 주가(월봉과 같은 기준). 돌려줌 (낼 수 있는 것만 — 둘 다 못 내면 None):
-      {"pbr": {x 지금 배수, q 지금보다 낮았던 달의 비율, lo, hi, med, n 달 수},
+    price = 지금 주가(월봉과 같은 기준) · splits = 그 기간의 분할(미국 — 주식 수 보정용, None = 모름).
+    돌려줌 (낼 수 있는 것만 — 둘 다 못 내면 None):
+      {"pbr": {x 지금 배수, q 지금보다 낮았던 달의 비율, lo, hi, med, n 달 수, q0?},
        "per": {…, "loss": 적자라 뺀 달 수}, "fy": 지금 배수에 쓴 회계연도 말,
-       "m0": 첫 달, "cut": 1(분할 미반영으로 앞 달을 버렸으면)}
+       "m0": 배수를 낸 첫 달, "cut": 1(분할 미반영으로 앞 달을 버렸으면),
+       "adj": 1(과거 주식 수를 SEC 값으로 보정했으면 — 그때 q0 = 보정 전 위치) · 2(부분 보정 —
+              주식 수가 없는 앞 해는 가장 이른 값으로)}
     """
     rows = _fy_rows(v)
     ms = monthly(months)
@@ -225,33 +323,52 @@ def position(v: dict | None, months, cap: float | None, price: float | None,
             ms, cut = ms[k:], 1
             break
     ms = ms[-MAX_MONTHS:]
-    pbs, pes, loss, first = [], [], 0, ""
-    for ym, close in ms:
-        end = month_end(ym)
-        row = _row_at(rows, end) if end else None
-        if row is None:
-            continue
-        first = first or ym                           # 재무가 있어 배수를 낸 첫 달
-        mcap = cap * close / price
-        _e, ni, eq = row
-        if eq is not None and eq > 0:
-            pbs.append(mcap / eq)
-        if ni is not None:
-            if ni > 0:
-                pes.append(mcap / ni)
-            else:
-                loss += 1
     cur = _row_at(rows, today)
     if cur is None:
         return None
+    used = []                                         # (달, 그 달 종가 기준 시가총액, 재무 줄)
+    for ym, close in ms:
+        end = month_end(ym)
+        row = _row_at(rows, end) if end else None
+        if row is not None:
+            used.append((ym, cap * close / price, row))
+    # 주식 수 보정(미국) — 쓰는 해 전부와 '지금' 해의 주식 수가 있어야 함
+    adj = adj_shares(v, splits)
+    factor: dict = {}
+    partial = False
+    if adj:
+        ref = _shares_at(adj, cur[0])
+        first_known = min(adj)
+        for end in {r[0] for _ym, _m, r in used}:
+            n = _shares_at(adj, end)
+            if n is None and end < first_known:
+                # 주식 수가 최근 몇 해만 있는 회사(주식 종류별로만 보고하다 합쳐 보고하기 시작 — 12/09
+                # GOOGL 실제 응답: 2022 회계연도부터) — 그 앞 해는 가장 이른 값으로 둠(부분 보정)
+                n, partial = adj[first_known], True
+            if not ref or not n:
+                factor = {}
+                break
+            factor[end] = n / ref
+    pbs, pes, pbs0, pes0, loss = [], [], [], [], 0
+    for _ym, mcap, (end, ni, eq) in used:
+        m_adj = mcap * factor[end] if factor else mcap
+        if eq is not None and eq > 0:
+            pbs.append(m_adj / eq)
+            pbs0.append(mcap / eq)
+        if ni is not None:
+            if ni > 0:
+                pes.append(m_adj / ni)
+                pes0.append(mcap / ni)
+            else:
+                loss += 1
     _e, ni, eq = cur
-    pb = _stat(pbs, cap / eq if eq is not None and eq > 0 else None, 2)
-    pe = _stat(pes, cap / ni if ni is not None and ni > 0 else None, 1)
+    pb = _stat(pbs, cap / eq if eq is not None and eq > 0 else None, 2, pbs0 if factor else None)
+    pe = _stat(pes, cap / ni if ni is not None and ni > 0 else None, 1, pes0 if factor else None)
     if pe is not None and loss:
         pe["loss"] = loss
     if pb is None and pe is None:
         return None
-    out = {"fy": cur[0].isoformat(), "m0": first}
+    out = {"fy": cur[0].isoformat(), "m0": used[0][0] if used else ""}
     if pb is not None:
         out["pbr"] = pb
     if pe is not None:
@@ -260,6 +377,8 @@ def position(v: dict | None, months, cap: float | None, price: float | None,
         out["per_loss"] = 1                            # 지금 적자라 PER 을 안 냄
     if cut:
         out["cut"] = 1
+    if factor:
+        out["adj"] = 2 if partial else 1               # 2 = 부분 보정(앞 해는 가장 이른 주식 수로)
     return out
 
 
@@ -270,34 +389,68 @@ def _years(n: int) -> str:
     return f"{y:.0f}년" if abs(y - round(y)) < 0.25 else f"{y:.1f}년"
 
 
-def _part(name: str, s: dict, digits: int) -> str:
-    return (f"{name} {s['x']:.{digits}f}배 · 아래에서 {float(s.get('q') or 0) * 100:.0f}% "
-            f"({s['lo']:.{digits}f}~{s['hi']:.{digits}f})")
+def _span(v: dict) -> int:
+    return max(int((v.get(k) or {}).get("n") or 0) for k in ("pbr", "per")) if isinstance(v, dict) else 0
 
 
 def line(v: dict | None) -> str:
-    """카드 한 줄 — '과거 대비(8년) — PBR 1.82배 · 아래에서 34% (0.91~3.20) · PER 12.1배 · …'.
+    """카드 한 줄(짧게) — '과거 9.8년 · PBR 1.59배(아래 44%) · PER 20.7배(아래 43%)'.
 
-    '아래에서 34%' = 지난 달들 가운데 지금보다 배수가 낮았던 달이 34% (0% 가장 쌈 · 100% 가장 비쌈),
-    괄호 = 그 기간의 가장 낮은 · 높은 배수. 기간은 배수를 낸 달 수(둘 중 긴 쪽). 낼 것이 없으면 빈 글.
+    '아래 44%' = 지난 달들 가운데 지금보다 배수가 낮았던 달이 44% (0% 가장 쌈 · 100% 가장 비쌈).
+    범위 · 가운데값 · 적자 달 · 보정 여부는 detail() 에 (12/09 저녁 — 폰에서 카드가 두 줄로 꺾여
+    후보 화면이 18% 길어지던 것을 한 줄로). 낼 것이 없으면 빈 글.
     """
     if not isinstance(v, dict):
         return ""
-    parts, n = [], 0
+    parts = []
     try:
         if isinstance(v.get("pbr"), dict):
-            parts.append(_part("PBR", v["pbr"], 2))
-            n = max(n, int(v["pbr"].get("n") or 0))
+            parts.append(f"PBR {v['pbr']['x']:.2f}배(아래 {float(v['pbr']['q']) * 100:.0f}%)")
         if isinstance(v.get("per"), dict):
-            txt = _part("PER", v["per"], 1)
-            if v["per"].get("loss"):
-                txt += f" · 적자 달 {int(v['per']['loss'])}개 제외"
-            parts.append(txt)
-            n = max(n, int(v["per"].get("n") or 0))
+            parts.append(f"PER {v['per']['x']:.1f}배(아래 {float(v['per']['q']) * 100:.0f}%)")
         elif v.get("per_loss"):
-            parts.append("PER 은 지금 적자라 내지 않음")
+            parts.append("PER 지금 적자")
+        n = _span(v)
     except (KeyError, TypeError, ValueError):
         return ""
     if not parts or not n:
         return ""
-    return f"과거 대비({_years(n)}) — " + " · ".join(parts)
+    return f"과거 {_years(n)} · " + " · ".join(parts)
+
+
+def detail(v: dict | None, market: str = "") -> list[str]:
+    """근거 탭에 펼쳐 보일 줄들 — 범위 · 가운데값 · 달 수 · 적자 달 · 재무 기준 · 주식 수 보정 여부."""
+    if not line(v):
+        return []
+    out = []
+    for key, name, digits in (("pbr", "PBR", 2), ("per", "PER", 1)):
+        s = v.get(key)
+        if not isinstance(s, dict):
+            if key == "per" and v.get("per_loss"):
+                out.append("<b>PER</b> — 최근 회계연도가 적자라 내지 않음")
+            continue
+        try:
+            txt = (f"<b>{name} {s['x']:.{digits}f}배</b> — 지난 {_years(int(s['n']))}(월말 {int(s['n'])}개) 중 "
+                   f"아래에서 <b>{float(s['q']) * 100:.0f}%</b> · 범위 {s['lo']:.{digits}f}~{s['hi']:.{digits}f}"
+                   f" · 가운데 {s['med']:.{digits}f}")
+        except (KeyError, TypeError, ValueError):
+            continue
+        if s.get("loss"):
+            txt += f" · 적자 달 {int(s['loss'])}개 제외"
+        if s.get("q0") is not None:
+            txt += f" · 주식 수 보정 전에는 {float(s['q0']) * 100:.0f}%"
+        out.append(txt)
+    note = f"재무 기준 {v.get('fy', '?')} 회계연도 · 첫 달 {v.get('m0', '?')}"
+    if v.get("adj") == 2:
+        note += (" · 과거 주식 수 = SEC 희석 가중평균으로 부분 보정(주식 수가 최근 해만 있어 그 앞은 "
+                 "가장 이른 값으로 둠)")
+    elif v.get("adj"):
+        note += " · 과거 주식 수 = SEC 희석 가중평균으로 보정(분할 반영)"
+    elif market == "us":
+        note += " · 과거 주식 수 보정 못 함(지금 주식 수 기준 — 자사주 매입이 많았으면 위치가 실제보다 높게 나옴)"
+    else:
+        note += " · 지금 주식 수 기준(한국은 연도별 주식 수를 받는 곳이 없음)"
+    if v.get("cut"):
+        note += " · 달 사이 종가가 3배 넘게 튄 자리 앞은 버림(분할 미반영 의심)"
+    out.append(note)
+    return out

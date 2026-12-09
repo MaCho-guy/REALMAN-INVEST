@@ -402,8 +402,9 @@ def build_universe_us(app, out_dir: str, *, members_fn=None, ticker_map_fn=None,
     todo = list(by_cik.values())
     dup = {m["ticker"] for m in merged if m.get("cik") and by_cik.get(m["cik"]) is not m}
     th = config.screen_thresholds()
+    # 12/09 저녁: 주식 수 태그(단위 shares)도 같이 남김 — 밸류에이션 위치의 과거 주식 수 보정용
     fetch = facts_fn or (lambda ciks: edgar_facts.fetch_many(
-        ciks, config.EDGAR_USER_AGENT, keep=buffett.KEEP_TAGS))
+        ciks, config.EDGAR_USER_AGENT, keep=buffett.KEEP_TAGS | set(edgar_facts.SHARE_TAGS)))
     screens: list[dict] = []
     size = max(1, int(config.UNIVERSE_US_BATCH))
     for i in range(0, len(todo), size):
@@ -440,7 +441,7 @@ def build_universe_us(app, out_dir: str, *, members_fn=None, ticker_map_fn=None,
                                    or growth.passes(gr, "us")) else None)
             # 12/09: 자기 과거 범위 대비 밸류에이션 위치(valband.py)용 연도별 순이익 · 자본 —
             # 깔때기 줄이 생기는 종목 + 관심 종목만 (파일이 커지지 않게)
-            v = (valband.inputs(screen)
+            v = (valband.inputs(screen, shares=valband.share_rows(facts))
                  if screen.ok and (d is not None or m["ticker"] in vb_watch) else None)
             screens.append(buffett.to_summary(screen, s=m.get("sector", ""), d=d, gr=gr, v=v))
         del facts_map
@@ -1030,16 +1031,19 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
     return out
 
 
-def _valband_monthly(market: str, tickers: list) -> tuple[dict, dict, dict]:
-    """월봉 받기 — ({티커: [[날짜, 종가]…]}, {티커: 받은 방식}, {티커: 오류}). 한국 네이버 · 미국 야후."""
+def _valband_monthly(market: str, tickers: list) -> tuple:
+    """월봉 받기 — ({티커: [[날짜, 종가]…]}, {티커: 받은 방식}, {티커: 오류}, {티커: 분할 [[날짜, 비율]…]}).
+    한국 네이버(분할 이력 없음 — 넷째 묶음이 빔) · 미국 야후."""
     from sources import naver, yahoo  # noqa: PLC0415
 
     if market == "kr":
-        return naver.fetch_monthly_many(tickers)
+        got, how, errs = naver.fetch_monthly_many(tickers)
+        return got, how, errs, {}
     syms = {_yahoo_sym(t): t for t in tickers}
-    got, errs = yahoo.fetch_monthly(list(syms))
+    got, errs, splits = yahoo.fetch_monthly(list(syms))
     return ({syms[k]: v for k, v in got.items()}, {syms[k]: "yahoo" for k in got},
-            {syms.get(k, k): e for k, e in errs.items()})
+            {syms.get(k, k): e for k, e in errs.items()},
+            {syms[k]: v for k, v in (splits or {}).items() if k in syms})
 
 
 def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_fn=None,
@@ -1103,15 +1107,25 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
                 return out_
             caps.update((caps_fn or _caps)(need_cap[:20]) or {})
         px = store.setdefault(m, {})
+        if m == "us":
+            # 12/09 저녁: 분할 이력 없이 받아 둔 월봉(sv 표시 없음)은 없는 것으로 보고 다시 받음
+            for t in [t for t, e in px.items() if not (isinstance(e, dict) and e.get("sv"))]:
+                del px[t]
         ready = [t for t in targets if t in vin]            # 재무가 없는 종목은 월봉도 안 받음
         todo = valband.fetch_order(ready, px, now, prices, first=set(watch))
         how: dict = {}
         errs: dict = {}
         if todo:
-            got, how, errs = (monthly_fn or _valband_monthly)(m, todo)
+            res = tuple((monthly_fn or _valband_monthly)(m, todo))
+            got, how, errs = res[0], res[1], res[2]
+            sp_by = (res[3] if len(res) > 3 else None) or {}
             for t, pairs in (got or {}).items():
-                packed = valband.pack(pairs, now, (how or {}).get(t, ""))
+                # 미국만 분할 이력을 실음 — 응답에 분할 칸이 없던 종목은 '모름'(sp 키 없음)
+                packed = valband.pack(pairs, now, (how or {}).get(t, ""),
+                                      sp_by.get(t) if m == "us" else None)
                 if packed:
+                    if m == "us":
+                        packed["sv"] = 1
                     px[t] = packed
         for t in [t for t in px if t not in targets]:        # 대상에서 빠진 종목은 지움 (파일이 안 불게)
             del px[t]
@@ -1119,7 +1133,7 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
         for t in ready:
             if t in px:
                 got_v = valband.position(vin[t], valband.unpack(px[t]), caps.get(t), prices.get(t),
-                                         today)
+                                         today, splits=px[t].get("sp"))
                 if got_v:
                     got_v["at"] = px[t].get("at")
                     pos[t] = got_v
@@ -1141,6 +1155,11 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
                   "pos": len(pos), "pbr": sum(1 for v in pos.values() if "pbr" in v),
                   "per": sum(1 for v in pos.values() if "per" in v),
                   "cut": sum(1 for v in pos.values() if v.get("cut")),
+                  # 과거 주식 수를 SEC 값으로 보정한 종목 수 (미국만) · 주식 수 줄이 있는 종목 · 분할을 아는 종목
+                  "adj": sum(1 for v in pos.values() if v.get("adj")),
+                  "part": sum(1 for v in pos.values() if v.get("adj") == 2),
+                  "sh": sum(1 for t in ready if vin[t].get("s")),
+                  "sp": sum(1 for t in ready if "sp" in (px.get(t) or {})),
                   "watch": f"{sum(1 for t in watch if t in pos)}/{len(watch)}"}
         if errs:
             log[m]["err_eg"] = "; ".join(f"{k}: {str(e)[:60]}" for k, e in list(errs.items())[:2])

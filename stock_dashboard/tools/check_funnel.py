@@ -292,8 +292,28 @@ def check_valband(d: dict) -> list[str]:
                 if not (0 <= x.get("q", -1) <= 1 and x.get("lo", 1) <= x.get("med", 0) <= x.get("hi", 0)
                         and valband.MIN_MONTHS <= x.get("n", 0) <= valband.MAX_MONTHS and x.get("x", 0) > 0):
                     bad.append(f"{m}: {r.get('t')} {k} 값이 이상함 {x}")
+        adj = [r for r in have if r["v"].get("adj")]
+        if m == "us":
+            # 주식 수 보정(12/09 저녁) — 보정 전(q0)과 얼마나 달라졌나
+            diffs = sorted(abs(r["v"]["pbr"]["q"] - r["v"]["pbr"]["q0"]) for r in adj
+                           if "pbr" in r["v"] and r["v"]["pbr"].get("q0") is not None)
+            big = sorted(((r["v"]["pbr"]["q"] - r["v"]["pbr"]["q0"], r["t"]) for r in adj
+                          if "pbr" in r["v"] and r["v"]["pbr"].get("q0") is not None))
+            print(f"    주식 수 보정 {len(adj)}/{len(have)}종목 (그중 부분 보정 "
+                  f"{sum(1 for r in adj if r['v'].get('adj') == 2)})"
+                  + (f" · PBR 위치가 바뀐 폭 가운데값 {diffs[len(diffs) // 2] * 100:.0f}%p · 최대 "
+                     f"{diffs[-1] * 100:.0f}%p · 가장 내려간 3 {[(t, round(d * 100)) for d, t in big[:3]]}"
+                     f" · 가장 올라간 3 {[(t, round(d * 100)) for d, t in big[-3:]]}" if diffs else ""))
+            for r in adj:
+                for k in ("pbr", "per"):
+                    q0 = (r["v"].get(k) or {}).get("q0")
+                    if (r["v"].get(k) is not None) and not (q0 is not None and 0 <= q0 <= 1):
+                        bad.append(f"us: {r.get('t')} {k} 보정했는데 q0 가 없음")
+        elif adj:
+            bad.append(f"kr: 주식 수 보정 표시가 {len(adj)}줄 (한국은 보정하지 않음)")
         for w in wv[:8]:
-            print(f"    관심 {w['t']:8} {valband.line(w['v'])}")
+            print(f"    관심 {w['t']:8} {valband.line(w['v'])}"
+                  + (" · 주식 수 보정" if w["v"].get("adj") else ""))
         qs = sorted((r["v"]["pbr"]["q"], r["t"]) for r in have if "pbr" in r["v"])
         if qs:
             print(f"    PBR 위치 가운데값 {qs[len(qs) // 2][0] * 100:.0f}% · 가장 낮은 3 "

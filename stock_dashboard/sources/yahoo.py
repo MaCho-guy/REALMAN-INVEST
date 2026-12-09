@@ -604,41 +604,52 @@ MONTHLY_WORKERS = 4
 
 
 def fetch_monthly(symbols: list[str], *, period: str = "10y"
-                  ) -> tuple[dict[str, list], dict[str, str]]:
-    """심볼마다 월봉 종가 [[YYYY-MM-DD, 종가], …] (오래된 것부터).
+                  ) -> tuple[dict[str, list], dict[str, str], dict[str, list]]:
+    """심볼마다 월봉 종가 [[YYYY-MM-DD, 종가], …] (오래된 것부터) + 그 기간의 분할.
 
-    반환: ({심볼: 줄 목록}, {심볼: 오류}). 일봉과 같은 차트 주소를 interval="1mo" 로 묻습니다.
+    반환: ({심볼: 줄 목록}, {심볼: 오류}, {심볼: [[YYYY-MM-DD(그 달 첫 봉 날짜), 비율], …]}).
+    일봉과 같은 차트 주소를 interval="1mo" 로 묻습니다.
     auto_adjust=False 의 Close — **액면분할은 반영, 배당은 반영 안 함** (2026-12-09 실제 응답으로
     확인: AAPL 2020-08 4:1 분할 전 달 종가가 분할 뒤 기준으로 옴). 배수(PBR · PER)의 과거 범위를
     재는 데 쓰므로 배당까지 깎은 수정주가는 쓰지 않습니다. 마지막에 이번 달 줄이 하나 더 붙어
     오기도 하는데, 같은 달은 뒤 줄이 앞 줄을 덮도록 날짜를 그대로 돌려줍니다(valband.monthly).
+    분할(12/09 저녁): 응답의 'Stock Splits' 칸에서 0 이 아닌 달 — 4:1 이면 4.0. **칸이 아예
+    없으면 그 심볼은 세 번째 묶음에 넣지 않습니다**('분할 없음' 과 '모름' 을 구분 — 모르면
+    valband 가 주식 수 보정을 하지 않음). 날짜는 달 단위까지만 믿을 수 있습니다.
     """
     yf = _import_yfinance()
     unique = list(dict.fromkeys(s for s in symbols if s))
     out: dict[str, list] = {}
     errors: dict[str, str] = {}
+    splits: dict[str, list] = {}
 
     def one(sym: str):
         try:
             hist = yf.Ticker(sym).history(period=period, interval="1mo", auto_adjust=False)
             if hist is None or hist.empty or "Close" not in hist:
-                return sym, None, "월봉이 비어 있습니다."
+                return sym, None, "월봉이 비어 있습니다.", None
+            days = [str(idx.date() if hasattr(idx, "date") else idx)[:10] for idx in list(hist.index)]
             rows = []
-            for idx, cl in zip(list(hist.index), hist["Close"].tolist()):
+            for day, cl in zip(days, hist["Close"].tolist()):
                 if cl is None or cl != cl or cl <= 0:
                     continue
-                day = str(idx.date() if hasattr(idx, "date") else idx)[:10]
                 rows.append([day, float(cl)])
-            return sym, (rows or None), ("" if rows else "유효한 종가가 없습니다.")
+            sp = None
+            if "Stock Splits" in hist:
+                sp = [[day, float(x)] for day, x in zip(days, hist["Stock Splits"].tolist())
+                      if x is not None and x == x and x > 0]
+            return sym, (rows or None), ("" if rows else "유효한 종가가 없습니다."), sp
         except Exception as exc:  # noqa: BLE001
-            return sym, None, f"{type(exc).__name__}: {exc}"
+            return sym, None, f"{type(exc).__name__}: {exc}", None
 
     if not unique:
-        return out, errors
+        return out, errors, splits
     with ThreadPoolExecutor(max_workers=min(MONTHLY_WORKERS, len(unique))) as pool:
-        for sym, rows, err in pool.map(one, unique):
+        for sym, rows, err, sp in pool.map(one, unique):
             if rows:
                 out[sym] = rows
+                if sp is not None:
+                    splits[sym] = sp
             if err:
                 errors[sym] = err
-    return out, errors
+    return out, errors, splits

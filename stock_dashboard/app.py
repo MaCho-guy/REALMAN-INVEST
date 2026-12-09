@@ -4511,7 +4511,7 @@ def _kr_name_map() -> dict[str, str]:
 def _reference_only(inst, held: set[str] | None = None) -> bool:
     """괴리율 계산용 기준 가격으로만 들어 있는 국내 본주인가 (관심도 보유도 아님).
 
-    SECTION_LOCAL 에는 ADR · GDS 와 견줄 국내 본주(삼성전자우 · 현대차 등)가 있습니다.
+    SECTION_LOCAL 에는 ADR · GDS 와 견줄 국내 본주(삼성전자우 등)가 있습니다(현대차는 12/09 뺌).
     이 종목들은 **괴리율 탭의 기준 가격**이지 내 종목이 아닙니다.
     2026-11-17 사용자: "내 종목에 현대차랑 삼성전자우 있는 거 수정 요망".
     """

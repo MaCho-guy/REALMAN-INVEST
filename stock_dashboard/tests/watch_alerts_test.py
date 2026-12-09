@@ -58,8 +58,11 @@ check("한국 — 관심종목(SECTION_WATCHLIST)의 국내 종목만: 삼성전
 # 국내 본주(SECTION_LOCAL)는 괴리율 기준 가격일 뿐 — 관심에 없으면 어디에도 '관심' 으로 넣지 않음
 _ref_only = [i.symbol for i in config.SECTION_LOCAL.instruments
              if i.symbol not in {w.symbol for w in config.SECTION_WATCHLIST.instruments}]
-check("국내 본주에만 있는 종목(현대차 · 삼성전자우)은 관심 종목 선행 EPS 에 없음",
-      "005380" in _ref_only and not set(_ref_only) & set(kr_w + us_w), str(_ref_only))
+check("국내 본주에만 있는 종목(삼성전자우)은 관심 종목 선행 EPS 에 없음",
+      "005935" in _ref_only and not set(_ref_only) & set(kr_w + us_w), str(_ref_only))
+check("현대차는 국내 본주 목록에 없음 (12/09 사용자 '국내 본주목록에 현대차 빼줘')",
+      "005380" not in {i.symbol for i in config.SECTION_LOCAL.instruments}
+      and "005380" not in {i.symbol for i in config.SECTION_WATCHLIST.instruments})
 check("미국 — ETF(QQQ · SCHD) 뺌, MU · MSFT 있음",
       "MU" in us_w and "MSFT" in us_w and "QQQ" not in us_w and "SCHD" not in us_w, str(us_w))
 check("보유(PORTFOLIO)는 수집기로 안 감 — 관심 목록 함수는 config 만 읽음",

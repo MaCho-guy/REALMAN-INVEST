@@ -937,8 +937,9 @@ SECTION_LOCAL = Section(
                    verified=True, decimals=0, fundamental_symbol="005935.KS"),
         Instrument("SK하이닉스", "000660", "naver", "KOSPI", "KRW",
                    verified=True, decimals=0, fundamental_symbol="000660.KS"),
-        Instrument("현대차", "005380", "naver", "KOSPI", "KRW",
-                   verified=True, decimals=0, fundamental_symbol="005380.KS"),
+        # 현대차(005380)는 12/09 뺌 — 짝지을 해외 상장이 없어 '짝이 없는 국내 종목' 카드로만 떴고,
+        # 이 목록에 있어 관심 종목으로 세 번 잘못 섞임(11/14 · 11/17 · 12/09). 사용자 12/09
+        # "국내 본주목록에 현대차 빼줘".
     ),
     footnote="네이버 금융 실시간 폴링 API 를 쓰고, 실패하면 야후(.KS/.KQ)로 폴백합니다.",
 )

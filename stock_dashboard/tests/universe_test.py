@@ -1107,9 +1107,9 @@ for _fn in ("_reference_only",):
                              type_ignores=[]), "app.py", "exec"), _ns)
 _ref = {i.symbol for i in config.SECTION_LOCAL.instruments if _ns["_reference_only"](i, set())}
 check("관심도 보유도 아닌 국내 본주만 기준 가격으로 본다 (삼성전자 · SK하이닉스는 아님)",
-      {"005935", "005380"} <= _ref and "005930" not in _ref and "000660" not in _ref, str(_ref))
-_hy = next(i for i in config.SECTION_LOCAL.instruments if i.symbol == "005380")
-check("보유하면 내 종목으로 들어온다", not _ns["_reference_only"](_hy, {"005380"}))
+      {"005935"} <= _ref and "005930" not in _ref and "000660" not in _ref, str(_ref))
+_hy = next(i for i in config.SECTION_LOCAL.instruments if i.symbol == "005935")
+check("보유하면 내 종목으로 들어온다", not _ns["_reference_only"](_hy, {"005935"}))
 _src_watch = app_src.split("def _kr_watch_codes")[1].split("\ndef ")[0]
 check("내 종목 코드 목록(수급 · 실적)에 국내 본주를 넣지 않는다 · 내 종목 탭의 '국내 본주 더 보기' · 배당도 거른다",
       "SECTION_LOCAL" not in _src_watch and app_src.count("_reference_only(") >= 3)

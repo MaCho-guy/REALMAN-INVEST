@@ -328,7 +328,8 @@ _rows, _unpaired = _compute.build_premium_rows(
 
 check_true("해외 종목 전부 줄로", len(_rows) == len(config.SECTION_ADR.instruments),
       f"{len(_rows)}개")
-check_true("짝 없는 국내 종목 분리", len(_unpaired) == 1,
+# 12/09: 현대차를 국내 본주에서 뺀 뒤로 짝 없는 국내 종목이 없음 (화면의 그 칸도 안 나옴)
+check_true("짝 없는 국내 종목 없음 (현대차 뺌)", len(_unpaired) == 0,
       str([i.name for i in _unpaired]))
 check_true("짝 있는 종목은 제외", all(i.symbol != "005930" for i in _unpaired))
 check_true("전부 괴리율 산출", all(r.ok for r in _rows),

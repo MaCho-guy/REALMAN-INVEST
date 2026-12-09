@@ -593,3 +593,52 @@ def fetch_daily_bars(symbols: list[str], *, period: str = "1mo"
             if err:
                 errors[sym] = err
     return out, errors
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 월봉 종가 — 자기 과거 범위 대비 밸류에이션 위치(valband.py, 12/09)용
+# ──────────────────────────────────────────────────────────────────────────────
+
+#: 월봉은 급하지 않은 요청이라 일봉(MAX_WORKERS 12)보다 천천히 묻습니다
+MONTHLY_WORKERS = 4
+
+
+def fetch_monthly(symbols: list[str], *, period: str = "10y"
+                  ) -> tuple[dict[str, list], dict[str, str]]:
+    """심볼마다 월봉 종가 [[YYYY-MM-DD, 종가], …] (오래된 것부터).
+
+    반환: ({심볼: 줄 목록}, {심볼: 오류}). 일봉과 같은 차트 주소를 interval="1mo" 로 묻습니다.
+    auto_adjust=False 의 Close — **액면분할은 반영, 배당은 반영 안 함** (2026-12-09 실제 응답으로
+    확인: AAPL 2020-08 4:1 분할 전 달 종가가 분할 뒤 기준으로 옴). 배수(PBR · PER)의 과거 범위를
+    재는 데 쓰므로 배당까지 깎은 수정주가는 쓰지 않습니다. 마지막에 이번 달 줄이 하나 더 붙어
+    오기도 하는데, 같은 달은 뒤 줄이 앞 줄을 덮도록 날짜를 그대로 돌려줍니다(valband.monthly).
+    """
+    yf = _import_yfinance()
+    unique = list(dict.fromkeys(s for s in symbols if s))
+    out: dict[str, list] = {}
+    errors: dict[str, str] = {}
+
+    def one(sym: str):
+        try:
+            hist = yf.Ticker(sym).history(period=period, interval="1mo", auto_adjust=False)
+            if hist is None or hist.empty or "Close" not in hist:
+                return sym, None, "월봉이 비어 있습니다."
+            rows = []
+            for idx, cl in zip(list(hist.index), hist["Close"].tolist()):
+                if cl is None or cl != cl or cl <= 0:
+                    continue
+                day = str(idx.date() if hasattr(idx, "date") else idx)[:10]
+                rows.append([day, float(cl)])
+            return sym, (rows or None), ("" if rows else "유효한 종가가 없습니다.")
+        except Exception as exc:  # noqa: BLE001
+            return sym, None, f"{type(exc).__name__}: {exc}"
+
+    if not unique:
+        return out, errors
+    with ThreadPoolExecutor(max_workers=min(MONTHLY_WORKERS, len(unique))) as pool:
+        for sym, rows, err in pool.map(one, unique):
+            if rows:
+                out[sym] = rows
+            if err:
+                errors[sym] = err
+    return out, errors

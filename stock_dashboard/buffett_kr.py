@@ -192,7 +192,9 @@ KR_RULES_BY_KEY = {r.key: r for r in KR_RULES}
 #:                   없어 주주이익 · 설비투자 기준이 대부분 판정 불가이기 때문)
 #:   5 (2026-11-13): 성장 지표(growth.metrics → `gr`) — 연간 숫자가 심사 중에만 메모리에 있어
 #:                   다시 심사해야 채워짐 (DART 약 19분 한 번)
-KR_REV = 5
+#:   6 (2026-12-09): 밸류에이션 위치용 연도별 순이익 · 자본(valband.inputs → `v`) — 같은 이유로
+#:                   다시 심사해야 채워짐 (사용자 승인 "한국 품질 재심사 1회")
+KR_REV = 6
 
 
 def find_account(accounts, rule: KrAccount):

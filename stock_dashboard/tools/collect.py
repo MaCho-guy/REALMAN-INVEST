@@ -355,10 +355,12 @@ def build_universe_us(app, out_dir: str, *, members_fn=None, ticker_map_fn=None,
     import funnel  # noqa: PLC0415
     import growth  # noqa: PLC0415
     import universe  # noqa: PLC0415
+    import valband  # noqa: PLC0415
     from sources import edgar, edgar_facts, universe_src  # noqa: PLC0415
 
     name = "universe_us.json"
     t0 = time.time()
+    vb_watch = set(funnel.watch_symbols("us"))
     prev = _read_prev(out_dir, name)
     age = universe.age_hours(prev)
     # 지난번에 목록 하나를 못 받았으면(나스닥100 실패 등) 새 파일이어도 다시 합니다
@@ -436,7 +438,11 @@ def build_universe_us(app, out_dir: str, *, members_fn=None, ticker_map_fn=None,
             d = (funnel.dcf_inputs(screen)
                  if screen.ok and (screen.passed_count >= config.FUNNEL_MIN_PASS
                                    or growth.passes(gr, "us")) else None)
-            screens.append(buffett.to_summary(screen, s=m.get("sector", ""), d=d, gr=gr))
+            # 12/09: 자기 과거 범위 대비 밸류에이션 위치(valband.py)용 연도별 순이익 · 자본 —
+            # 깔때기 줄이 생기는 종목 + 관심 종목만 (파일이 커지지 않게)
+            v = (valband.inputs(screen)
+                 if screen.ok and (d is not None or m["ticker"] in vb_watch) else None)
+            screens.append(buffett.to_summary(screen, s=m.get("sector", ""), d=d, gr=gr, v=v))
         del facts_map
         print(f"  미국 {min(i + size, len(todo))}/{len(todo)} · {time.time() - t0:.0f}초 · "
               f"못 받음 {len(errors)}")
@@ -664,6 +670,8 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
             return {"skipped": f"품질 심사를 {len(got)}/{len(cands)}만 받았습니다", "kept": True}
         errors = {c: redact(str(e), secret_values())[:160] for c, e in errs.items()}
         screens = []
+        import valband  # noqa: PLC0415
+        vb_watch = set(funnel.watch_symbols("kr"))
         for code, _n in cands:
             sc = got.get(code)
             if sc is None:
@@ -672,7 +680,9 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
             d = (funnel.dcf_inputs(sc)
                  if buffett.passes(sc, config.FUNNEL_MIN_PASS, by_ratio=True)
                  or (sc.ok and growth.passes(gr, "kr")) else None)
-            screens.append(buffett.to_summary(sc, d=d, gr=gr))
+            # 12/09: 밸류에이션 위치(valband.py)용 연도별 순이익 · 자본 — 깔때기 줄 + 관심 종목만
+            v = (valband.inputs(sc) if sc.ok and (d is not None or code in vb_watch) else None)
+            screens.append(buffett.to_summary(sc, d=d, gr=gr, v=v))
         q_made = int(time.time())
     t_q = time.time() - t0
 
@@ -1010,7 +1020,132 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
         bt = {"skipped": f"{type(exc).__name__}: {str(exc)[:160]}"}
     out["backtest_tech"] = bt
     print(f"  차트 전략 백테스트: {bt}")
+    # 12/09: 맨 끝 — 월봉 요청(야후 · 네이버)이 막혀도 앞 단계에는 영향이 없게
+    try:
+        vb = build_valband(out_dir, markets)
+    except Exception as exc:  # noqa: BLE001 - 실패해도 수집은 그대로 (카드의 한 줄만 안 나옴)
+        vb = {"skipped": f"{type(exc).__name__}: {str(exc)[:160]}"}
+    out["valband"] = vb
+    print(f"  밸류에이션 위치: {vb}")
     return out
+
+
+def _valband_monthly(market: str, tickers: list) -> tuple[dict, dict, dict]:
+    """월봉 받기 — ({티커: [[날짜, 종가]…]}, {티커: 받은 방식}, {티커: 오류}). 한국 네이버 · 미국 야후."""
+    from sources import naver, yahoo  # noqa: PLC0415
+
+    if market == "kr":
+        return naver.fetch_monthly_many(tickers)
+    syms = {_yahoo_sym(t): t for t in tickers}
+    got, errs = yahoo.fetch_monthly(list(syms))
+    return ({syms[k]: v for k, v in got.items()}, {syms[k]: "yahoo" for k in got},
+            {syms.get(k, k): e for k, e in errs.items()})
+
+
+def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_fn=None,
+                  now: float | None = None) -> dict:
+    """자기 과거 범위 대비 밸류에이션 위치 (valband.py, 12/09 — 사용자 승인).
+
+    대상 = 깔때기 줄(후보 계산 대상) + 관심 종목(funnel.watch_symbols — 공개 목록, 보유는 안 넣음).
+    ① 10년 월봉을 valpx.json 에 이어 둠 — 없거나 valband.PX_MAX_AGE_DAYS 넘은 종목만 다시 받고
+       한 회차 시장마다 PX_MAX_FETCH 개까지 (남은 것은 다음 회차)
+    ② 심사가 남긴 연도별 순이익 · 자본(screens[].v) + 지금 시가총액 · 주가로 위치 계산
+    ③ 깔때기 파일의 rows[].v · watch[].v 에 실음 (made 는 그대로 — 가격 계산 시각을 안 바꿈)
+    새로 받는 것: 월봉(야후 · 네이버 — 이미 쓰는 출처) + 깔때기 밖 미국 관심 종목 시가총액 몇 건.
+    """
+    import datetime as _dt  # noqa: PLC0415
+
+    import funnel  # noqa: PLC0415
+    import universe  # noqa: PLC0415
+    import valband  # noqa: PLC0415
+
+    t0 = time.time()
+    now = time.time() if now is None else now
+    today = _dt.datetime.fromtimestamp(now, _dt.timezone(_dt.timedelta(hours=9))).date()
+    prev = _read_prev(out_dir, "valpx.json")
+    store = {m: dict(prev.get(m) or {}) for m in ("kr", "us") if isinstance(prev.get(m), dict)}
+    log: dict = {}
+    for m in markets:
+        fname = f"funnel_{m}.json"
+        fpay = _read_prev(out_dir, fname)
+        rows = [r for r in fpay.get("rows") or [] if isinstance(r, dict) and r.get("t")]
+        wrows = [w for w in fpay.get("watch") or [] if isinstance(w, dict) and w.get("t")]
+        if not rows and not wrows:
+            log[m] = "깔때기 파일 없음"
+            continue
+        screens = (fpay.get("screens") if m == "kr"
+                   else _read_prev(out_dir, "universe_us.json").get("screens")) or []
+        vin = {s_.get("t"): s_["v"] for s_ in screens
+               if isinstance(s_, dict) and isinstance(s_.get("v"), dict)}
+        watch = [w["t"] for w in wrows]
+        targets = list(dict.fromkeys([r["t"] for r in rows] + watch))
+        fix = (lambda t: t) if m == "kr" else (lambda t: str(t).replace("-", "."))
+        prices = {fix(d_.get("ticker")): d_.get("price")
+                  for d_ in _read_prev(out_dir, f"chart_{m}.json").get("rows") or []
+                  if isinstance(d_, dict) and d_.get("ticker") and d_.get("price")}
+        caps = {r["t"]: (r.get("p") or {}).get("cap") for r in rows if (r.get("p") or {}).get("cap")}
+        if m == "kr":
+            for mem in _read_prev(out_dir, "universe_kr.json").get("members") or []:
+                if mem.get("code") in targets and mem.get("cap") and mem["code"] not in caps:
+                    caps[mem["code"]] = float(mem["cap"]) * 1e8
+        need_cap = [t for t in targets if t not in caps and t in vin]
+        if need_cap and m == "us":
+            def _caps(ts):
+                from sources import yahoo  # noqa: PLC0415
+                out_ = {}
+                for t in ts:
+                    try:
+                        c = yahoo.fetch_market_cap(_yahoo_sym(t))
+                    except Exception:  # noqa: BLE001
+                        c = None
+                    if c:
+                        out_[t] = c
+                return out_
+            caps.update((caps_fn or _caps)(need_cap[:20]) or {})
+        px = store.setdefault(m, {})
+        ready = [t for t in targets if t in vin]            # 재무가 없는 종목은 월봉도 안 받음
+        todo = valband.fetch_order(ready, px, now, prices, first=set(watch))
+        how: dict = {}
+        errs: dict = {}
+        if todo:
+            got, how, errs = (monthly_fn or _valband_monthly)(m, todo)
+            for t, pairs in (got or {}).items():
+                packed = valband.pack(pairs, now, (how or {}).get(t, ""))
+                if packed:
+                    px[t] = packed
+        for t in [t for t in px if t not in targets]:        # 대상에서 빠진 종목은 지움 (파일이 안 불게)
+            del px[t]
+        pos = {}
+        for t in ready:
+            if t in px:
+                got_v = valband.position(vin[t], valband.unpack(px[t]), caps.get(t), prices.get(t),
+                                         today)
+                if got_v:
+                    got_v["at"] = px[t].get("at")
+                    pos[t] = got_v
+        changed = False
+        for r in rows + wrows:
+            if r["t"] in pos:
+                r["v"], changed = pos[r["t"]], True
+            elif "v" in r:
+                del r["v"]
+                changed = True
+        if changed:
+            _write_out(out_dir, fname, universe.dump(fpay))   # version · made 는 fpay 값 그대로
+        tfs: dict = {}
+        for tf in (how or {}).values():
+            tfs[tf] = tfs.get(tf, 0) + 1
+        log[m] = {"targets": len(targets), "fin": len(ready), "px": sum(1 for t in ready if t in px),
+                  "asked": len(todo), "got": len(how or {}), "how": tfs, "err": len(errs or {}),
+                  "left": max(0, len([t for t in ready if valband.needs_fetch(px.get(t), now, prices.get(t))])),
+                  "pos": len(pos), "pbr": sum(1 for v in pos.values() if "pbr" in v),
+                  "per": sum(1 for v in pos.values() if "per" in v),
+                  "cut": sum(1 for v in pos.values() if v.get("cut")),
+                  "watch": f"{sum(1 for t in watch if t in pos)}/{len(watch)}"}
+        if errs:
+            log[m]["err_eg"] = "; ".join(f"{k}: {str(e)[:60]}" for k, e in list(errs.items())[:2])
+    size_b = _write_out(out_dir, "valpx.json", universe.dump(store))
+    return {"sec": round(time.time() - t0, 1), "bytes": size_b, **log}
 
 
 #: 후보 성과 검증 — 이번 회차 일봉에 없는 기록 종목(대상 목록에서 빠짐 등)을 따로 받는 상한 (시장마다)

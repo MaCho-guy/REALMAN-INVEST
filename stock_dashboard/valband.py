@@ -1,0 +1,303 @@
+"""자기 과거 범위 대비 밸류에이션 위치 (2026-12-09, 사용자 승인 "제안대로 진행해줘" → 진행 ·
+후보 + 관심종목 · 단순 방식 먼저).
+
+질문: 지금 PBR · PER 이 **그 종목 자신의** 지난 몇 년 범위에서 어디쯤인가. 역DCF(가격 등)는
+"요구 성장률이 과거 성장률보다 낮은가" 를 보는데, 사이클 왜곡 · 금융업은 판정을 못 합니다 —
+그 자리를 보완하는 참고 줄입니다. **판정 · 등 · 관문 · 순서 · 모의 매수에는 쓰지 않습니다.**
+
+계산 (단순 방식 — 사용자 선택)
+  · 달마다(월말 종가) 그 달에 알 수 있던 최근 회계연도 재무로 배수를 냅니다. 회계연도 말에서
+    LAG_DAYS(90일) 지난 달부터 그 해 재무를 씁니다 (사업보고서 · 10-K 가 나온 뒤).
+  · 과거 시가총액 = 지금 시가총액 × (그 달 종가 ÷ 지금 주가). **지금 주식 수가 과거에도
+    같았다고 보는 것**이라, 자사주를 많이 사들인 회사는 과거 시가총액 · 배수가 실제보다 낮게
+    잡혀 지금 위치가 실제보다 높게(비싸게) 나오고, 증자가 많았던 회사는 반대입니다.
+    (미국은 SEC 주식 수로 보정할 수 있으나 SEC 읽기 코드를 고쳐야 해 미룸 — 사용자 결정.)
+  · PBR = 시가총액 ÷ 자본(미국 StockholdersEquity · 한국 자본총계), PER = 시가총액 ÷ 최근
+    회계연도 순이익(최근 12개월 합이 아님 — 연간 재무만 받습니다). 순이익이 0 이하인 달은
+    PER 에서 빼고 '적자 달' 로 셉니다. **과거 선행 PER 은 무료 출처에 없어 만들지 않습니다.**
+  · 위치(q) = 지난 달들 가운데 지금 배수보다 **낮았던** 달의 비율 (0 = 가장 쌈 · 1 = 가장 비쌈).
+  · 월봉은 분할이 반영된 종가(야후 Close · 네이버 수정주가). 그래도 달 사이 종가가 JUMP(3배)
+    넘게 뛰거나 꺼지면 분할이 빠진 것으로 보고 그 뒤 달만 씁니다 (지수 구성 종목에서 한 달
+    3배 · 3분의 1 은 사실상 분할 · 병합뿐 — 2배 안쪽의 무상증자는 못 걸러냅니다).
+
+데이터 흐름
+  심사 때(미국 하루 1회 · 한국 주 1회) screens[].v = inputs() — 연도별 [회계연도 말, 순이익, 자본]
+  수집 끝에 tools/collect.build_valband: 10년 월봉(야후 · 네이버)을 valpx.json 에 이어 두고
+  (PX_MAX_AGE_DAYS 마다 다시 받음) → position() → 깔때기 파일의 rows[].v · watch[].v 에 실음.
+"""
+from __future__ import annotations
+
+import datetime as dt
+
+#: screens[].v 의 금액 단위 (백만 — 달러 · 원 모두)
+UNIT = 1_000_000
+#: 회계연도 말에서 이만큼 지난 달부터 그 해 재무를 씀 (보고서가 나온 뒤)
+LAG_DAYS = 90
+#: 배수를 낸 달이 이보다 적으면 위치를 내지 않음
+MIN_MONTHS = 36
+#: 가장 길게 보는 달 수 (10년)
+MAX_MONTHS = 120
+#: 달 사이 종가가 이 배수 넘게 뛰거나 꺼지면 분할 미반영으로 보고 그 앞 달은 버림
+JUMP = 3.0
+#: 이어 둔 마지막 달 종가와 지금 주가가 이 배수 넘게 다르면(분할 직후 등) 위치를 내지 않고 다시 받음
+NOW_GAP = 2.0
+#: 월봉을 다시 받는 주기(일) · 한 회차에 시장마다 새로 받는 종목 수 상한
+PX_MAX_AGE_DAYS = 6.5
+PX_MAX_FETCH = 130
+#: 연도 줄을 최대 몇 해 싣나
+MAX_YEARS = 12
+
+
+# ── 심사 때: 연도별 재무 추리기 ────────────────────────────────────────────────
+
+def inputs(screen) -> dict | None:
+    """심사 직후(연도별 숫자가 메모리에 있을 때) {"u": 단위, "r": [[회계연도 말, 순이익, 자본], …]}.
+
+    금액은 UNIT(백만) 단위 정수, 없는 값은 None. 쓸 줄이 없으면 None.
+    """
+    rows = []
+    for y in getattr(screen, "years", None) or []:
+        end = str(getattr(y, "end", "") or "")[:10]
+        ni, eq = getattr(y, "net_income", None), getattr(y, "equity", None)
+        if _day(end) is None or (ni is None and eq is None):
+            continue
+        rows.append([end, None if ni is None else round(ni / UNIT),
+                     None if eq is None else round(eq / UNIT)])
+    rows.sort(key=lambda r: r[0])
+    return {"u": UNIT, "r": rows[-MAX_YEARS:]} if rows else None
+
+
+# ── 월봉 묶기 ─────────────────────────────────────────────────────────────────
+
+def _day(text) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(str(text)[:10])
+    except (TypeError, ValueError):
+        return None
+
+
+def _ym_index(ym: str) -> int | None:
+    try:
+        y, m = int(str(ym)[:4]), int(str(ym)[5:7])
+    except (TypeError, ValueError):
+        return None
+    return y * 12 + (m - 1) if 1 <= m <= 12 and str(ym)[4:5] == "-" else None
+
+
+def _ym_of(index: int) -> str:
+    return f"{index // 12:04d}-{index % 12 + 1:02d}"
+
+
+def month_end(ym: str) -> dt.date | None:
+    i = _ym_index(ym)
+    if i is None:
+        return None
+    nxt = i + 1
+    return dt.date(nxt // 12, nxt % 12 + 1, 1) - dt.timedelta(days=1)
+
+
+def monthly(pairs) -> list[tuple[str, float]]:
+    """[(날짜 또는 'YYYY-MM', 종가), …] → 달마다 **마지막** 값 하나, 오래된 것부터.
+
+    일봉을 넣어도 됩니다(같은 달의 뒤 날짜가 앞 값을 덮음). 0 이하 · 숫자가 아닌 값은 버림.
+    """
+    by: dict[int, tuple[str, float]] = {}
+    for item in pairs or []:
+        try:
+            raw, close = str(item[0]), float(item[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        i = _ym_index(raw[:7])
+        if i is None or not close > 0:
+            continue
+        key = raw[:10]
+        if i not in by or key >= by[i][0]:
+            by[i] = (key, close)
+    return [(_ym_of(i), by[i][1]) for i in sorted(by)]
+
+
+def pack(months, at: float, src: str = "") -> dict | None:
+    """[(YYYY-MM, 종가)] → 이어 둘 모양 {"at", "m0", "c": [빈 달은 None], "src"}."""
+    ms = monthly(months)
+    if not ms:
+        return None
+    i0, i1 = _ym_index(ms[0][0]), _ym_index(ms[-1][0])
+    by = {_ym_index(ym): c for ym, c in ms}
+    out = {"at": int(at), "m0": ms[0][0],
+           "c": [None if by.get(i) is None else round(by[i], 4) for i in range(i0, i1 + 1)]}
+    if src:
+        out["src"] = src
+    return out
+
+
+def unpack(px: dict | None) -> list[tuple[str, float]]:
+    i0 = _ym_index((px or {}).get("m0", ""))
+    if i0 is None:
+        return []
+    return [(_ym_of(i0 + k), float(c)) for k, c in enumerate((px or {}).get("c") or [])
+            if isinstance(c, (int, float)) and c > 0]
+
+
+def needs_fetch(px: dict | None, now: float, price: float | None = None) -> bool:
+    """월봉을 새로 받아야 하나 — 없음 · 오래됨(PX_MAX_AGE_DAYS) · 마지막 달 종가가 지금 주가와
+    NOW_GAP 배 넘게 다름(분할 직후)."""
+    ms = unpack(px)
+    if not ms:
+        return True
+    if now - float((px or {}).get("at") or 0) > PX_MAX_AGE_DAYS * 86_400:
+        return True
+    return bool(price and price > 0 and not (1 / NOW_GAP <= ms[-1][1] / price <= NOW_GAP))
+
+
+def fetch_order(targets: list, px_by: dict, now: float, prices: dict | None = None,
+                first: set = frozenset(), limit: int = PX_MAX_FETCH) -> list:
+    """이번 회차에 월봉을 받을 종목 — 없는 것 → 오래된 순, first(관심 종목)는 그 안에서 앞.
+
+    한 회차에 limit 개까지만 (야후 · 네이버에 한꺼번에 몰아 묻지 않게 — 남은 것은 다음 회차).
+    """
+    need = [t for t in dict.fromkeys(targets)
+            if needs_fetch(px_by.get(t), now, (prices or {}).get(t))]
+    need.sort(key=lambda t: (t not in first, bool(unpack(px_by.get(t))),
+                             float((px_by.get(t) or {}).get("at") or 0)))
+    return need[:max(0, int(limit))]
+
+
+# ── 위치 계산 ─────────────────────────────────────────────────────────────────
+
+def _fy_rows(v: dict | None) -> list[tuple[dt.date, float | None, float | None]]:
+    u = float((v or {}).get("u") or UNIT)
+    out = []
+    for r in (v or {}).get("r") or []:
+        if not isinstance(r, (list, tuple)) or len(r) < 3:
+            continue
+        end = _day(r[0])
+        if end is None:
+            continue
+        ni = float(r[1]) * u if isinstance(r[1], (int, float)) else None
+        eq = float(r[2]) * u if isinstance(r[2], (int, float)) else None
+        out.append((end, ni, eq))
+    return sorted(out, key=lambda x: x[0])
+
+
+def _row_at(rows, day: dt.date):
+    """그날 알 수 있던 최근 회계연도 줄 (회계연도 말 + LAG_DAYS ≤ 그날). 없으면 None."""
+    got = None
+    for r in rows:
+        if r[0] + dt.timedelta(days=LAG_DAYS) <= day:
+            got = r
+        else:
+            break
+    return got
+
+
+def _stat(vals: list, now: float | None, digits: int) -> dict | None:
+    if now is None or len(vals) < MIN_MONTHS:
+        return None
+    s = sorted(vals)
+    return {"x": round(now, digits), "q": round(sum(1 for v in s if v < now) / len(s), 3),
+            "lo": round(s[0], digits), "hi": round(s[-1], digits),
+            "med": round(s[len(s) // 2], digits), "n": len(s)}
+
+
+def position(v: dict | None, months, cap: float | None, price: float | None,
+             today: dt.date | None = None) -> dict | None:
+    """지금 PBR · PER 이 자기 과거 범위의 어디쯤인가.
+
+    v = inputs() · months = [(YYYY-MM, 분할 반영 월말 종가)] · cap = 지금 시가총액 ·
+    price = 지금 주가(월봉과 같은 기준). 돌려줌 (낼 수 있는 것만 — 둘 다 못 내면 None):
+      {"pbr": {x 지금 배수, q 지금보다 낮았던 달의 비율, lo, hi, med, n 달 수},
+       "per": {…, "loss": 적자라 뺀 달 수}, "fy": 지금 배수에 쓴 회계연도 말,
+       "m0": 첫 달, "cut": 1(분할 미반영으로 앞 달을 버렸으면)}
+    """
+    rows = _fy_rows(v)
+    ms = monthly(months)
+    if not rows or not ms or not cap or not price or cap <= 0 or price <= 0:
+        return None
+    today = today or dt.date.today()
+    this_ym = f"{today.year:04d}-{today.month:02d}"
+    if not (1 / NOW_GAP <= ms[-1][1] / price <= NOW_GAP):
+        return None                                   # 이어 둔 월봉과 지금 주가의 기준이 다름
+    ms = [(ym, c) for ym, c in ms if ym < this_ym]    # 끝난 달만 (이번 달은 '지금' 이 대신)
+    cut = 0
+    for k in range(len(ms) - 1, 0, -1):               # 뒤에서부터 — 크게 튄 자리 앞은 버림
+        ratio = ms[k][1] / ms[k - 1][1]
+        if ratio > JUMP or ratio < 1 / JUMP:
+            ms, cut = ms[k:], 1
+            break
+    ms = ms[-MAX_MONTHS:]
+    pbs, pes, loss, first = [], [], 0, ""
+    for ym, close in ms:
+        end = month_end(ym)
+        row = _row_at(rows, end) if end else None
+        if row is None:
+            continue
+        first = first or ym                           # 재무가 있어 배수를 낸 첫 달
+        mcap = cap * close / price
+        _e, ni, eq = row
+        if eq is not None and eq > 0:
+            pbs.append(mcap / eq)
+        if ni is not None:
+            if ni > 0:
+                pes.append(mcap / ni)
+            else:
+                loss += 1
+    cur = _row_at(rows, today)
+    if cur is None:
+        return None
+    _e, ni, eq = cur
+    pb = _stat(pbs, cap / eq if eq is not None and eq > 0 else None, 2)
+    pe = _stat(pes, cap / ni if ni is not None and ni > 0 else None, 1)
+    if pe is not None and loss:
+        pe["loss"] = loss
+    if pb is None and pe is None:
+        return None
+    out = {"fy": cur[0].isoformat(), "m0": first}
+    if pb is not None:
+        out["pbr"] = pb
+    if pe is not None:
+        out["per"] = pe
+    elif ni is not None and ni <= 0:
+        out["per_loss"] = 1                            # 지금 적자라 PER 을 안 냄
+    if cut:
+        out["cut"] = 1
+    return out
+
+
+# ── 화면 글 ───────────────────────────────────────────────────────────────────
+
+def _years(n: int) -> str:
+    y = n / 12
+    return f"{y:.0f}년" if abs(y - round(y)) < 0.25 else f"{y:.1f}년"
+
+
+def _part(name: str, s: dict, digits: int) -> str:
+    return (f"{name} {s['x']:.{digits}f}배 · 아래에서 {float(s.get('q') or 0) * 100:.0f}% "
+            f"({s['lo']:.{digits}f}~{s['hi']:.{digits}f})")
+
+
+def line(v: dict | None) -> str:
+    """카드 한 줄 — '과거 대비(8년) — PBR 1.82배 · 아래에서 34% (0.91~3.20) · PER 12.1배 · …'.
+
+    '아래에서 34%' = 지난 달들 가운데 지금보다 배수가 낮았던 달이 34% (0% 가장 쌈 · 100% 가장 비쌈),
+    괄호 = 그 기간의 가장 낮은 · 높은 배수. 기간은 배수를 낸 달 수(둘 중 긴 쪽). 낼 것이 없으면 빈 글.
+    """
+    if not isinstance(v, dict):
+        return ""
+    parts, n = [], 0
+    try:
+        if isinstance(v.get("pbr"), dict):
+            parts.append(_part("PBR", v["pbr"], 2))
+            n = max(n, int(v["pbr"].get("n") or 0))
+        if isinstance(v.get("per"), dict):
+            txt = _part("PER", v["per"], 1)
+            if v["per"].get("loss"):
+                txt += f" · 적자 달 {int(v['per']['loss'])}개 제외"
+            parts.append(txt)
+            n = max(n, int(v["per"].get("n") or 0))
+        elif v.get("per_loss"):
+            parts.append("PER 은 지금 적자라 내지 않음")
+    except (KeyError, TypeError, ValueError):
+        return ""
+    if not parts or not n:
+        return ""
+    return f"과거 대비({_years(n)}) — " + " · ".join(parts)

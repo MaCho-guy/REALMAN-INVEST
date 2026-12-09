@@ -1835,6 +1835,10 @@ def _render_holding_checks(shown, use_demo: bool, market: str) -> None:
         f"이유</b>입니다. 등은 {config.where('picks', market)} 화면과 같음"
         + (f" · 품질 심사 대상이 아닌 {skipped}종목(ETF · 지수 밖)은 뺐습니다" if skipped else "")),
         unsafe_allow_html=True)
+    _vb_note = _valband_note(market, items, meta)
+    if _vb_note:
+        st.markdown(ui.render_legend(_vb_note.replace("카드 맨 아래 줄", "종목 줄 아래")),
+                    unsafe_allow_html=True)
     if ok:
         with st.expander(f"나머지 {len(ok)}종목 — 나빠지는 신호 없음 (등 보기)",
                          expanded=bool(not warn)):
@@ -2457,6 +2461,26 @@ def _integrated(use_demo: bool, market: str = "kr") -> tuple[list, dict]:
     return cands, meta
 
 
+def _valband_note(market: str, cands, meta: dict) -> str:
+    """'과거 대비' 줄 설명 (12/09, valband.py) — 그 줄이 붙은 종목이 하나라도 있을 때만.
+    글만 돌려줌 (출처 · 기준 시각 포함)."""
+    vals = [c.val for c in cands or [] if isinstance(getattr(c, "val", None), dict)]
+    if not vals:
+        return ""
+    ats = [float(v["at"]) for v in vals if v.get("at")]
+    src = "재무 DART · 월봉 네이버" if market == "kr" else "재무 SEC · 월봉 야후"
+    return ("<b>과거 대비</b>(카드 맨 아래 줄 — 판정 · 순서에 안 씀) = 지금 PBR · PER 이 그 종목 "
+            "자신의 지난 최대 10년 월말 값들 가운데 어디쯤인가(머리의 괄호 = 실제로 잰 기간). '아래에서 "
+            "34%' 는 지금보다 배수가 낮았던 달이 34% 라는 뜻(0% 가장 쌈 · 100% 가장 비쌈), 뒤 괄호는 "
+            "그 기간의 가장 낮은 · 높은 배수. PBR = 시가총액 ÷ 자본, PER = "
+            "시가총액 ÷ 최근 회계연도 순이익(선행 아님 · 적자인 달은 뺌). 과거 시가총액은 <b>지금 주식 "
+            "수 × 그 달 종가</b>로 어림해, 자사주를 많이 사들인 회사는 지금 위치가 실제보다 높게(증자가 "
+            "많았으면 낮게) 나옵니다. 배수 값 자체는 계산 기준이 달라 포털 표기와 다를 수 있습니다"
+            f"(같은 기준으로 자기 과거와 견주는 용도). 출처 {src}(주 1회 다시 받음"
+            + (f" · 최근 {_when_kst(max(ats))}" if ats else "")
+            + f") · 시가총액 · 주가 {_when_kst(meta.get('p'))} 수집")
+
+
 def _kr_integrated(use_demo: bool) -> tuple[list, dict]:
     return _integrated(use_demo, "kr")
 
@@ -2549,6 +2573,9 @@ def render_picks_tab(use_demo: bool, *, market: str = "kr") -> None:
         f"{config.where('basis', market)}, 차트는 {config.where('timing', market)}"
         + (f", 거래 패턴은 {config.where('screener', market)}" if kr else "")),
         unsafe_allow_html=True)
+    _vb_note = _valband_note(market, picks[:integrate.MAX_PICKS], meta)
+    if _vb_note:
+        st.markdown(ui.render_legend(_vb_note), unsafe_allow_html=True)
     if out:
         with st.expander(f"관문에서 빠진 품질 통과 종목 {len(out)}개 — 이유", expanded=False):
             st.markdown(ui.render_candidate_excluded(out), unsafe_allow_html=True)
@@ -2666,6 +2693,9 @@ def _render_growth_picks(stable_cands: list, meta: dict, market: str) -> None:
         "상향이면 충족 · <b>타이밍</b>: 차트 과매도 진입 · 순서: 충족 수 → 성장 품질 통과 수 → 선행 EPS "
         "90일 → PEG 낮은 순 → 타이밍 · 선행 EPS · 내년 성장률은 야후 애널리스트 평균"),
         unsafe_allow_html=True)
+    _vb_note = _valband_note(market, picks[:integrate.MAX_PICKS], meta)
+    if _vb_note:
+        st.markdown(ui.render_legend(_vb_note), unsafe_allow_html=True)
     if out:
         with st.expander(f"관문에서 빠진 성장 품질 통과 종목 {len(out)}개 — 이유", expanded=False):
             st.markdown(ui.render_candidate_excluded(out), unsafe_allow_html=True)
@@ -2787,6 +2817,12 @@ def render_basis_tab(data, fx, use_demo: bool, phone: bool = False, *,
                    f"{config.KR_QUALITY_MIN_KNOWN}개 이상)" if kr else
                    f"9개 중 {config.DISCOVER_QUALITY_MIN}개 이상 통과)")),
                 unsafe_allow_html=True)
+            import valband as _vbm  # noqa: PLC0415
+            _vline = _vbm.line(integrate._val(fr))           # 12/09 — 과거 범위 대비 PBR · PER
+            if _vline:
+                st.markdown(ui.render_notice(ui._esc(_vline) + " (판정에 안 씀 — 설명은 "
+                                             f"{config.where('picks', market)} 화면 아래)"),
+                            unsafe_allow_html=True)
         if fr:
             pv, pn = funnel.price_cells(fr.get("p"))
             ev, en = funnel.eps_cells(fr.get("f"))

@@ -265,13 +265,50 @@ def check_eps_carry(d: dict) -> list[str]:
     return bad
 
 
+def check_valband(d: dict) -> list[str]:
+    """자기 과거 범위 대비 밸류에이션 위치 (12/09, valband.py) — 깔때기 줄 · 관심 종목 줄의 v.
+    몇 줄에 실렸는지 보고하고, 값이 말이 되는지(0 ≤ q ≤ 1 · lo ≤ med ≤ hi · 달 수) 확인."""
+    import valband  # noqa: PLC0415
+
+    bad: list[str] = []
+    for m in ("us", "kr"):
+        pay = d[f"funnel_{m}"]
+        rows = [r for r in pay.get("rows") or [] if isinstance(r, dict)]
+        watch = [w for w in pay.get("watch") or [] if isinstance(w, dict)]
+        screens = (pay.get("screens") if m == "kr" else d["universe_us"].get("screens")) or []
+        n_in = sum(1 for s_ in screens if isinstance(s_, dict) and s_.get("v"))
+        have = [r for r in rows if isinstance(r.get("v"), dict)]
+        wv = [w for w in watch if isinstance(w.get("v"), dict)]
+        cut = sum(1 for r in have if r["v"].get("cut"))
+        print(f"[{m.upper()} 밸류에이션 위치] 연도별 재무(v) {n_in}종목 · 깔때기 줄 {len(have)}/{len(rows)} · "
+              f"관심 종목 {len(wv)}/{len(watch)} · PBR {sum(1 for r in have if 'pbr' in r['v'])} · "
+              f"PER {sum(1 for r in have if 'per' in r['v'])} · 분할 의심으로 앞 달 버림 {cut}"
+              + ("" if n_in else " — 아직 없음 (다시 심사한 회차부터)"))
+        for r in have + wv:
+            for k in ("pbr", "per"):
+                x = r["v"].get(k)
+                if x is None:
+                    continue
+                if not (0 <= x.get("q", -1) <= 1 and x.get("lo", 1) <= x.get("med", 0) <= x.get("hi", 0)
+                        and valband.MIN_MONTHS <= x.get("n", 0) <= valband.MAX_MONTHS and x.get("x", 0) > 0):
+                    bad.append(f"{m}: {r.get('t')} {k} 값이 이상함 {x}")
+        for w in wv[:8]:
+            print(f"    관심 {w['t']:8} {valband.line(w['v'])}")
+        qs = sorted((r["v"]["pbr"]["q"], r["t"]) for r in have if "pbr" in r["v"])
+        if qs:
+            print(f"    PBR 위치 가운데값 {qs[len(qs) // 2][0] * 100:.0f}% · 가장 낮은 3 "
+                  f"{[(t, round(q * 100)) for q, t in qs[:3]]} · 가장 높은 3 "
+                  f"{[(t, round(q * 100)) for q, t in qs[-3:]]}")
+    return bad
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=None)
     a = ap.parse_args()
     d = {n: load(n, a.dir) for n in FILES}
     bad = (check_market("us", d) + check_market("kr", d) + check_kr_extra(d)
-           + check_growth(d) + check_sensitivity(d) + check_eps_carry(d))
+           + check_growth(d) + check_sensitivity(d) + check_eps_carry(d) + check_valband(d))
     try:
         import paper  # noqa: PLC0415
         pf = load("paper_portfolio", a.dir)

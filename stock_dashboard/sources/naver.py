@@ -391,3 +391,75 @@ def fetch_ohlc_many(codes: list[str], count: int = 300
             if err:
                 errs[code] = err
     return out, errs
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# 월봉 종가 — 자기 과거 범위 대비 밸류에이션 위치(valband.py, 12/09)용
+# ──────────────────────────────────────────────────────────────────────────────
+
+#: 일봉과 같은 주소 — timeframe 만 바꿉니다
+CHART_URL_TF = ("https://fchart.stock.naver.com/sise.nhn"
+                "?symbol={code}&timeframe={tf}&count={count}&requestType=0")
+#: 월봉 응답이 이만큼의 달을 못 덮으면(형식이 다르거나 timeframe 을 무시) 일봉으로 다시 받음
+MONTHLY_MIN_MONTHS = 24
+#: 한 달 거래일 수 어림 (일봉으로 다시 받을 때 개수 계산)
+_DAYS_PER_MONTH = 21
+
+
+def _chart_pairs(code: str, tf: str, count: int) -> list:
+    resp = requests.get(CHART_URL_TF.format(code=code, tf=tf, count=count),
+                        headers=HEADERS, timeout=TIMEOUT)
+    resp.raise_for_status()
+    resp.encoding = resp.encoding or "euc-kr"
+    data = parse_chart_ohlc(resp.text)
+    return [[d, c] for d, c in zip(data.get("date") or [], data.get("close") or []) if d]
+
+
+def fetch_monthly(code: str, months: int = 124) -> tuple[list, str, str]:
+    """월봉 종가 ([[YYYY-MM-DD, 종가], …], 받은 방식 'month' | 'day' | '', 오류).
+
+    먼저 timeframe=month 로 묻고, 덮는 달이 MONTHLY_MIN_MONTHS 보다 적으면 일봉을 길게 받아
+    돌려줍니다 — 어느 쪽이든 달마다 마지막 종가는 valband.monthly 가 추립니다.
+    **timeframe=month 는 실제 응답을 확인하지 못했습니다** (2026-12-09 개발 환경 · 내장 브라우저
+    모두 네이버 차단) — 그래서 일봉 길을 같이 두고, 수집 로그에 어느 길로 받았는지 적습니다.
+    fchart 종가는 수정주가로 알고 있으나 이것도 확인 못 함 → 분할이 빠졌으면 valband.JUMP 가
+    그 앞 달을 버립니다.
+    """
+    err = ""
+    try:
+        rows = _chart_pairs(code, "month", months)
+        if len({str(r[0])[:7] for r in rows}) >= MONTHLY_MIN_MONTHS:
+            return rows, "month", ""
+    except requests.RequestException as exc:
+        err = f"네이버 월봉 요청 실패: {type(exc).__name__}"
+    except Exception as exc:  # noqa: BLE001
+        err = f"네이버 월봉 파싱 실패: {type(exc).__name__}"
+    try:
+        rows = _chart_pairs(code, "day", months * _DAYS_PER_MONTH)
+    except requests.RequestException as exc:
+        return [], "", f"네이버 일봉(월봉 대신) 요청 실패: {type(exc).__name__}"
+    except Exception as exc:  # noqa: BLE001
+        return [], "", f"네이버 일봉(월봉 대신) 파싱 실패: {type(exc).__name__}"
+    if not rows:
+        return [], "", err or "네이버 월봉 · 일봉이 비어 있습니다 (형식이 바뀌었을 수 있음)"
+    return rows, "day", ""
+
+
+def fetch_monthly_many(codes: list[str], months: int = 124
+                       ) -> tuple[dict[str, list], dict[str, str], dict[str, str]]:
+    """({코드: 줄 목록}, {코드: 받은 방식}, {코드: 오류})."""
+    unique = list(dict.fromkeys(c for c in codes if c))
+    out: dict[str, list] = {}
+    how: dict[str, str] = {}
+    errs: dict[str, str] = {}
+    if not unique:
+        return out, how, errs
+    with ThreadPoolExecutor(max_workers=min(4, len(unique))) as pool:
+        for code, (rows, tf, err) in zip(unique, pool.map(
+                lambda x: fetch_monthly(x, months), unique)):
+            if rows:
+                out[code] = rows
+                how[code] = tf
+            if err:
+                errs[code] = err
+    return out, how, errs

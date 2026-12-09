@@ -2075,6 +2075,8 @@ def build_rules() -> str:
   .ic-om {{ margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--dash-divider);
             color: var(--dash-ink-2); font-size: var(--fs-1); font-variant-numeric: tabular-nums;
             overflow-wrap: anywhere; }}
+  /* 과거 범위 대비 PBR · PER 한 줄 (12/09, valband) — 이익률 줄 바로 아래면 선을 겹쳐 긋지 않음 */
+  .ic-om + .ic-vb {{ margin-top: 2px; padding-top: 0; border-top: 0; }}
   /* 품질 깔때기 카드 (11/17) — 후보 카드와 같은 틀. 오른쪽 위 = 후보 관문 결과,
      아래 = 기준 9개 칩(통과는 옅게, ✗ · ? 는 표시를 붙여 눈에 띄게) */
   .fn-st.out {{ background: transparent; border: 1px solid var(--dash-divider);
@@ -2197,6 +2199,8 @@ def build_rules() -> str:
   .hc-d.y i {{ background: #c9a650; border-color: #c9a650; }}
   .hc-d.r i {{ border: 2.5px solid #9a5a4a; }}
   .hc-f {{ margin-top: 4px; font-size: var(--fs-2); font-weight: 650; color: var(--dash-ink); }}
+  .hc-v {{ margin-top: 3px; font-size: var(--fs-1); color: var(--dash-ink-muted);
+           font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }}
   /* 근거 탭 체크리스트 (11/13) — 9개 기준 줄(.dash-check)과 이름이 겹쳐 둘 다 깨졌던 것 고침 */
   .dash-cklist {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
                 border-radius: var(--r-card); padding: 12px 14px 4px; margin: 6px 0 12px; }}

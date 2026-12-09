@@ -72,12 +72,13 @@ jobs:
 
       # data 브랜치는 매번 통째로 새로 올립니다. 지난 AI 요약과 전수 심사 결과를
       # 먼저 꺼내 두어야 이어 붙이거나(요약) 실패했을 때 그대로 둘 수 있습니다.
+      # valpx.json(12/09) = 밸류에이션 위치용 10년 월봉 — 주 1회만 다시 받으려고 이어 둡니다.
       - name: 지난 결과 꺼내기
         if: steps.fresh.outputs.skip != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/seed"
           if git fetch -q --depth=1 origin data 2>/dev/null; then
-            for f in summaries.json universe_us.json universe_kr.json funnel_us.json funnel_kr.json chart_kr.json chart_us.json picks_history.json paper_portfolio.json; do
+            for f in summaries.json universe_us.json universe_kr.json funnel_us.json funnel_kr.json chart_kr.json chart_us.json picks_history.json paper_portfolio.json valpx.json; do
               if git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/seed/$f" 2>/dev/null; then
                 echo "꺼냄: $f"
               else

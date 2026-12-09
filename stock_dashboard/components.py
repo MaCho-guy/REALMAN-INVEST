@@ -5968,6 +5968,14 @@ def _om_line(c) -> str:
     return f'<div class="ic-om">{_esc(txt)}</div>' if txt else ""
 
 
+def _vb_line(c) -> str:
+    """자기 과거 범위 대비 PBR · PER 위치 한 줄 (12/09, valband.line) — 판정 없이 숫자만."""
+    import valband  # noqa: PLC0415
+
+    txt = valband.line(getattr(c, "val", None))
+    return f'<div class="ic-om ic-vb">{_esc(txt)}</div>' if txt else ""
+
+
 def render_candidate_cards(cands: list, limit: int = 10, *, compact: bool = False) -> str:
     """cands: integrate.Candidate 목록. compact=True 면 근거 줄 없이 등만 (요약 탭용)."""
     cards = []
@@ -5988,7 +5996,7 @@ def render_candidate_cards(cands: list, limit: int = 10, *, compact: bool = Fals
                          f'<span class="ic-w">{_LAMP_WORD.get(col, "")}</span>{note}</div>')
         n = len(order)
         # 11/17 — 이익률 최근 3년 vs 장기 평균 (경고 · 판정 없이 숫자만, integrate.margin_line)
-        om = "" if compact else _om_line(c)
+        om = "" if compact else _om_line(c) + _vb_line(c)
         cards.append(
             f'<div class="pk-card ic-card"><div class="pk-top"><span class="pk-n">{i}</span>'
             f'<b>{_esc(c.name)}</b><span class="pk-code">{_esc(c.ticker)}</span>{tags}'
@@ -6039,6 +6047,8 @@ def render_checklist(items: list, title: str = "추가 확인", sub: str = "") -
 
 def render_holding_checks(items: list) -> str:
     """내 종목 기준 점검 (11/13) — integrate.assess 결과 목록. 한 줄에 종목 · 등 3개 · 점검."""
+    import valband as _valband  # noqa: PLC0415
+
     rows = []
     for c in items or []:
         dots = "".join(
@@ -6046,6 +6056,7 @@ def render_holding_checks(items: list) -> str:
             f'<i aria-hidden="true"></i>{lab}<em>{_LAMP_WORD.get((c.lamps or {}).get(k, "-"), "")}</em></span>'
             for k, lab in _LAMP_ORDER)
         flag = (c.notes or {}).get("flags") or ""
+        vtxt = _valband.line(getattr(c, "val", None))        # 12/09 — 과거 범위 대비 PBR · PER (표시만)
         tags = ('<span class="pk-tag">성장형 통과</span>' if getattr(c, "also", False) else "") + (
             '<span class="pk-tag ic-timing">타이밍</span>' if getattr(c, "timing", False) else "")
         rows.append(
@@ -6053,6 +6064,7 @@ def render_holding_checks(items: list) -> str:
             f'<span class="pk-code">{_esc(c.ticker)}</span>{tags}</div>'
             f'<div class="hc-dots">{dots}</div>'
             + (f'<div class="hc-f">점검 필요 — {_esc(flag)}</div>' if flag else "")
+            + (f'<div class="hc-v">{_esc(vtxt)}</div>' if vtxt else "")
             + "</div>")
     return f'<div class="dash-hchecks">{"".join(rows)}</div>' if rows else ""
 

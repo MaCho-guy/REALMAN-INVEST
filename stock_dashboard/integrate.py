@@ -67,6 +67,7 @@ class Candidate:
     om3: float | None = None                       # 영업이익률 최근 3년 (11/17 — 표시만)
     om10: float | None = None                      # 영업이익률 전체 기간 평균 (최대 10년)
     om_n: int | None = None                        # om10 을 낸 연도 수
+    val: dict | None = None                        # 자기 과거 범위 대비 PBR · PER 위치 (12/09 — 표시만)
 
     @property
     def greens(self) -> int:
@@ -104,6 +105,12 @@ def margin_line(om3, om10, n=None) -> str:
 def _set_margin(c, gr) -> None:
     gr = gr or {}
     c.om3, c.om10, c.om_n = gr.get("om3"), gr.get("om10"), gr.get("n")
+
+
+def _val(frow: dict | None) -> dict | None:
+    """깔때기 줄 · 관심 종목 줄의 밸류에이션 위치(v — 수집기 valband.position). 표시만."""
+    v = (frow or {}).get("v")
+    return v if isinstance(v, dict) and (v.get("pbr") or v.get("per") or v.get("per_loss")) else None
 
 
 def _quality(sc, market: str = "kr") -> tuple[str, str]:
@@ -210,6 +217,7 @@ def build(screens: list, frows: dict, chart_rows: dict, hits: dict,
         c.price_gap = funnel.price_gap((fr or {}).get("p"))
         gr = s.get("gr") if isinstance(s, dict) else None
         _set_margin(c, gr)
+        c.val = _val(fr)
         if c.lamps["price"] == RED:
             c.excluded = "가격 부담 높음"
         elif funnel.eps_down((fr or {}).get("f")):
@@ -316,6 +324,7 @@ def build_growth(screens: list, frows: dict, chart_rows: dict, semis: set = (),
         c.lamps["growth"], c.notes["growth"] = _growth_lamp(gr, market)
         c.gscore = growth.score(gr, market)[0]
         _set_margin(c, gr)
+        c.val = _val(fr)
         c.lamps["price"], c.notes["price"], pg = _peg_lamp(fr.get("f"), price)
         c.lamps["eps"], c.notes["eps"] = _trend_lamp(fr.get("f"))
         chart_col, c.notes["chart"] = _chart(row)
@@ -427,6 +436,7 @@ def assess(summary: dict | None, frow: dict | None, row, market: str,
         c.lamps["eps"], c.notes["eps"] = GRAY, "추정 없음 (계산 대상 아님)"
     chart_col, c.notes["chart"] = _chart(row)
     c.timing = chart_col == GREEN
+    c.val = _val(fr)
     gr = (summary or {}).get("gr") or {}
     flags = []
     if funnel.eps_down(fr.get("f")):

@@ -1269,6 +1269,12 @@ def build_backtest(out_dir: str, bars: dict, *, now: float | None = None,
                             for h in ("20", "60")},
                          **{f"d{h}": ((br.get("h") or {}).get(h) or {}).get("diff")
                             for h in ("20", "60")}} if br else "없음")
+        ad = res[m].get("adr") or {}
+        _a20 = (ad.get("h") or {}).get("20") or {}
+        info[m]["R"] = ({"adr": (ad.get("now") or {}).get("adr"), "days": ad.get("days"),
+                         "zone": (ad.get("now") or {}).get("b"),
+                         "lo": (_a20.get("lo") or {}).get("n"), "hi": (_a20.get("hi") or {}).get("n"),
+                         "dlo": _a20.get("dlo"), "dhi": _a20.get("dhi")} if ad else "없음")
         tm = (res[m].get("timing") or {}).get("all") or {}
         info[m]["T"] = {h: ((tm.get(h) or {}).get("n"), (tm.get(h) or {}).get("diff"))
                         for h in ("20", "60")}

@@ -3029,17 +3029,24 @@ def _render_chart_position(market: str, use_demo: bool) -> None:
         "후보는 재무로 고른 종목, 여기는 '지금 차트상 어디쯤인가' 만 봅니다 (판정 · 순서에 안 씀). "
         f"시장 전체로는 <b>과매도 쪽 {n_os} / {len(ok_all)}</b> "
         f"({n_os / len(ok_all) * 100:.0f}%)" if ok_all else ""), unsafe_allow_html=True)
-    # 12/09 — 지금 비율이 지난 1년 중 어디쯤인가 · 높았던 날 뒤 지수 (수집기 계산, techtest.breadth).
-    # 파일이 없거나 예전 파일이면 이 줄만 안 나옵니다.
+    # 12/09 — 지금 과매도 쪽 비율이 지난 1년 중 어디쯤인가 · 높았던 날 뒤 지수 (techtest.breadth)
+    # 12/10 — 등락비율 ADR(20일): 지금 과매도 · 과열 선의 어느 쪽인가 (techtest.adr)
+    # 둘 다 수집기 계산. 한 상자에 상태 두 문장 + 안내 한 번 — 그 뒤 수익률 숫자는 카드에만
+    # (두 문장에 수익률까지 넣으면 폰에서 위쪽이 201px — 12/10 프리뷰).
+    # 파일이 없거나 예전 파일이면 그 문장만 안 나옵니다.
+    _mk = []
     try:
-        _br = ((_universe_or_none("backtest_tech", use_demo) or {}).get(market) or {}).get("breadth")
-        _br_txt = ui.breadth_now_text(
-            _br, f"{config.where('paper', market)}의 차트 전략 백테스트",
-            ratio=(n_os / len(ok_all)) if ok_all else None)
+        _bt = (_universe_or_none("backtest_tech", use_demo) or {}).get(market) or {}
+        _mk = [t for t in (
+            ui.breadth_now_text(_bt.get("breadth"), "",
+                                ratio=(n_os / len(ok_all)) if ok_all else None, brief=True),
+            ui.adr_now_text(_bt.get("adr"), "", brief=True)) if t]
     except Exception:  # noqa: BLE001
-        _br_txt = ""
-    if _br_txt:
-        st.markdown(ui.render_notice(_br_txt), unsafe_allow_html=True)
+        _mk = []
+    if _mk:
+        st.markdown(ui.render_notice(
+            "<br>".join(_mk) + f"<br>이런 날 뒤 지수가 어땠는지는 {config.where('paper', market)}의 "
+            "차트 전략 백테스트 M · R 카드"), unsafe_allow_html=True)
     st.markdown(ui.render_chart_position([
         ("후보 · 안정형", [_item(c) for c in stable]),
         ("후보 · 성장형", [_item(c) for c in grow]),
@@ -3109,6 +3116,9 @@ def _render_backtest(market: str, use_demo: bool) -> None:
         "지난 1년 날마다 다시 세어, 높은 날(상위 25%) · 보통 · 낮은 날(하위 25%) 뒤 20 · 60거래일 지수 "
         "수익률을 비교. 창이 서로 겹치므로 '겹치지 않는 창' 수가 실제 표본에 가까움 · 구간 경계는 기간 전체를 "
         "보고 정한 값(그날에는 알 수 없던 기준) · 종목 판정에는 안 씀. "
+        "<b>R 등락비율 ADR(20일)</b> — 최근 20거래일의 오른 종목 수 합 ÷ 내린 종목 수 합 × 100(지수 구성 "
+        "종목 기준 — 거래소 전체 ADR 과 값이 다름). 75% 이하(과매도) · 120% 이상(과열)이던 날 뒤 20 · "
+        "60거래일 지수 수익률을 아무 날과 비교 · 종목 판정에는 안 씀. "
         "<b>비교</b> — 같은 기간 후보 전체를 같은 비중으로 들고 있었을 때와의 차이. "
         "<b>한계</b> — 대상은 <b>오늘의</b> 지수 구성 종목(한국 코스피200 · 코스닥150, 미국 S&P 500 · 나스닥100)이라 그사이 빠진 종목은 없음 · 1년치(앞 30봉은 지표 준비) · 한 장세에 쏠릴 수 있음 · 거래 수가 적으면 "
         "우연일 수 있음. 공부용 기록이며 매수 권유가 아닙니다."), unsafe_allow_html=True)

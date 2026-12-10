@@ -49,6 +49,12 @@
   동일 비중 지수(_ew_index). 비율이 높은 날은 며칠씩 붙어 나오고 20 · 60일 창이 서로 겹치므로
   날 수와 함께 '겹치지 않는 창' 수(apart — 앞에서부터 N거래일 이상 떨어진 날만 셈)를 적습니다
   — 독립 표본은 그 수에 가깝습니다. 종목 판정 · 순서에는 쓰지 않습니다.
+
+등락비율 ADR 20일 (adr(), 12/10 — 사용자 승인 "그렇게 해줄래")
+  질문: 지금 시장 전체가 과매도(침체)인가 — 흔히 보는 ADR(오른 종목 수 ÷ 내린 종목 수, 20일 합)
+  이 75% 이하면 과매도 · 120% 이상이면 과열이라는 선이 지난 1년에 맞았나. 위 과매도 비율과
+  같은 방식(같은 지수 · 겹치지 않는 창)으로 그 뒤 20 · 60거래일 지수 수익률을 견줍니다.
+  대상이 지수 구성 종목이라 거래소 전체 ADR 과 값이 다릅니다. 판정 · 순서에는 쓰지 않습니다.
 """
 from __future__ import annotations
 
@@ -343,6 +349,43 @@ def _bucket_stats(rs: list, apart: int) -> dict:
             "win": round(sum(1 for r in rs if r > 0) / len(rs), 3) if rs else None}
 
 
+def _index_series(inds: dict, days: list, market: dict | None, market_name: str) -> tuple[dict, str]:
+    """비교할 지수 {날짜: 값} 과 이름 — 시장 지수 일봉이 days 의 BREADTH_INDEX_COVER 이상을
+    덮으면 그것, 아니면 후보 전체 동일 비중("ew")."""
+    if market and market.get("close") and market.get("date"):
+        m = {d: c for d, c in zip(market["date"], market["close"]) if d and c}
+        if sum(1 for d in days if d in m) >= BREADTH_INDEX_COVER * len(days):
+            return m, (market_name or "index")
+    return _ew_index(inds), "ew"
+
+
+def _fwd_cells(days: list, bucket_of: dict, series: dict, horizons,
+               keys: tuple = ("hi", "mid", "lo")) -> dict:
+    """구간별 N거래일 뒤 지수 수익률 — {"20": {all · 구간: {n, apart, avg, med, win}}, …}.
+
+    apart = 겹치지 않는 창 수(앞에서부터 N거래일 이상 떨어진 날만 셈). 과매도 비율(breadth)과
+    등락비율(adr)이 같이 씁니다."""
+    mdays = sorted(series)
+    pos = {d: j for j, d in enumerate(mdays)}
+    out = {}
+    for h in horizons:
+        got = {k: [] for k in ("all",) + tuple(keys)}
+        apart = {k: 0 for k in got}
+        seen: dict[str, int] = {}
+        for d in days:
+            j = pos.get(d)
+            if j is None or j + h >= len(mdays) or not series[d]:
+                continue
+            r = series[mdays[j + h]] / series[d] - 1.0
+            for k in ("all", bucket_of[d]):
+                got[k].append(r)
+                if k not in seen or j - seen[k] >= h:      # 앞 창과 안 겹치는 날만 셈
+                    apart[k] += 1
+                    seen[k] = j
+        out[str(h)] = {k: _bucket_stats(got[k], apart[k]) for k in got}
+    return out
+
+
 def breadth(inds: dict, market: dict | None = None, market_name: str = "") -> dict:
     """시장 전체 과매도 쪽 비율과 그 뒤 지수 수익률 (12/09).
 
@@ -368,16 +411,7 @@ def breadth(inds: dict, market: dict | None = None, market_name: str = "") -> di
     if len(days) < BREADTH_MIN_DAYS:
         return {}
     ratio = {d: cnt[d][1] / cnt[d][0] for d in days}
-    # 지수 — 시장 지수 일봉이 기간을 덮으면 그것, 아니면 후보 전체 동일 비중
-    series, name = None, "ew"
-    if market and market.get("close") and market.get("date"):
-        m = {d: c for d, c in zip(market["date"], market["close"]) if d and c}
-        if sum(1 for d in days if d in m) >= BREADTH_INDEX_COVER * len(days):
-            series, name = m, (market_name or "index")
-    if series is None:
-        series = _ew_index(inds)
-    mdays = sorted(series)
-    pos = {d: j for j, d in enumerate(mdays)}
+    series, name = _index_series(inds, days, market, market_name)
     vals = sorted(ratio.values())
     lo_cut = vals[int((len(vals) - 1) * BREADTH_Q)]
     hi_cut = vals[-1 - int((len(vals) - 1) * BREADTH_Q)]
@@ -389,25 +423,10 @@ def breadth(inds: dict, market: dict | None = None, market_name: str = "") -> di
             return "lo"
         return "mid"
 
-    out_h = {}
-    for h in BREADTH_H:
-        got = {"all": [], "hi": [], "mid": [], "lo": []}
-        apart = {"all": 0, "hi": 0, "mid": 0, "lo": 0}
-        seen: dict[str, int] = {}
-        for d in days:
-            j = pos.get(d)
-            if j is None or j + h >= len(mdays) or not series[d]:
-                continue
-            r = series[mdays[j + h]] / series[d] - 1.0
-            for k in ("all", bucket(ratio[d])):
-                got[k].append(r)
-                if k not in seen or j - seen[k] >= h:      # 앞 창과 안 겹치는 날만 셈
-                    apart[k] += 1
-                    seen[k] = j
-        cell = {k: _bucket_stats(got[k], apart[k]) for k in got}
+    out_h = _fwd_cells(days, {d: bucket(ratio[d]) for d in days}, series, BREADTH_H)
+    for cell in out_h.values():
         a, hi = cell["all"]["avg"], cell["hi"]["avg"]
         cell["diff"] = None if a is None or hi is None else round(hi - a, 4)
-        out_h[str(h)] = cell
     end = days[-1]
     r_now = ratio[end]
     return {"n_syms": len(inds), "mkt": name, "from": days[0], "to": end, "days": len(days),
@@ -417,6 +436,74 @@ def breadth(inds: dict, market: dict | None = None, market_name: str = "") -> di
             "now": {"d": end, "os": cnt[end][1], "n": cnt[end][0], "r": round(r_now, 4),
                     "above": round(sum(1 for v in vals if v > r_now) / len(vals), 3),
                     "b": bucket(r_now)},
+            "h": out_h}
+
+
+#: 등락비율(ADR) — 며칠 치를 합치나 · 흔히 쓰는 과매도(침체) · 과열 선(%)
+ADR_WIN = 20
+ADR_LOW = 75.0
+ADR_HIGH = 120.0
+
+
+def adr(inds: dict, market: dict | None = None, market_name: str = "") -> dict:
+    """등락비율 ADR(20일)과 그 뒤 지수 수익률 (12/10 — 사용자 승인 "그렇게 해줄래").
+
+    ADR = 최근 ADR_WIN 거래일의 (오른 종목 수 합 ÷ 내린 종목 수 합) × 100. 오름 · 내림은 종목의
+    바로 앞 봉 종가와 비교(보합은 어느 쪽에도 안 셈). **대상은 지수 구성 종목**(한국 350 · 미국
+    516)이라 거래소 전체 종목으로 세는 ADR 과 값이 다릅니다. 흔히 ADR_LOW(75%) 이하를 과매도
+    (침체), ADR_HIGH(120%) 이상을 과열로 보는데 — 그 선이 지난 1년에 맞았는지 20 · 60거래일 뒤
+    지수 수익률로 견줍니다(지수 · 겹치지 않는 창은 breadth 와 같은 규칙). 판정 · 순서에는 안 씀.
+    반환: {n_syms, mkt, win, cuts: [75, 120], from, to, days, stat: {min, med, max},
+           now: {d, adr, up, dn(오늘 오른 · 내린 종목 수), n, below(이보다 낮았던 날의 비율), b(lo|mid|hi)},
+           h: {"20": {all, lo, mid, hi: {n, apart, avg, med, win}, dlo(lo − all), dhi(hi − all)}, "60": …}}
+    ADR 을 낸 날이 BREADTH_MIN_DAYS 보다 적으면 {}.
+    """
+    cnt: dict[str, list[int]] = {}
+    for ind in inds.values():
+        c, dates = ind["c"], ind["date"]
+        for i in range(1, ind["n"]):
+            d = dates[i]
+            if not d or not c[i - 1] or c[i] is None:
+                continue
+            x = cnt.setdefault(d, [0, 0, 0])
+            x[2] += 1
+            if c[i] > c[i - 1]:
+                x[0] += 1
+            elif c[i] < c[i - 1]:
+                x[1] += 1
+    need = max(1.0, len(inds) * BREADTH_MIN_SHARE)
+    all_days = sorted(d for d, x in cnt.items() if x[2] >= need)
+    val: dict[str, float] = {}
+    for k in range(ADR_WIN - 1, len(all_days)):
+        w = all_days[k - ADR_WIN + 1:k + 1]
+        up, dn = sum(cnt[d][0] for d in w), sum(cnt[d][1] for d in w)
+        if dn > 0:
+            val[all_days[k]] = 100.0 * up / dn
+    days = sorted(val)
+    if len(days) < BREADTH_MIN_DAYS:
+        return {}
+
+    def bucket(v: float) -> str:
+        return "lo" if v <= ADR_LOW else ("hi" if v >= ADR_HIGH else "mid")
+
+    series, name = _index_series(inds, days, market, market_name)
+    out_h = _fwd_cells(days, {d: bucket(val[d]) for d in days}, series, BREADTH_H)
+    for cell in out_h.values():
+        a = cell["all"]["avg"]
+        for key, k in (("dlo", "lo"), ("dhi", "hi")):
+            b = cell[k]["avg"]
+            cell[key] = None if a is None or b is None else round(b - a, 4)
+    vals = sorted(val.values())
+    end = days[-1]
+    now = val[end]
+    return {"n_syms": len(inds), "mkt": name, "win": ADR_WIN, "cuts": [ADR_LOW, ADR_HIGH],
+            "from": days[0], "to": end, "days": len(days),
+            "stat": {"min": round(vals[0], 1), "med": round(vals[len(vals) // 2], 1),
+                     "max": round(vals[-1], 1)},
+            "now": {"d": end, "adr": round(now, 1), "up": cnt[end][0], "dn": cnt[end][1],
+                    "n": cnt[end][2],
+                    "below": round(sum(1 for v in vals if v < now) / len(vals), 3),
+                    "b": bucket(now)},
             "h": out_h}
 
 
@@ -474,4 +561,8 @@ def run(bars_by_sym: dict, names: dict | None = None, allowed: set | None = None
         out["breadth"] = breadth(inds, market, market_name)
     except Exception:  # noqa: BLE001 - 새 계산이 실패해도 백테스트 결과는 그대로
         out["breadth"] = {}
+    try:
+        out["adr"] = adr(inds, market, market_name)
+    except Exception:  # noqa: BLE001
+        out["adr"] = {}
     return out

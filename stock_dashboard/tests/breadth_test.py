@@ -163,6 +163,9 @@ check("화면이 센 비율(50%)을 주면 그 값의 위치 — 높았던 날 2
 check("화면이 센 비율이 높은 날 경계(80%)면 높은 날 구간 · 이보다 높았던 날 0%",
       "높은 날 구간(80% 이상)" in ui.breadth_now_text(br, "", ratio=0.8)
       and "<b>0%</b>" in ui.breadth_now_text(br, "", ratio=0.8))
+bb_ = ui.breadth_now_text(br, "", ratio=0.5, brief=True)
+check("짧게(차트 위치 화면) — 상태만: 높았던 날 비율 · 구간, 수익률 숫자 없음",
+      "지금보다 높았던 날 <b>25%</b>" in bb_ and "보통 구간(10~80%)" in bb_ and "수익률" not in bb_)
 _old = {k: v for k, v in br.items() if k != "dist"}
 check("분포가 없는 파일이면 수집기의 지금 값으로",
       "과매도 쪽 비율 10%" in ui.breadth_now_text(_old, "", ratio=0.5))
@@ -179,7 +182,7 @@ check("수집기 — 백테스트에 시장 지수를 넘김 · 지수 길이 = 
       and "count=BENCH_BARS_KR" in col and "period=BENCH_PERIOD_US" in col)
 check("화면 — 차트 위치가 breadth 한 줄을 읽음 (화면이 센 비율을 넘김 · 실패해도 화면은 그대로)",
       "ui.breadth_now_text(" in app_src and "ratio=(n_os / len(ok_all)) if ok_all else None" in app_src
-      and "_br_txt = \"\"" in app_src)
+      and "_mk = []" in app_src)
 
 sys.path.insert(0, "tools")
 from tools import collect  # noqa: E402

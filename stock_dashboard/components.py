@@ -6528,7 +6528,8 @@ def _br_zone(br: dict, b: str | None = None) -> str:
     return f"보통 구간({lo * 100:.0f}~{hi * 100:.0f}%)"
 
 
-def breadth_now_text(br: dict | None, where: str = "", ratio: float | None = None) -> str:
+def breadth_now_text(br: dict | None, where: str = "", ratio: float | None = None,
+                     brief: bool = False) -> str:
     """차트 위치 화면의 한 줄 (12/09) — 지금 과매도 비율이 지난 1년 중 어디쯤이고, 비율이 높았던
     날 뒤 지수가 어땠나. 결과가 없으면 빈 글. 글만 돌려줌 — 화면은 render_notice 로 감쌈.
 
@@ -6550,6 +6551,8 @@ def breadth_now_text(br: dict | None, where: str = "", ratio: float | None = Non
                f"<b>{(now.get('above') or 0) * 100:.0f}%</b> · {_br_zone(br)}.")
     c = (br["h"].get("20") or {})
     hi, al = c.get("hi") or {}, c.get("all") or {}
+    if brief:                      # 차트 위치 화면 — 상태만 (그 뒤 수익률은 M 카드, 12/10)
+        return out
     if hi.get("n") and al.get("n"):
         idx = _BR_INDEX.get(str(br.get("mkt")), str(br.get("mkt") or "시장 지수"))
         few = " · 표본이 적어 우연일 수 있음" if (hi.get("apart") or 0) < BREADTH_FEW else ""
@@ -6609,6 +6612,94 @@ def render_breadth_card(br: dict | None) -> str:
             "기준입니다. 종목 판정 · 순서에는 쓰지 않습니다")
     return (f'<div class="pp-list"><div class="pp-row">{title}'
             f'<span class="pp-r {cls}">20일 {_pp(d20)}</span></div>{lead}{"".join(lines)}'
+            f'<div class="pp-st">{note}</div></div></div>')
+
+
+#: 등락비율(ADR) 구간 이름 (techtest.adr 의 b)
+_ADR_ZONE = {"lo": "과매도", "mid": "보통", "hi": "과열"}
+
+
+def _adr_zone(a: dict, b: str | None = None) -> str:
+    """'과매도 구간(75% 이하)' 꼴 — b 를 안 주면 지금 구간."""
+    lo, hi = (list(a.get("cuts") or []) + [75.0, 120.0])[:2]
+    b = b or (a.get("now") or {}).get("b")
+    if b == "lo":
+        return f"과매도 구간({lo:.0f}% 이하)"
+    if b == "hi":
+        return f"과열 구간({hi:.0f}% 이상)"
+    return f"보통 구간({lo:.0f}~{hi:.0f}% · 과매도도 과열도 아님)"
+
+
+def adr_now_text(a: dict | None, where: str = "", brief: bool = False) -> str:
+    """차트 위치 화면의 한 줄 (12/10) — 지금 등락비율(ADR 20일)이 과매도 · 과열 선의 어느 쪽인지,
+    지금 같은 구간이던 날 뒤 지수가 어땠는지. 결과가 없으면 빈 글 (글만 — 화면이 render_notice 로 감쌈)."""
+    now = (a or {}).get("now") or {}
+    if not a or now.get("adr") is None or not a.get("h"):
+        return ""
+    st = a.get("stat") or {}
+    out = (f"<b>등락비율 ADR({a.get('win', 20)}일) {now['adr']:.0f}%</b> "
+           f"({_esc(str(now.get('d', ''))[5:10])} 종가 · 지수 종목 {a.get('n_syms', 0)}개 기준) — "
+           f"{_adr_zone(a)}"
+           + (f" · 지난 {a.get('days', 0)}거래일 범위 {st['min']:.0f}~{st['max']:.0f}%"
+              if st.get("min") is not None and st.get("max") is not None else "") + ".")
+    c = a["h"].get("20") or {}
+    z, al = c.get(now.get("b")) or {}, c.get("all") or {}
+    if brief:                      # 차트 위치 화면 — 상태만 (그 뒤 수익률은 R 카드)
+        return out
+    if z.get("n") and al.get("n"):
+        idx = _BR_INDEX.get(str(a.get("mkt")), str(a.get("mkt") or "시장 지수"))
+        few = " · 표본이 적어 우연일 수 있음" if (z.get("apart") or 0) < BREADTH_FEW else ""
+        out += (f" 지금 같은 구간이던 날 뒤 20거래일 수익률({_esc(idx)})은 평균 <b>{_pct(z.get('avg'))}</b>, "
+                f"아무 날은 {_pct(al.get('avg'))} — 겹치지 않는 창 {z.get('apart', 0)}개{few}")
+    return out + (f" · 자세히는 {where} R 카드" if where else "")
+
+
+def render_adr_card(a: dict | None) -> str:
+    """등락비율 ADR 20일 (12/10, techtest.adr) — 과매도(75% 이하) · 과열(120% 이상) 선이 지난 1년에
+    맞았나. 카드 한 장 (M · T 카드와 같은 틀 — 새 CSS 없음)."""
+    title = '<div class="pp-top"><b>R · 등락비율 ADR (20일)</b>'
+    lead = ('<div class="pp-sub">최근 20거래일의 오른 종목 수 합 ÷ 내린 종목 수 합 × 100 — 흔히 75% 이하를 '
+            '과매도(침체), 120% 이상을 과열로 봅니다. 그 선이 지난 1년에 맞았나</div>')
+    if not a or not isinstance(a, dict) or not a.get("h") or (a.get("now") or {}).get("adr") is None:
+        return (f'<div class="pp-list"><div class="pp-row">{title}</div>{lead}'
+                '<div class="pp-sub">아직 결과가 없습니다 — 다음 수집(06:43 · 15:43)부터 계산</div>'
+                '</div></div>')
+    now, st = a["now"], a.get("stat") or {}
+    lines = [f'<div class="pp-sub">지금({_esc(str(now.get("d", ""))[5:10])} 종가) <b>ADR {now["adr"]:.0f}%</b> — '
+             f'{_adr_zone(a)} · 오늘 오른 종목 {now.get("up", 0)} · 내린 종목 {now.get("dn", 0)}'
+             + (f' · 지난 {a.get("days", 0)}거래일 범위 {st["min"]:.0f}~{st["max"]:.0f}%(가운데 {st["med"]:.0f}%)'
+                if all(st.get(k) is not None for k in ("min", "med", "max")) else "")
+             + f' · 이보다 낮았던 날 {(now.get("below") or 0) * 100:.0f}%</div>']
+    few = False
+    for h in ("20", "60"):
+        c = a["h"].get(h) or {}
+        lo, mid, hi, al = (c.get(k) or {} for k in ("lo", "mid", "hi", "all"))
+        if not al.get("n"):
+            lines.append(f'<div class="pp-sub">{h}거래일 뒤 — 아직 사례 없음</div>')
+            continue
+
+        def part(name, v, bold=False):
+            if not v.get("n"):
+                return f"{name} 사례 없음"
+            val = f'<b>{_pct(v.get("avg"))}</b>' if bold else _pct(v.get("avg"))
+            return f'{name} {val}({v["n"]}일)'
+        lines.append(f'<div class="pp-sub">{h}거래일 뒤 지수 — {part("과매도", lo, True)} · {part("보통", mid)} · '
+                     f'{part("과열", hi, True)} · 아무 날 {_pct(al.get("avg"))}</div>')
+        tail = []
+        for name, v, key in (("과매도", lo, "dlo"), ("과열", hi, "dhi")):
+            if v.get("n"):
+                few = few or (v.get("apart") or 0) < BREADTH_FEW
+                tail.append(f'{name} − 아무 날 <b>{_pp(c.get(key))}</b>(겹치지 않는 창 {v.get("apart", 0)}개)')
+        if tail:
+            lines.append(f'<div class="pp-sub">└ {" · ".join(tail)}</div>')
+    idx = _BR_INDEX.get(str(a.get("mkt")), str(a.get("mkt") or "시장 지수"))
+    note = (f'지수 = {_esc(idx)} 종가 · 기간 {_esc(a.get("from", "—"))} ~ {_esc(a.get("to", "—"))} · '
+            f'{a.get("n_syms", 0)}종목. 오름 · 내림은 지수 구성 종목만 세어, 거래소 전체 종목으로 세는 ADR 과 '
+            "값이 다릅니다. 창이 서로 겹쳐 실제 표본은 '겹치지 않는 창' 수에 가깝습니다"
+            + (f" — {BREADTH_FEW}개 미만인 구간은 우연일 수 있음" if few else "")
+            + ". 1년 남짓 · 한 장세 기준이고 종목 판정 · 순서에는 쓰지 않습니다")
+    return (f'<div class="pp-list"><div class="pp-row">{title}'
+            f'<span class="pp-r flat">지금 {now["adr"]:.0f}%</span></div>{lead}{"".join(lines)}'
             f'<div class="pp-st">{note}</div></div></div>')
 
 
@@ -6680,6 +6771,7 @@ def render_backtest(res: dict, market: str, recent: str = "A", *, keys=None,
         return f'<div class="dash-paper">{"".join(out)}</div>' if out else ""
     out.append(render_timing_card(res.get("timing")))
     out.append(render_breadth_card(res.get("breadth")))
+    out.append(render_adr_card(res.get("adr")))
     for k, label in (("A", "A 기본"), ("S", "S 스토캐스틱 확인"), ("C", "C 펀더멘털 통과만")):
         sig = (res.get("signals") or {}).get(k)
         if sig is None:

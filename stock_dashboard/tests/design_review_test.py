@@ -210,6 +210,38 @@ check("넓은 화면 — 980px 상한 없음 · 3칸 다단 · 카드 안 끊김
       ".dash-brf { max-width: none; }" in _rev and "columns: 3 300px" in _rev
       and "break-inside: avoid" in _rev and "column-count: 1" in _rev)
 
+print("\n=== 12/10 넓은 화면 실험 화면 ===")
+_gh = _h[_h.index('<div class="pp-ghead">'):_h.index('<div class="pp-list pp-pos">')]
+check("모의 매수 — 큰 숫자 · 종목별 평균 · 실험 금액은 왼쪽, 누적 선은 오른쪽 칸",
+      _gh.index('class="pp-gl"') < _gh.index("pp-hero") < _gh.index("종목별 평균") < _gh.index("실험 금액")
+      < _gh.index('class="pp-gr"') < _gh.index("pp-curve-box"))
+check("모의 매수 — 순서는 예전과 같음 (큰 숫자 → 평균 → 금액 → 선 → 종목 카드 → 장부)",
+      _h.index("pp-hero") < _h.index("종목별 평균") < _h.index("실험 금액") < _h.index("pp-curve-box")
+      < _h.index('class="pp-list pp-pos"') < _h.index("가나") and _h.count("<div") == _h.count("</div>"))
+check("곡선이 없어도 묶음 머리 칸은 깨지지 않음", 'class="pp-ghead"' in _h2
+      and _h2.count("<div") == _h2.count("</div>"))
+_bt = {"variants": {"A": {"trades": 3, "open": 1, "avg": 0.02, "win": 0.5, "med": 0.01, "best": 0.1,
+                          "worst": -0.05, "excess": 0.01, "hold": 10, "why": {"손절 -8%": 1},
+                          "recent": [{"d0": "2026-12-01", "d1": "2026-12-05", "n": "가나", "p0": 100,
+                                      "p1": 110, "r": 0.1, "why": "보유 중"}]}},
+       "signals": {"A": [{"n": "가나", "s": "000001"}], "S": [], "C": []}}
+_bth = ui.render_backtest(_bt, "kr")
+_sg = _bth[_bth.index('<div class="pp-sigs">'):]
+check("백테스트 — 변형 카드 목록 pp-var · 오늘 매수 신호 세 줄은 한 칸(pp-sigs)에 A · S · C 순서",
+      'class="pp-list pp-var"' in _bth and _sg.index("A 기본") < _sg.index("S 스토캐스틱") < _sg.index("C 펀더멘털")
+      and _bth.index('class="pp-sigs"') < _bth.index("최근 거래") and _bth.count("<div") == _bth.count("</div>"))
+check("백테스트 — 신호가 하나도 없으면 빈 칸을 만들지 않음",
+      "pp-sigs" not in ui.render_backtest({"variants": _bt["variants"]}, "kr"))
+check("CSS — 칸 폭 기준(컨테이너 쿼리) · 카드 2칸은 min(560px, 100%) · 짧은 줄 다단 360px · 묶음 머리 900px",
+      ".dash-paper { container-type: inline-size; }" in _rev
+      and "minmax(min(560px, 100%), 1fr)" in _rev and "@container (min-width: 740px)" in _rev
+      and "columns: 3 360px" in _rev and "@container (min-width: 900px)" in _rev
+      and ".dash-paper .pp-ghead { display: grid;" in _rev)
+check("CSS — 넓은 화면 규칙은 모두 컨테이너 쿼리 안 (폰 · 좁은 칸에서는 걸리지 않음)",
+      _rev.index("@container (min-width: 740px)") < _rev.index(".dash-paper .pp-lg-list { columns")
+      and _rev.index("@container (min-width: 900px)") < _rev.index(".dash-paper .pp-ghead { display: grid;")
+      and _rev.index("@container (min-width: 900px)") < _rev.index(".dash-paper .pp-sigs { display: grid;"))
+
 print()
 if FAILS:
     print(f"실패 {len(FAILS)}개: {FAILS}")

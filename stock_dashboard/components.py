@@ -6453,8 +6453,12 @@ def render_paper(pf: dict, market: str) -> str:
             head = (f'<div class="pp-h pp-h2">종목별 평균 <b>{_pct(sm["avg"])}</b> · 같은 기간 시장 '
                     f'{_pct(sm["bench"])}' + (f' · 차이 <b>{_pct(exc)}</b>' if exc is not None else "")
                     + " (종목마다 산 날이 달라 위 누적과 다릅니다)</div>")
-        out.append(hero + head + cum + chart + void_note
-                   + f'<div class="pp-list">{"".join(rows)}</div>')
+        # 12/10 넓은 화면 — 큰 숫자 · 요약 줄(왼쪽)과 누적 선(오른쪽)을 한 줄에. 감싸는 div 는
+        # 넓은 칸(.dash-paper 900px 이상)에서만 격자가 되고, 폰에서는 테두리 · 여백 없는 블록이라
+        # 예전과 같은 순서 · 같은 높이. 종목 카드 목록(pp-pos)은 넓으면 2칸.
+        out.append(f'<div class="pp-ghead"><div class="pp-gl">{hero}{head}{cum}</div>'
+                   f'<div class="pp-gr">{chart}</div></div>' + void_note
+                   + f'<div class="pp-list pp-pos">{"".join(rows)}</div>')
     # 12/04(사용자 "모의매수는 진행사항 따로 기록" → "제안대로 진행해줘"): 기록을 둘로 나눔 —
     # 거래 장부(매수 · 매도 전부, 종목 기록 pos 에서 만들어 오래돼도 안 잘림) / 논거 변경점(등이 바뀐
     # 기록 — 타이밍 켜짐 · 꺼짐만 있는 줄은 접어 둠). 전에는 한 목록의 최근 10줄이라 타이밍 줄에 밀렸음
@@ -6766,19 +6770,24 @@ def render_backtest(res: dict, market: str, recent: str = "A", *, keys=None,
             f'<div class="pp-sub">같은 기간 후보 전체 대비 <b>{_pp(v["excess"])}</b> · 평균 보유 '
             f'{v["hold"]}일</div><div class="pp-st">끝난 이유 — {why}</div></div>')
     if rows:
-        out.append(f'<div class="pp-list">{"".join(rows)}</div>')
+        # pp-var — 변형 카드는 모의 매수 종목 카드와 같은 모양이라 넓은 화면에서 같이 2칸 (12/10)
+        out.append(f'<div class="pp-list pp-var">{"".join(rows)}</div>')
     if not extras:
         return f'<div class="dash-paper">{"".join(out)}</div>' if out else ""
     out.append(render_timing_card(res.get("timing")))
     out.append(render_breadth_card(res.get("breadth")))
     out.append(render_adr_card(res.get("adr")))
+    sigs = []
     for k, label in (("A", "A 기본"), ("S", "S 스토캐스틱 확인"), ("C", "C 펀더멘털 통과만")):
         sig = (res.get("signals") or {}).get(k)
         if sig is None:
             continue
         body = (" · ".join(f'<b>{_esc(s["n"])}</b> <span class="pk-code">{_esc(s["s"])}</span>'
                            for s in sig[:12]) if sig else "없음")
-        out.append(f'<div class="pp-h">오늘 매수 신호 · {label} ({len(sig)}) — {body}</div>')
+        sigs.append(f'<div class="pp-h">오늘 매수 신호 · {label} ({len(sig)}) — {body}</div>')
+    if sigs:
+        # 12/10 — 짧은 세 줄을 넓은 화면에서 나란히 (폰은 감싸는 div 만 생기고 그대로)
+        out.append(f'<div class="pp-sigs">{"".join(sigs)}</div>')
     rec = list(reversed((var.get(recent) or {}).get("recent") or []))
     if rec:
         items = "".join(

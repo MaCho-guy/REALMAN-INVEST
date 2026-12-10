@@ -4149,6 +4149,40 @@ def build_review_rules() -> str:
   .dash-brf .bf-flow > .bf-sec:last-child { margin-bottom: 0; }
   @media (max-width: 640px) { .dash-brf .bf-flow { columns: auto; column-count: 1; } }
 
+  /* ══ 12/10 넓은 화면 실험 화면 (사용자 "좋아 그다음은" → 전 화면 PC 빈칸 측정 → "제안대로 진행해줘") ══
+     잰 것(본문 1,420px = 1920 화면): 모의 매수 종목 카드 13장이 한 줄에 한 장 — 글은 왼쪽 570px,
+     카드 안 852px 빔 · 누적 선(최대 560px) 오른쪽 860px 빔 · 거래 장부 줄마다 1,131px 빔 ·
+     백테스트 최근 거래 984px · 오늘 매수 신호 1,184px 빔.
+     기준은 화면(뷰포트)이 아니라 실험 칸(.dash-paper) 자체의 폭 — 컨테이너 쿼리. 사이드바를 접고
+     펴도 같은 칸 폭이면 같은 배치. 칸이 좁으면(폰 · 740px 미만) 아무 규칙도 안 걸려 예전 그대로.
+     B(카드 2칸)는 minmax(min(560px, 100%)) 라 1,126px 미만에서는 원래처럼 한 칸. */
+  .dash-paper { container-type: inline-size; }
+  .dash-paper .pp-list.pp-pos, .dash-paper .pp-list.pp-var {
+    grid-template-columns: repeat(auto-fill, minmax(min(560px, 100%), 1fr)); }
+  @container (min-width: 740px) {
+    /* C 짧은 줄 목록 — 다단(칸 최소 360px · 최대 3칸). 위→아래로 채운 뒤 옆 칸(브리핑과 같음).
+       거래 장부 상자: 위 테두리를 줄마다의 윗선이 대신함 → 각 칸 맨 위 줄 선이 상자 윗변이 되어
+       두 줄로 겹치지 않음(높이는 같음: 상자 윗변 1px 이 첫 줄 윗선 1px 로 옮겨감). */
+    .dash-paper .pp-lg-list { columns: 3 360px; column-gap: 0;
+      column-rule: 1px solid var(--dash-divider); border-top: 0; overflow: hidden; }
+    .dash-paper .pp-lg-row { break-inside: avoid; -webkit-column-break-inside: avoid; }
+    .dash-paper .pp-lg-row:first-child { border-top: 1px solid var(--dash-divider); }
+    .dash-paper .pp-ev ul { columns: 3 360px; column-gap: 28px; }
+    .dash-paper .pp-ev li { break-inside: avoid; -webkit-column-break-inside: avoid; }
+    .dash-paper .pp-ev ul > li:first-child { margin-top: 0; }
+  }
+  @container (min-width: 900px) {
+    /* A 묶음 머리 — 왼쪽 큰 숫자 · 종목별 평균 · 실험 금액, 오른쪽 누적 선(560px 상한 그대로) */
+    .dash-paper .pp-ghead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 16px; align-items: start; margin: 12px 0 10px; }
+    .dash-paper .pp-gl > :first-child { margin-top: 0; }
+    .dash-paper .pp-gr > .pp-curve-box { margin: 0; }
+    /* 오늘 매수 신호 세 줄 — 나란히 */
+    .dash-paper .pp-sigs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 4px 16px; margin: 10px 0 4px; }
+    .dash-paper .pp-sigs > .pp-h { margin: 0; }
+  }
+
   /* ── ⑤ 요약 상태 칩 — 좌우 여백 (전에는 0 이라 '볼 것 있음' 이 테두리에 닿거나 넘침) ── */
   .dash-srow { grid-template-columns: auto 1fr; }
   .dash-srow-chip { padding: 3px 7px; min-width: 48px; }

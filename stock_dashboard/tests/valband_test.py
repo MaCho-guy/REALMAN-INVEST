@@ -541,6 +541,49 @@ with tempfile.TemporaryDirectory() as tmp:
           asked_y == [["BRK-B"]] and bv.get("adj") == 1 and "q0" in bv["pbr"] and lu2["us"]["adj"] == 1
           and lu2["us"]["sh"] == 1 and "adj" not in read(tmp, "funnel_us.json")["watch"][0]["v"], str(lu2["us"]))
 
+# 12/10 (사용자 "3을 해두자"): 깔때기 밖 관심 종목의 주식 수를 이어 둠 — 야후가 막힌 회차에도 줄 유지
+with tempfile.TemporaryDirectory() as tmp:
+    write(tmp, "universe_us.json", {"screens": [summ("BRK.B", "Berkshire", V), summ("O", "Realty", V, d=False)]})
+    write(tmp, "funnel_us.json", {"rows": [{"t": "BRK.B", "f": None, "p": {"cap": 20_000_000_000}, "c": {}}],
+                                  "watch": [{"t": "O", "f": None}]})
+    write(tmp, "chart_us.json", {"rows": [{"ticker": "BRK-B", "price": 200.0}, {"ticker": "O", "price": 200.0}]})
+    mfn = lambda m, ts: ({t: raw_px for t in ts}, {t: "yahoo" for t in ts}, {}, {t: [] for t in ts})  # noqa: E731
+    calls: list = []
+
+    def cap_ok(ts):
+        calls.append(list(ts))
+        return {t: 20_000_000_000.0 for t in ts}
+
+    def cap_blocked(ts):
+        calls.append(list(ts))
+        return {}
+
+    collect.build_valband(tmp, ("us",), monthly_fn=mfn, caps_fn=cap_ok, now=NOW_TS)
+    sh = read(tmp, "valpx.json")["sh"]["us"]
+    check("받은 시가총액은 주식 수로 이어 둠 [주식 수, 받은 시각, 그때 주가] — 깔때기 줄 종목은 안 둠",
+          set(sh) == {"O"} and abs(sh["O"][0] - 1e8) < 1 and sh["O"][2] == 200.0 and calls == [["O"]], str(sh))
+    calls.clear()
+    l2 = collect.build_valband(tmp, ("us",), monthly_fn=mfn, caps_fn=cap_ok, now=NOW_TS + 3 * 86400)
+    w2 = read(tmp, "funnel_us.json")["watch"][0]["v"]
+    check("7일 안이면 다시 묻지 않고 주식 수 × 지금 주가 · 근거 칸에 그 사실",
+          calls == [] and w2["pbr"]["x"] == 2.0 and w2.get("ca") == sh["O"][1]
+          and "받은 주식 수 × 지금 주가" in " ".join(valband.detail(w2, "us"))
+          and l2["us"]["cap_sh"].startswith("주식 수로 셈 1"), str(l2["us"]))
+    write(tmp, "chart_us.json", {"rows": [{"ticker": "BRK-B", "price": 200.0}, {"ticker": "O", "price": 220.0}]})
+    l3 = collect.build_valband(tmp, ("us",), monthly_fn=mfn, caps_fn=cap_blocked, now=NOW_TS + 20 * 86400)
+    w3 = read(tmp, "funnel_us.json")["watch"][0]["v"]
+    check("7일 넘으면 다시 묻고, 막히면(못 받음) 90일 안의 주식 수 × 지금 주가로 줄 유지",
+          calls == [["O"]] and "pbr" in w3 and w3.get("ca") == sh["O"][1] and l3["us"]["watch"] == "1/1", str(w3))
+    calls.clear()
+    l4 = collect.build_valband(tmp, ("us",), monthly_fn=mfn, caps_fn=cap_blocked, now=NOW_TS + 100 * 86400)
+    check("90일 넘은 주식 수는 안 씀 — 막히면 예전처럼 줄 없음",
+          calls == [["O"]] and "v" not in read(tmp, "funnel_us.json")["watch"][0] and l4["us"]["watch"] == "0/1")
+    write(tmp, "chart_us.json", {"rows": [{"ticker": "BRK-B", "price": 200.0}, {"ticker": "O", "price": 50.0}]})
+    check("받은 뒤 주가가 2배 넘게 달라졌으면(분할 의심) 이어 쓰지 않음",
+          valband.cap_from_shares(sh["O"], 50.0, NOW_TS + 86400) is None
+          and valband.cap_from_shares(sh["O"], 210.0, NOW_TS + 86400) == sh["O"][0] * 210.0
+          and valband.cap_from_shares(None, 210.0, NOW_TS) is None)
+
 with tempfile.TemporaryDirectory() as tmp:
     check("깔때기 파일이 없으면 건너뜀 (오류 없음) · valpx.json 은 빈 묶음",
           collect.build_valband(tmp, ("kr", "us"), monthly_fn=monthly_fn, now=NOW_TS)["kr"] == "깔때기 파일 없음"

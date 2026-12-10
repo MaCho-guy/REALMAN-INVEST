@@ -65,6 +65,26 @@ SHARE_STEP = 1.45
 
 # ── 심사 때: 연도별 재무 추리기 ────────────────────────────────────────────────
 
+#: 깔때기 밖 관심 종목의 시가총액 — 받은 주식 수(시가총액 ÷ 그때 주가)를 valpx.json 의 sh 에 두고
+#: 7일 안이면 다시 묻지 않고, 야후가 막힌 회차에는 90일까지 '주식 수 × 지금 주가' 로 이어 씀(12/10)
+SH_FRESH_DAYS = 7
+SH_MAX_DAYS = 90
+
+
+def cap_from_shares(entry, price: float | None, now: float, max_days: float = SH_MAX_DAYS):
+    """이어 둔 [주식 수, 받은 시각, 그때 주가] 로 지금 시가총액. 너무 오래됐거나 그 뒤 주가가 2배
+    넘게 달라졌으면(분할 의심 — NOW_GAP) None."""
+    try:
+        shares, at, p0 = float(entry[0]), float(entry[1]), float(entry[2])
+    except (TypeError, ValueError, IndexError):
+        return None
+    if not price or shares <= 0 or p0 <= 0 or now - at > max_days * 86400:
+        return None
+    if max(price / p0, p0 / price) > NOW_GAP:
+        return None
+    return shares * float(price)
+
+
 def share_rows(facts) -> list:
     """SEC companyfacts → 회계연도별 주식 수 [[회계연도 말, 주식 수, 제출일], …] (12/09 저녁).
 
@@ -452,5 +472,9 @@ def detail(v: dict | None, market: str = "") -> list[str]:
         note += " · 지금 주식 수 기준(한국은 연도별 주식 수를 받는 곳이 없음)"
     if v.get("cut"):
         note += " · 달 사이 종가가 3배 넘게 튄 자리 앞은 버림(분할 미반영 의심)"
+    if v.get("ca"):
+        import datetime as _dt  # noqa: PLC0415
+        when = _dt.datetime.fromtimestamp(float(v["ca"]), _dt.timezone(_dt.timedelta(hours=9)))
+        note += f" · 지금 시가총액 = {when:%m/%d} 에 받은 주식 수 × 지금 주가(이번 회차엔 시가총액을 다시 안 받음)"
     out.append(note)
     return out

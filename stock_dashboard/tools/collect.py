@@ -1068,6 +1068,8 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
     today = _dt.datetime.fromtimestamp(now, _dt.timezone(_dt.timedelta(hours=9))).date()
     prev = _read_prev(out_dir, "valpx.json")
     store = {m: dict(prev.get(m) or {}) for m in ("kr", "us") if isinstance(prev.get(m), dict)}
+    # 12/10 (사용자 승인 "3을 해두자"): 깔때기 밖 관심 종목의 주식 수 [주식 수, 받은 시각, 그때 주가]
+    sh_all = {m: dict(v) for m, v in (prev.get("sh") or {}).items() if isinstance(v, dict)}
     log: dict = {}
     for m in markets:
         fname = f"funnel_{m}.json"
@@ -1093,6 +1095,13 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
                 if mem.get("code") in targets and mem.get("cap") and mem["code"] not in caps:
                     caps[mem["code"]] = float(mem["cap"]) * 1e8
         need_cap = [t for t in targets if t not in caps and t in vin]
+        sh = sh_all.setdefault(m, {})
+        from_sh: dict = {}
+        fresh = [t for t in need_cap
+                 if valband.cap_from_shares(sh.get(t), prices.get(t), now, max_days=valband.SH_FRESH_DAYS)]
+        for t in fresh:                                   # 7일 안에 받은 주식 수 — 다시 묻지 않음
+            caps[t], from_sh[t] = valband.cap_from_shares(sh[t], prices.get(t), now), sh[t][1]
+        need_cap = [t for t in need_cap if t not in fresh]
         if need_cap and m == "us":
             def _caps(ts):
                 from sources import yahoo  # noqa: PLC0415
@@ -1105,7 +1114,18 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
                     if c:
                         out_[t] = c
                 return out_
-            caps.update((caps_fn or _caps)(need_cap[:20]) or {})
+            got_caps = (caps_fn or _caps)(need_cap[:20]) or {}
+            caps.update(got_caps)
+            for t, c_ in got_caps.items():                # 받은 값은 주식 수로 이어 둠
+                if prices.get(t) and c_:
+                    sh[t] = [float(c_) / float(prices[t]), now, float(prices[t])]
+        for t in need_cap:                                # 못 받은 종목 — 90일 안의 주식 수 × 지금 주가
+            if t not in caps and sh.get(t):
+                c_ = valband.cap_from_shares(sh[t], prices.get(t), now)
+                if c_:
+                    caps[t], from_sh[t] = c_, sh[t][1]
+        for t in [t for t in sh if t not in targets]:      # 대상에서 빠진 종목은 지움
+            del sh[t]
         px = store.setdefault(m, {})
         if m == "us":
             # 12/09 저녁: 분할 이력 없이 받아 둔 월봉(sv 표시 없음)은 없는 것으로 보고 다시 받음
@@ -1136,6 +1156,8 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
                                          today, splits=px[t].get("sp"))
                 if got_v:
                     got_v["at"] = px[t].get("at")
+                    if t in from_sh:
+                        got_v["ca"] = from_sh[t]          # 시가총액 = 이어 둔 주식 수 × 지금 주가
                     pos[t] = got_v
         changed = False
         for r in rows + wrows:
@@ -1160,9 +1182,11 @@ def build_valband(out_dir: str, markets=("us", "kr"), *, monthly_fn=None, caps_f
                   "part": sum(1 for v in pos.values() if v.get("adj") == 2),
                   "sh": sum(1 for t in ready if vin[t].get("s")),
                   "sp": sum(1 for t in ready if "sp" in (px.get(t) or {})),
-                  "watch": f"{sum(1 for t in watch if t in pos)}/{len(watch)}"}
+                  "watch": f"{sum(1 for t in watch if t in pos)}/{len(watch)}",
+                  "cap_sh": f"주식 수로 셈 {len(from_sh)} · 둠 {len(sh)}"}
         if errs:
             log[m]["err_eg"] = "; ".join(f"{k}: {str(e)[:60]}" for k, e in list(errs.items())[:2])
+    store["sh"] = {m: v for m, v in sh_all.items() if v}
     size_b = _write_out(out_dir, "valpx.json", universe.dump(store))
     return {"sec": round(time.time() - t0, 1), "bytes": size_b, **log}
 

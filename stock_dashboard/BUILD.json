@@ -76,7 +76,7 @@
  "tools/check_funnel.py": "59384a702d62",
  "tools/check_runner.py": "10c22ce6efae",
  "tools/check_summaries.py": "ec8891cb1f3f",
- "tools/collect.py": "eb4e7539f10a",
+ "tools/collect.py": "80118834e283",
  "tools/diagnose.py": "798245b92ded",
  "tools/discover_hyperliquid.py": "4d0a584bc62f",
  "tools/eps_probe.py": "d0f13dc162b4",
@@ -96,7 +96,7 @@
  "tools/wake_app.py": "379164f38f7b",
  "tools/xref.py": "c638d7aad997",
  "universe.py": "df96102a4a21",
- "valband.py": "3eed838796b0",
+ "valband.py": "a72ca5039167",
  "value.py": "c12f09293ea7",
  "verdict.py": "8264c1e257b4"
 }

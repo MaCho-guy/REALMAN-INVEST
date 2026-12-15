@@ -204,6 +204,22 @@ _w = alerts.run_lines(ok_run, "collect\tRun\t2026-12-09T21:50:00.1Z   ⚠ 크게
 check("⚠ 줄 · 스냅샷 10% 넘게 실패 → 경고 한 줄(첫 줄 보임)",
       _w == ["수집 경고 2줄 — 크게 줄어듦 · 이번 받음 3"], str(_w))
 
+_k = alerts.run_lines(ok_run,
+    "collect\tRun\t2026-12-14T21:49:00.1Z   요약할 새 리포트 3건 (이미 있는 요약 71건)\n"
+    "collect\tRun\t2026-12-14T21:49:01.1Z   ✗ 2026-12-14 하나증권 — ClaudeError: API 오류: authentication_error — invalid x-api-key\n"
+    "collect\tRun\t2026-12-14T21:49:01.2Z   → 키 또는 잔액 문제입니다. 남은 리포트는 보내지 않습니다.\n")
+check("12/15: 요약이 키 오류로 멈추면 수집이 성공이어도 알림 한 줄 (원인 이름만)",
+      _k == ["리포트 AI 요약 중단 — API 키 또는 잔액 확인 (authentication_error) · 새 리포트는 요약 없이 보임"]
+      and all("x-api-key" not in x for x in _k), str(_k))
+_k3 = alerts.run_lines(ok_run, "".join(
+    f"collect\tRun\t2026-12-14T21:49:0{i}.1Z   ✗ 2026-12-14 A — ClaudeError: 빈 응답\n" for i in range(3))
+    + "collect\tRun\t2026-12-14T21:49:09.1Z   → 연달아 3건 실패했습니다. 남은 리포트는 보내지 않습니다.\n")
+check("연속 3건 실패로 멈춰도 알림 (원인 이름을 모르면 괄호 없음)",
+      _k3 == ["리포트 AI 요약 중단 — 연달아 3건 실패 · 새 리포트는 요약 없이 보임"], str(_k3))
+check("요약 한 건만 실패하고 계속 가면 알림 없음",
+      alerts.run_lines(ok_run, "collect\tRun\t2026-12-14T21:49:01.1Z   ✗ 2026-12-14 A — ClaudeError: 빈 응답\n"
+                               "collect\tRun\t2026-12-14T21:49:05.1Z   새 요약 2건 · 저장된 요약 73건 · 실패 1건") == [])
+
 print("\n=== ③ 알림 — 모의 매수 ===")
 PF = {"last": "2026-12-10 06:51",
       "pos": [{"m": "kr", "t": "000990", "n": "DB하이텍"}, {"m": "kr", "t": "102710", "n": "이엔에프"}],

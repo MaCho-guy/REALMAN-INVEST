@@ -82,6 +82,9 @@ def _kst(stamp: str | None) -> dt.datetime | None:
 
 # ── 1. 수집 ───────────────────────────────────────────────────────────────────────
 _SNAP_RE = re.compile(r"실패 (\d+)/(\d+)")
+#: 요약 실패 줄에서 원인 이름만 꺼냄 (키 값 · 응답 본문은 안 옮김 — collect.py 가 이미 가림)
+SUMMARY_ERR_WORDS = ("authentication_error", "permission_error", "credit balance", "billing",
+                     "rate_limit_error", "overloaded_error")
 
 
 def run_lines(run: dict, log_text: str = "") -> list[str]:
@@ -93,8 +96,16 @@ def run_lines(run: dict, log_text: str = "") -> list[str]:
     if concl and concl != "success":
         out.append(f"수집 {CONCLUSION_WORDS.get(concl, concl)} ({when}) — 화면은 지난 회차 데이터")
     warns = []
+    stop, last_err = "", ""
     for line in (log_text or "").splitlines():
         msg = line.split("Z ", 1)[-1].strip() if "Z " in line[:80] else line.strip()
+        # 12/15 (사용자 승인): 리포트 AI 요약이 키 오류로 멈춰도 수집은 '성공' 이라 이틀간 몰랐음
+        #  — collect.py 의 중단 문구(✗ 줄 다음 '→ … 남은 리포트는 보내지 않습니다')를 알림으로
+        if msg.startswith("✗ ") and "Error" in msg:
+            last_err = next((w for w in SUMMARY_ERR_WORDS if w in msg), last_err)
+        if "남은 리포트는 보내지 않습니다" in msg and not stop:
+            stop = ("API 키 또는 잔액 확인" if "키 또는 잔액" in msg
+                    else "연달아 3건 실패" if "연달아" in msg else "중단")
         if "⚠" in msg:
             warns.append(msg)
         m = _SNAP_RE.search(msg) if "스냅샷" in msg else None
@@ -103,6 +114,9 @@ def run_lines(run: dict, log_text: str = "") -> list[str]:
     if warns:
         first = warns[0].replace("⚠", "").strip(" ·:")
         out.append(f"수집 경고 {len(warns)}줄 — {first[:70]}")
+    if stop:
+        out.append(f"리포트 AI 요약 중단 — {stop}" + (f" ({last_err})" if last_err else "")
+                   + " · 새 리포트는 요약 없이 보임")
     return out
 
 

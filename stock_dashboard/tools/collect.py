@@ -659,8 +659,17 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
     reuse = (not force and prev.get("screens") and prev.get("screen_rev") == buffett_kr.KR_REV
              and (time.time() - q_made) < config.FUNNEL_KR_MAX_AGE_HOURS * 3600
              and len(prev["screens"]) >= len(members) // 2)
+    gone_q: list = []
     if reuse:
         screens, errors = list(prev["screens"]), dict(prev.get("errors") or {})
+        # 12/15 (사용자 선택 a): 주간 심사 사이에 오늘 대상 목록에서 빠진 종목은 심사 묶음에서 뺌.
+        # 코스닥 시가총액 상위 150 은 매일 바뀌는데 품질 심사는 최대 6.5일마다라, 목록 밖 종목이
+        # 후보로 남았음(12/08 지엔씨에너지 — 성장형 3위). 모의 매수는 12/03 부터 목록 이탈 = 매도라
+        # 두 규칙이 어긋났음. 빠진 종목은 다음 재심사에서도 어차피 빠짐(재심사는 오늘 목록만 받음).
+        ids = {m["code"] for m in members}
+        gone_q = [r.get("t") for r in screens if r.get("t") not in ids]
+        if gone_q:
+            screens = [r for r in screens if r.get("t") in ids]
     else:
         if screens_fn is None and not os.environ.get("DART_API_KEY"):
             return {"skipped": "DART_API_KEY 가 없습니다 (저장소 Secrets)", "kept": bool(prev)}
@@ -733,6 +742,7 @@ def build_funnel_kr(app, out_dir: str, *, screens_fn=None, caps_fn=None, ohlc_fn
     ok = [r for r in screens if r.get("y") and not r.get("e")]
     verdicts = [c[1] for r in ok for c in r.get("c") or []]
     return {"n": len(ok), "members": len(members), "errors": len(errors), "reused": bool(reuse),
+            "gone_q": gone_q,
             "unknown": verdicts.count("unknown"), "verdicts": len(verdicts),
             "pass7": sum(1 for r in ok if buffett.passes(
                 buffett.from_summary(r), config.DISCOVER_QUALITY_MIN, by_ratio=True)),
@@ -955,7 +965,9 @@ def _build_universe(app, out_dir: str, markets=("us", "kr")) -> dict:
             print(f"  한국 깔때기: 건너뜀 — {k['skipped']}")
         else:
             print(f"  한국 깔때기: 후보 {k['members']} → 재무 받음 {k['n']} (못 받음 {k['errors']}"
-                  f"{' · 지난 판정 재사용' if k['reused'] else ''}) · 판정 불가 "
+                  f"{' · 지난 판정 재사용' if k['reused'] else ''}"
+                  f"{' · 대상 목록 밖 ' + str(len(k['gone_q'])) + ' 뺌 ' + '·'.join(k['gone_q'][:8]) if k.get('gone_q') else ''}"
+                  f") · 판정 불가 "
                   f"{k['unknown']}/{k['verdicts']} · 품질 통과(미달 2개 이하 · 판정 7개 이상) {k['pass_kr']} "
                   f"(예전 판정 중 7/9 {k['pass7']}) · "
                   f"가격 판정 {k['priced']}/{k['todo']} (부담 낮음 {k['light']}) · "

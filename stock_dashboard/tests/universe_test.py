@@ -857,7 +857,26 @@ with tempfile.TemporaryDirectory() as out:
     kr2 = collect.build_funnel_kr(None, out, screens_fn=_kscreens, caps_fn=_kcaps, ohlc_fn=_kohlc)
     check("품질 심사는 하루 한 번 — 새 파일이 있으면 DART 에 다시 묻지 않는다 (가격 · 차트는 다시)",
           kr2["reused"] and kcalls["q"] == 1 and kr2["todo"] == kr1["todo"])
-    kr3 = collect.build_funnel_kr(None, out, screens_fn=_kscreens, caps_fn=_kcaps, ohlc_fn=_kohlc,
+    # 12/15 (사용자 선택 a): 지난 심사를 다시 쓸 때 오늘 대상 목록에서 빠진 종목은 뺀다
+    _up = pathlib.Path(out, "universe_kr.json")
+    _u0 = _up.read_text(encoding="utf-8")
+    _u = universe.parse(_u0)
+    _gone = next(r["t"] for r in kdata["screens"] if r.get("d"))
+    _u["members"] = [m for m in _u["members"] if m["code"] != _gone]
+    _up.write_text(universe.dump(_u), encoding="utf-8")
+    kr2b = collect.build_funnel_kr(None, out, screens_fn=_kscreens, caps_fn=_kcaps, ohlc_fn=_kohlc)
+    _k2b = universe.parse(pathlib.Path(out, "funnel_kr.json").read_text(encoding="utf-8"))
+    check("심사를 다시 쓸 때 오늘 대상 목록 밖 종목은 심사 묶음 · 깔때기 줄에서 빠진다 (DART 다시 안 물음)",
+          kr2b["reused"] and kcalls["q"] == 1 and kr2b["gone_q"] == [_gone]
+          and all(r["t"] != _gone for r in _k2b["screens"]) and all(r["t"] != _gone for r in _k2b["rows"])
+          and len(_k2b["screens"]) == len(kdata["screens"]) - 1
+          and kr2b["todo"] == kr1["todo"] - 1, f"{kr2b.get('gone_q')} / {_gone}")
+    _up.write_text(_u0, encoding="utf-8")
+    kr2c = collect.build_funnel_kr(None, out, screens_fn=_kscreens, caps_fn=_kcaps, ohlc_fn=_kohlc)
+    check("목록이 그대로면 아무것도 빼지 않는다 (다시 들어온 종목은 다음 재심사까지 심사 없음)",
+          kr2c["reused"] and kr2c["gone_q"] == [] and kr2c["todo"] == kr1["todo"] - 1,
+          f"{kr2c.get('gone_q')} / {kr2c['todo']}")
+    kr3 =collect.build_funnel_kr(None, out, screens_fn=_kscreens, caps_fn=_kcaps, ohlc_fn=_kohlc,
                                   force=True)
     check("강제로는 다시 심사한다", not kr3["reused"] and kcalls["q"] == 2)
     _old_key = os.environ.pop("DART_API_KEY", None)

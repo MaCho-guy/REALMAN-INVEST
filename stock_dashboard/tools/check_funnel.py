@@ -100,6 +100,14 @@ def check_kr_extra(d: dict) -> list[str]:
     hits = kr_screen.adaptive_hits(profiles, values, th)
     fk = d["funnel_kr"]
     scr = {s["t"]: buffett.from_summary(s) for s in fk.get("screens") or []}
+    # 12/15: 심사 묶음 ⊆ 오늘 대상 목록 (목록 밖 종목이 후보로 남지 않게 — 수집기가 뺌)
+    ids = {m.get("code") for m in u.get("members") or []}
+    outside = sorted(t for t in scr if t not in ids)
+    print(f"\n[KR 대상 목록] 목록 {len(ids)} · 심사 묶음 {len(scr)} · 목록 밖 심사 줄 {len(outside)}"
+          + (f" ({', '.join(outside[:8])})" if outside else ""))
+    if outside and ids:
+        bad.append(f"대상 목록 밖 종목 {len(outside)}개가 심사 묶음에 남음 — 후보가 될 수 있음 "
+                   "(12/15 고침 전 수집 파일이면 다음 수집 뒤 다시 볼 것)")
     print("\n[KR 거래 스크리너 — 순위 기준]")
     for k, lst in hits.items():
         qn = sum(1 for h in lst if scr.get(h.ticker) is not None

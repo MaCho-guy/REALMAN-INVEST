@@ -522,7 +522,7 @@ def render_dio_chart(trend) -> str:
         )
         parts.append(
             f'<text x="{cx:.1f}" y="{top - 6:.1f}" text-anchor="middle" '
-            f'font-size="11" font-weight="650" fill="{fill}">{value:.0f}</text>'
+            f'font-size="11" font-weight="700" fill="{fill}">{value:.0f}</text>'
         )
         # 분기 라벨은 두 줄로 — '2026 1분기' 가 한 줄이면 옆 라벨과 붙습니다
         head, _, rest = _esc(label).partition(" ")
@@ -2528,7 +2528,7 @@ def render_vix_curve(state, *, width: int = 520, height: int = 128) -> str:
         )
         parts.append(
             f'<text x="{x:.1f}" y="{yy - 9:.1f}" text-anchor="middle" '
-            f'font-size="10.5" font-weight="{650 if is_spot else 500}" '
+            f'font-size="10.5" font-weight="{700 if is_spot else 400}" '
             f'fill="{stroke}">{p.value:,.1f}</text>'
         )
         parts.append(

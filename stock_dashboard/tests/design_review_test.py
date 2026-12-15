@@ -126,7 +126,7 @@ print("\n=== 12/08 3차 — 값 · 이름표 · 경고색 · 줄바꿈 · 숫자
 import re as _re  # noqa: E402
 _rules = theme.build_rules() + theme.build_review_rules()
 check("후보 카드 — 이름표 흐린 회색 500 · 값 검정",
-      ".ic-l { font-weight: 500; color: var(--dash-ink-muted); }" in _rev
+      ".ic-l { font-weight: 400; color: var(--dash-ink-muted); }" in _rev
       and ".ic-note { color: var(--dash-ink); }" in _rev)
 check("모의 매수 금액 줄 · 거래 장부 · 차트 위치 값 · 차트 상태 = 검정",
       ".dash-paper .pp-amt" in _rev and ".cp-v" in _rev and ".hd-chart { color: var(--dash-ink); }" in _rev)
@@ -241,6 +241,35 @@ check("CSS — 넓은 화면 규칙은 모두 컨테이너 쿼리 안 (폰 · �
       _rev.index("@container (min-width: 740px)") < _rev.index(".dash-paper .pp-lg-list { columns")
       and _rev.index("@container (min-width: 900px)") < _rev.index(".dash-paper .pp-ghead { display: grid;")
       and _rev.index("@container (min-width: 900px)") < _rev.index(".dash-paper .pp-sigs { display: grid;"))
+
+print("\n=== 12/15 굵기 3단계 · 누르는 자리 2차 ===")
+import re as _re  # noqa: E402
+
+_allcss = theme.build_css("kr") + theme.build_css("us", stack=False)
+_wts = sorted(set(_re.findall(r"font-weight:\s*(\d{3})", _allcss)))
+check("CSS 굵기 숫자는 400 · 600 · 700 셋만", _wts == ["400", "600", "700"], str(_wts))
+_src = open("components.py", encoding="utf-8").read()
+_svgw = sorted(set(_re.findall(r'font-weight="(\d{3})"', _src)))
+check("그림(SVG) 글자 굵기도 셋 안 · 섹터 지도 이름 700/400",
+      set(_svgw) <= {"400", "600", "700"} and "{700 if is_spot else 400}" in _src
+      and "650" not in "".join(_re.findall(r'font-weight[=:]\s*"?\{?[^;"]*', _src)), str(_svgw))
+check("본문 b · strong 은 700 (굵은 글 안 b 가 'bolder' 로 900 이 되지 않게) · 0 순위(:where)",
+      '[data-testid="stMain"] :where(b, strong) { font-weight: 700; }' in _rev)
+_tap = _rev[_rev.index("12/15 누르는 자리 2차"):_rev.index("⑥ 모의 매수 — 묶음마다")]
+_tap_m = _tap[_tap.index("@media (max-width: 640px)"):]
+check("누르는 자리 2차 — 8종류 모두 폰 규칙 안",
+      all(s in _tap_m for s in (".dash-stocktoc a::after", ".dash-rp .rp-pdf::after",
+                                "details.dash-times > summary", ".fn-errs summary",
+                                "summary.dash-sig-detail", "table.dash-fil td.fl-link a",
+                                "details.dash-newsrule > summary::before",
+                                ".dash-sector a.dash-sector-t")))
+check("누르는 자리 2차 — 테두리 알약 · 칩은 ::after/::before 로(모양 그대로) · 두 줄 자르기는 투명 테두리",
+      "inset: -7px -3px" in _tap_m and "inset: -11px -8px" in _tap_m and "inset: -8px -2px" in _tap_m
+      and "border-top: 10px solid transparent" in _tap_m and "row-gap: 14px" in _tap_m)
+check("누르는 자리 2차 — 여백 넓힌 만큼 음수 바깥 여백 (화면 높이 그대로)",
+      "padding-top: 11px; padding-bottom: 11px; margin-top: -11px; margin-bottom: -11px;" in _tap_m
+      and "padding-top: 10px; padding-bottom: 10px; margin-top: -7px; margin-bottom: -10px;" in _tap_m
+      and "padding: 11px 6px; margin: -11px -6px;" in _tap_m)
 
 print()
 if FAILS:

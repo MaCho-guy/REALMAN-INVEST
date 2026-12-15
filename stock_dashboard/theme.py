@@ -380,7 +380,7 @@ def build_rules() -> str:
   /* 첫 섹션은 위 여백을 줄입니다 — 탭 바로 아래가 비어 보입니다 */
   .dash-section-head:first-child {{ margin-top: var(--sp-2); }}
   .dash-section-title {{
-    font-size: var(--fs-6); font-weight: 750; color: var(--dash-ink);
+    font-size: var(--fs-6); font-weight: 700; color: var(--dash-ink);
     letter-spacing: -0.015em;
     /* 좁은 폭에서 flex 가 제목을 압축해 '요/약' 처럼 글자 단위로
        쪼갰습니다. 제목은 줄이지 않습니다. */
@@ -555,14 +555,14 @@ def build_rules() -> str:
   }}
   .dash-cycle-head {{
     display:flex; align-items:baseline; gap:9px; flex-wrap:wrap;
-    font-size: var(--fs-6); font-weight:650; color:var(--dash-ink); margin-bottom:4px;
+    font-size: var(--fs-6); font-weight:700; color:var(--dash-ink); margin-bottom:4px;
   }}
-  .dash-cycle-sym {{ font-size: var(--fs-3); color:var(--dash-ink-muted); font-weight:500; }}
+  .dash-cycle-sym {{ font-size: var(--fs-3); color:var(--dash-ink-muted); font-weight:400; }}
   .dash-cycle-basis {{
-    margin-left:auto; font-size: var(--fs-3); color:var(--dash-ink-muted); font-weight:500;
+    margin-left:auto; font-size: var(--fs-3); color:var(--dash-ink-muted); font-weight:400;
   }}
   .dash-cycle-sub {{
-    font-size: var(--fs-4); font-weight:650; color:var(--dash-ink-2);
+    font-size: var(--fs-4); font-weight:700; color:var(--dash-ink-2);
     margin:18px 0 2px; padding-top:12px; border-top:1px solid var(--dash-divider);
   }}
   .dash-cycle .kpi {{ display:flex; gap:22px; flex-wrap:wrap; margin:10px 0 4px; }}
@@ -586,7 +586,7 @@ def build_rules() -> str:
     font-family:{FONT_STACK};
   }}
   .dash-sig-chip {{
-    font-size: var(--fs-3); font-weight:650; padding:4px 11px; border-radius: var(--r-pill);
+    font-size: var(--fs-3); font-weight:700; padding:4px 11px; border-radius: var(--r-pill);
     border:1px solid currentColor;
   }}
   .dash-sig-chip.now  {{ color:var(--dash-alert); }}
@@ -596,7 +596,7 @@ def build_rules() -> str:
   /* 시장 공시 — 묶음별 색. 상승·하락 색(빨강·파랑)과 겹치지 않게
      경고만 진한 적색, 나머지는 채도를 낮춘 서로 다른 색상(hue)으로. */
   .dash-fk {{
-    display:inline-block; font-size: var(--fs-2); font-weight:650;
+    display:inline-block; font-size: var(--fs-2); font-weight:700;
     padding:2px 8px; border-radius: var(--r-pill); white-space:nowrap;
     color:var(--fk-ink); background:var(--fk-bg); font-family:{FONT_STACK};
   }}
@@ -624,7 +624,7 @@ def build_rules() -> str:
   .dash-fc.dim {{ opacity:.45; }}
   .dash-fc-head {{
     display:flex; justify-content:space-between; align-items:baseline;
-    font-size: var(--fs-3); color:var(--fk-ink); font-weight:650;
+    font-size: var(--fs-3); color:var(--fk-ink); font-weight:700;
   }}
   .dash-fc-head b {{ font-size: var(--fs-5); font-variant-numeric: tabular-nums; }}
   .dash-fc-sub {{
@@ -648,7 +648,7 @@ def build_rules() -> str:
   /* 수급 · 배당 · 실적 표 — 숫자 칸 아래 작은 보조 줄 */
   table.dash-flowt td .sub, table.dash-divt td .sub, table.dash-est td .sub {{
     display:block; font-size: var(--fs-2); color:var(--dash-ink-muted);
-    font-weight:500; margin-top:2px;
+    font-weight:400; margin-top:2px;
   }}
   table.dash-flowt td.up b, table.dash-flowt span.up, table.dash-est span.up,
   table.dash-flowt .sub.up {{ color:var(--dash-up); }}
@@ -679,7 +679,7 @@ def build_rules() -> str:
   .es-q.up {{ border-color: color-mix(in srgb, var(--dash-up) 45%, transparent); }}
   .es-q.down {{ border-color: color-mix(in srgb, var(--dash-down) 45%, transparent); }}
   table.dash-est a.dash-inline-link {{ display:block; font-size: var(--fs-2); margin-top:3px; }}
-  .cal-k.dividend {{ color:#1b6b45; font-weight:650; }}
+  .cal-k.dividend {{ color:#1b6b45; font-weight:700; }}
   .dash-fg ul {{ margin:6px 0 0 0; padding-left:18px; }}
   .dash-fg li {{ font-size: var(--fs-3); color:var(--dash-ink-2); line-height:1.55;
                  margin:2px 0; }}
@@ -711,7 +711,7 @@ def build_rules() -> str:
     display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:5px;
   }}
   .dash-sig-icon {{ font-size: var(--fs-5); }}
-  .dash-sig-name {{ font-size: var(--fs-5); font-weight:650; color:var(--dash-ink); }}
+  .dash-sig-name {{ font-size: var(--fs-5); font-weight:700; color:var(--dash-ink); }}
   .dash-sig-sym  {{ font-size: var(--fs-2); color:var(--dash-ink-muted); }}
   .dash-sig-sev  {{
     margin-left:auto; font-size: var(--fs-2); font-weight:700;
@@ -736,7 +736,7 @@ def build_rules() -> str:
     border-top: 1px solid var(--dash-border);
   }}
   .dash-news-head {{
-    font-size: var(--fs-1); font-weight:650; color:var(--dash-ink-muted);
+    font-size: var(--fs-1); font-weight:700; color:var(--dash-ink-muted);
     letter-spacing:.02em; margin-bottom:var(--sp-2);
   }}
   .dash-news ul {{ margin:0; padding-left:16px; }}
@@ -777,7 +777,7 @@ def build_rules() -> str:
     font-family: {FONT_STACK};
   }}
   .dash-analysis-name {{
-    font-size: var(--fs-6); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-6); font-weight: 700; color: var(--dash-ink);
     margin-right: 10px;
   }}
   .dash-analysis-meta {{ font-size: var(--fs-3); color: var(--dash-ink-muted); }}
@@ -797,7 +797,7 @@ def build_rules() -> str:
     padding: 18px 20px; font-family: {FONT_STACK};
   }}
   .dash-missing-title {{
-    font-size: var(--fs-5); font-weight: 650; color: var(--dash-ink); margin-bottom: 8px;
+    font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink); margin-bottom: 8px;
   }}
   .dash-missing-body {{
     font-size: var(--fs-4); line-height: 1.6; color: var(--dash-ink-2);
@@ -846,7 +846,7 @@ def build_rules() -> str:
   /* 행이 적으면 max-height 에 닿지 않아 스크롤바가 생기지 않습니다 —
      별도 클래스가 필요 없습니다. */
   .dash-th-sym {{
-    font-size: var(--fs-1); font-weight: 500; color: var(--dash-ink-muted);
+    font-size: var(--fs-1); font-weight: 400; color: var(--dash-ink-muted);
   }}
   table.dash-table {{
     width: 100%; border-collapse: collapse;
@@ -869,7 +869,7 @@ def build_rules() -> str:
      (전에는 --dash-page 를 깔아 그 칸만 회색으로 떠 보였습니다). */
   table.dash-table th:first-child,
   table.dash-table td:first-child {{
-    text-align: left; color: var(--dash-ink); font-weight: 650;
+    text-align: left; color: var(--dash-ink); font-weight: 700;
     position: sticky; left: 0;
     background: var(--dash-surface);
   }}
@@ -901,11 +901,11 @@ def build_rules() -> str:
   }}
   .dash-macro.hit {{ border-color: var(--dash-alert); }}
   .dash-macro-name {{
-    font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink);
     display: flex; align-items: baseline; gap: 6px;
   }}
   .dash-macro-id {{
-    font-size: var(--fs-1); color: var(--dash-ink-muted); font-weight: 500;
+    font-size: var(--fs-1); color: var(--dash-ink-muted); font-weight: 400;
     margin-left: auto; letter-spacing: .02em;
   }}
   .dash-macro-value {{
@@ -959,7 +959,7 @@ def build_rules() -> str:
   }}
   .dash-verdict-band.attention {{ border-left-color: var(--dash-alert); }}
   .dash-verdict-band .vb-main {{
-    font-size: var(--fs-6); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-6); font-weight: 700; color: var(--dash-ink);
     line-height: 1.45;
   }}
   .dash-verdict-band .vb-sub {{
@@ -973,7 +973,7 @@ def build_rules() -> str:
   }}
   .dash-srow.alert {{ border-color: var(--dash-alert); }}
   .dash-srow-chip {{
-    font-size: var(--fs-1); font-weight: 650; text-align: center;
+    font-size: var(--fs-1); font-weight: 700; text-align: center;
     padding: 3px 0; border-radius: var(--r-inner); white-space: nowrap;
     border: 1px solid var(--dash-border); color: var(--dash-ink-muted);
   }}
@@ -1058,10 +1058,10 @@ def build_rules() -> str:
   .dash-vix.inverted {{ border-color: var(--dash-alert); }}
   .dash-vix-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }}
   .dash-vix-spot {{
-    font-size: var(--fs-9); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-9); font-weight: 700; color: var(--dash-ink);
     font-variant-numeric: tabular-nums; line-height: 1;
   }}
-  .dash-vix-struct {{ font-size: var(--fs-5); font-weight: 650; color: var(--dash-ink); }}
+  .dash-vix-struct {{ font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink); }}
   .dash-vix-struct.inverted {{ color: var(--dash-alert); }}
   .dash-vix-pct {{
     font-size: var(--fs-2); color: var(--dash-ink-muted); margin-left: auto;
@@ -1081,7 +1081,7 @@ def build_rules() -> str:
   }}
   .dash-fg-top {{ display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }}
   .dash-fg-score {{
-    font-size: var(--fs-9); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-9); font-weight: 700; color: var(--dash-ink);
     font-variant-numeric: tabular-nums; line-height: 1;
   }}
   .dash-fg-band {{ font-size: var(--fs-5); font-weight: 600; color: var(--dash-ink); }}
@@ -1157,14 +1157,14 @@ def build_rules() -> str:
     margin-bottom: 9px;
   }}
   .dash-pair-name {{
-    font-size: var(--fs-5); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink);
   }}
   .dash-pair-tag {{
     font-size: var(--fs-1); color: var(--dash-ink-muted);
     border: 1px solid var(--dash-border); border-radius: var(--r-chip); padding: 1px 5px;
   }}
   .dash-pair-prem {{
-    margin-left: auto; font-size: var(--fs-6); font-weight: 650;
+    margin-left: auto; font-size: var(--fs-6); font-weight: 700;
     font-variant-numeric: tabular-nums;
   }}
   .dash-pair-note {{
@@ -1195,7 +1195,7 @@ def build_rules() -> str:
   .dash-verdict.q2 {{ border-left-color: var(--dash-up); }}
   .dash-verdict.q3 {{ border-left-color: var(--dash-down); }}
   .dash-verdict-pos {{
-    font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink);
     margin-bottom: 5px;
   }}
   .dash-verdict-line {{
@@ -1242,11 +1242,11 @@ def build_rules() -> str:
   }}
   .dash-screen-name {{ font-size: var(--fs-3); color: var(--dash-ink-muted); }}
   .dash-screen-score {{
-    margin-left: auto; font-size: var(--fs-4); font-weight: 650;
+    margin-left: auto; font-size: var(--fs-4); font-weight: 700;
     font-variant-numeric: tabular-nums; color: var(--dash-ink-2);
   }}
   .dash-screen-score .unk {{
-    font-size: var(--fs-2); font-weight: 500; color: var(--dash-ink-muted);
+    font-size: var(--fs-2); font-weight: 400; color: var(--dash-ink-muted);
   }}
   .dash-screen-checks {{ margin-top: 9px; display: grid; gap: 5px; }}
   .dash-check {{
@@ -1305,7 +1305,7 @@ def build_rules() -> str:
     align-items: baseline; padding: 5px 0;
   }}
   .dash-brief-topic {{
-    font-size: var(--fs-1); font-weight: 650; color: var(--dash-ink-muted);
+    font-size: var(--fs-1); font-weight: 700; color: var(--dash-ink-muted);
     text-align: right;
   }}
   .dash-brief-text {{
@@ -1314,7 +1314,7 @@ def build_rules() -> str:
   .dash-brief-line.warm .dash-brief-text {{ color: var(--dash-ink); }}
   .dash-brief-line.hot .dash-brief-topic {{ color: var(--dash-alert); }}
   .dash-brief-line.hot .dash-brief-text {{
-    color: var(--dash-ink); font-weight: 550;
+    color: var(--dash-ink); font-weight: 600;
   }}
   @media (max-width: 640px) {{
     .dash-brief-line {{ grid-template-columns: 1fr; gap: 1px; }}
@@ -1376,7 +1376,7 @@ def build_rules() -> str:
   .dash-prelim-date {{
     color: var(--dash-ink-muted); font-variant-numeric: tabular-nums;
   }}
-  .dash-prelim-corp {{ color: var(--dash-ink); font-weight: 650; }}
+  .dash-prelim-corp {{ color: var(--dash-ink); font-weight: 700; }}
   .dash-prelim-nm {{ color: var(--dash-ink-2); line-height: 1.4; }}
   .dash-prelim-age {{
     color: var(--dash-ink-muted); font-size: var(--fs-2); white-space: nowrap;
@@ -1422,7 +1422,7 @@ def build_rules() -> str:
   /* 제목 옆 배지 — 지금 어느 시장인지 항상 보이게 */
   .dash-market-badge {{
     display: inline-block; margin-left: 10px;
-    font-size: var(--fs-4); font-weight: 750;
+    font-size: var(--fs-4); font-weight: 700;
     color: #ffffff; background: var(--dash-accent);
     padding: 3px 11px; border-radius: var(--r-pill);
     vertical-align: middle; letter-spacing: -0.01em;
@@ -1463,7 +1463,7 @@ def build_rules() -> str:
     align-self: flex-start;
   }}
   .dash-navhead {{
-    font-size: var(--fs-2); font-weight: 750; letter-spacing: .04em;
+    font-size: var(--fs-2); font-weight: 700; letter-spacing: .04em;
     color: var(--dash-ink-2);
     margin: var(--sp-3) 0 var(--sp-2); padding-left: 6px;
     display: flex; align-items: center; gap: 6px;
@@ -1478,9 +1478,9 @@ def build_rules() -> str:
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--grp-mid, var(--dash-raised)); color: var(--dash-ink);
     border-radius: var(--r-pill); padding: 3px 12px;
-    font-size: var(--fs-3); font-weight: 650; margin: 0 0 var(--sp-2);
+    font-size: var(--fs-3); font-weight: 700; margin: 0 0 var(--sp-2);
   }}
-  .dash-crumb span {{ font-weight: 500; color: var(--dash-ink-2); }}
+  .dash-crumb span {{ font-weight: 400; color: var(--dash-ink-2); }}
   .dash-navhead:first-child {{ margin-top: 0; }}
   /* 화면을 바꾸는 중 표시 (11/13 17:56) — 탭을 누르면 곧바로 맨 위에 얇은 띠가 지나갑니다.
      스트림릿이 실행 중에 .stApp 에 data-test-script-state="running" 을 붙임 */
@@ -1528,7 +1528,7 @@ def build_rules() -> str:
   }}
   div[data-testid="stColumn"]:has(.dash-navmark) button[kind="primary"],
   div[data-testid="column"]:has(.dash-navmark) button[kind="primary"] {{
-    font-weight: 750 !important;
+    font-weight: 700 !important;
   }}
   div[data-testid="stColumn"]:has(.dash-navmark) button p,
   div[data-testid="column"]:has(.dash-navmark) button p {{
@@ -1595,10 +1595,10 @@ def build_rules() -> str:
   .ms-cell.up {{ --ms-tone: var(--dash-up); }}
   .ms-cell.down {{ --ms-tone: var(--dash-down); }}
   .ms-cell > * {{ position: relative; }}
-  .ms-label {{ font-size: var(--fs-2); font-weight: 650; color: var(--dash-ink-2);
+  .ms-label {{ font-size: var(--fs-2); font-weight: 700; color: var(--dash-ink-2);
               max-width: 100%;
               white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-  .ms-val {{ font-size: var(--fs-7); font-weight: 800; color: var(--dash-ink);
+  .ms-val {{ font-size: var(--fs-7); font-weight: 700; color: var(--dash-ink);
             font-variant-numeric: tabular-nums; letter-spacing: -0.025em;
             line-height: 1.2; white-space: nowrap; }}
   .ms-chg {{ font-size: var(--fs-2); font-weight: 700;
@@ -1648,7 +1648,7 @@ def build_rules() -> str:
   .hg-cell {{ font-size: var(--fs-2); font-weight: 600; text-align: center;
              color: var(--dash-ink); padding: 6px 0; border-radius: var(--r-chip);
              font-variant-numeric: tabular-nums; }}
-  .hg-cell.strong {{ font-weight: 750; }}
+  .hg-cell.strong {{ font-weight: 700; }}
   .hg-cell.na {{ color: var(--dash-ink-muted); background: var(--dash-raised); }}
   .hg-bench {{ padding-bottom: 5px; margin-bottom: 6px;
               border-bottom: 1px dashed var(--dash-divider); }}
@@ -1662,18 +1662,18 @@ def build_rules() -> str:
              border-left: 4px solid var(--grp-line, var(--dash-accent));
              border-radius: var(--r-card); padding: 16px 18px 14px; margin-bottom: 10px; }}
   .bf-meta {{ font-size: var(--fs-2); color: var(--dash-ink-2); margin-bottom: 4px; }}
-  .bf-hero h2 {{ font-size: var(--fs-7); font-weight: 780; letter-spacing: -0.02em;
+  .bf-hero h2 {{ font-size: var(--fs-7); font-weight: 700; letter-spacing: -0.02em;
                 line-height: 1.3; margin: 0 0 8px; padding: 0; color: var(--dash-ink); }}
   .bf-lead {{ font-size: var(--fs-5); line-height: 1.65; margin: 0; max-width: 46em;
              word-break: keep-all; overflow-wrap: anywhere; }}
-  .bf-stale {{ margin-top: 8px; font-size: var(--fs-3); font-weight: 650;
+  .bf-stale {{ margin-top: 8px; font-size: var(--fs-3); font-weight: 700;
               color: var(--dash-badge-error); }}
   .bf-grid {{ display: grid; gap: 10px; margin-bottom: 10px;
              grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }}
   .bf-sec {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
             border-radius: var(--r-card); padding: 14px 16px 12px; min-width: 0; }}
   .bf-sec.bf-wide {{ grid-column: 1 / -1; }}
-  .bf-sec h3 {{ font-size: var(--fs-3); font-weight: 750; letter-spacing: .02em;
+  .bf-sec h3 {{ font-size: var(--fs-3); font-weight: 700; letter-spacing: .02em;
                color: var(--dash-ink-2); margin: 0 0 8px; padding: 0 0 7px;
                border-bottom: 2px solid var(--grp-mid, var(--dash-divider)); }}
   .bf-kv {{ display: flex; flex-wrap: wrap; align-items: baseline;
@@ -1700,11 +1700,11 @@ def build_rules() -> str:
   .bf-list li::before {{ content: ""; position: absolute; left: 2px; top: 1.05em;
                         width: 6px; height: 6px; border-radius: var(--r-pill);
                         background: var(--grp-line, var(--dash-accent)); }}
-  .bf-when {{ display: inline-block; font-weight: 750; font-variant-numeric: tabular-nums;
+  .bf-when {{ display: inline-block; font-weight: 700; font-variant-numeric: tabular-nums;
              background: var(--grp-tint, var(--dash-raised)); border-radius: var(--r-chip);
              padding: 0 7px; margin-right: 8px; }}
   .bf-grid-more {{ grid-template-columns: 1fr; }}
-  .bf-more h4 {{ font-size: var(--fs-4); font-weight: 750; margin: 14px 0 6px; padding: 0;
+  .bf-more h4 {{ font-size: var(--fs-4); font-weight: 700; margin: 14px 0 6px; padding: 0;
                 color: var(--dash-ink); }}
   .bf-more h4:first-child {{ margin-top: 0; }}
   .bf-more p, .bf-more li {{ font-size: var(--fs-4); line-height: 1.65; max-width: 46em;
@@ -1713,7 +1713,7 @@ def build_rules() -> str:
   .bf-more ul, .bf-more ol {{ margin: 0 0 8px; padding-left: 1.3em; }}
   .bf-more li {{ margin: 0 0 7px; }}
   .bf-src {{ margin: 10px 0 0; font-size: var(--fs-3); color: var(--dash-ink-2); }}
-  .bf-src summary {{ cursor: pointer; font-weight: 650; padding: 6px 0; }}
+  .bf-src summary {{ cursor: pointer; font-weight: 700; padding: 6px 0; }}
   .bf-src ol {{ margin: 4px 0 0; padding-left: 1.6em; columns: 2 220px; }}
   .bf-src li {{ margin: 0 0 4px; break-inside: avoid; }}
   .bf-foot {{ margin-top: 10px; font-size: var(--fs-2); color: var(--dash-ink-muted); }}
@@ -1755,14 +1755,14 @@ def build_rules() -> str:
   .sf-chip em {{ font-style: normal; color: var(--dash-ink-2);
                 font-variant-numeric: tabular-nums; }}
   .sf-chip i {{ font-style: normal; font-size: var(--fs-1); color: var(--dash-accent);
-               font-weight: 650; }}
+               font-weight: 700; }}
   .sf-none {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
   .sf-flat {{ margin-top: 7px; font-size: var(--fs-2); color: var(--dash-ink-muted);
              display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }}
   .sf-flat b {{ color: var(--dash-ink-2); }}
   .sf-foot, .sf-unk {{ margin-top: 7px; font-size: var(--fs-1); color: var(--dash-ink-muted);
                       line-height: 1.5; }}
-  .sf-foot i {{ font-style: normal; color: var(--dash-accent); font-weight: 650; }}
+  .sf-foot i {{ font-style: normal; color: var(--dash-accent); font-weight: 700; }}
   @media (min-width: 761px) {{
     .sf-map {{ grid-template-columns: 1fr 1fr;
               grid-template-areas: "recover lead" "lag fade"; }}
@@ -1776,7 +1776,7 @@ def build_rules() -> str:
   .dash-sgrid .dash-srow {{ margin-bottom: 0; }}
   .dash-sgrid .dash-srow.quiet, .dash-sgrid .dash-srow.unknown {{ background: transparent; }}
   .dash-sgrid .dash-srow.quiet .dash-srow-head {{ color: var(--dash-ink-2);
-                                               font-weight: 550; }}
+                                               font-weight: 600; }}
   .dash-sgrid .dash-srow.alert {{ border-left: 3px solid var(--dash-alert); }}
   .dash-sgrid .dash-srow.watch {{ border-left: 3px solid var(--dash-accent); }}
   @media (max-width: 760px) {{
@@ -1799,7 +1799,7 @@ def build_rules() -> str:
   .dash-sbars .sb-bar.up {{ background: var(--dash-up); }}
   .dash-sbars .sb-bar.down {{ background: var(--dash-down); }}
   .dash-sbars .sb-bar.flat {{ background: var(--dash-ink-muted); }}
-  .dash-sbars .sb-val {{ font-size: var(--fs-3); font-weight: 650; text-align: right;
+  .dash-sbars .sb-val {{ font-size: var(--fs-3); font-weight: 700; text-align: right;
             font-variant-numeric: tabular-nums; }}
   .dash-sbars .sb-val.up {{ color: var(--dash-up); }}
   .dash-sbars .sb-val.down {{ color: var(--dash-down); }}
@@ -1822,7 +1822,7 @@ def build_rules() -> str:
   .dash-htable .ht-rank {{ text-align: center; color: var(--dash-ink-muted); width: 32px; }}
 
   /* ── 보유 종목 표 ─────────────────────────────────────────────────── */
-  .dash-hold td.hd-name {{ text-align: left; font-weight: 650; }}
+  .dash-hold td.hd-name {{ text-align: left; font-weight: 700; }}
   .dash-hold td.hd-name a {{ color: var(--dash-ink); text-decoration: none; }}
   .dash-hold td.hd-name a:hover {{ text-decoration: underline; }}
   .dash-hold td.hd-name span {{ color: var(--dash-ink-muted); font-weight: 400;
@@ -1834,7 +1834,7 @@ def build_rules() -> str:
   .dash-hold td.down, .dash-hold .hd-ext .down {{ color: var(--dash-down); }}
   .dash-hold .hd-ext {{ display: block; font-size: var(--fs-1); color: var(--dash-ink-muted); }}
   .dash-hold td.hd-sigs {{ text-align: right; }}
-  .hd-sig {{ display: inline-block; font-size: var(--fs-1); font-weight: 650;
+  .hd-sig {{ display: inline-block; font-size: var(--fs-1); font-weight: 700;
             padding: 2px 8px; border-radius: var(--r-pill); margin-left: 4px;
             border: 1px solid var(--dash-border); color: var(--dash-ink-muted); }}
   .hd-sig.now {{ border-color: var(--dash-alert); color: var(--dash-alert); }}
@@ -1844,20 +1844,20 @@ def build_rules() -> str:
      색으로 좋고 나쁨을 말하지 않습니다 — ①② 테두리만, ③ 남색, ④ '지금' 색.
      내 종목 표의 '지금 · 이번 주' 칩과 같은 위계입니다. */
   .hd-cyc {{ display: block; margin-top: 3px; line-height: 1.6; }}
-  .hd-cyc b {{ display: inline-block; font-size: var(--fs-1); font-weight: 650;
+  .hd-cyc b {{ display: inline-block; font-size: var(--fs-1); font-weight: 700;
               padding: 0 6px; margin: 0 4px 2px 0; border-radius: var(--r-chip);
               border: 1px solid var(--dash-border); color: var(--dash-ink-2);
               white-space: nowrap; }}
   .hd-cyc b.cyc-chip.p3 {{ border-color: var(--dash-accent); color: var(--dash-accent); }}
   .hd-cyc b.cyc-chip.p4 {{ border-color: var(--dash-alert); color: var(--dash-alert); }}
   .hd-cyc b.cyc-via, .hd-cyc b.cyc-stale {{ border-style: dashed; color: var(--dash-ink-muted);
-                                          font-weight: 500; }}
+                                          font-weight: 400; }}
 
   .dash-phase {{ background: var(--dash-surface); border: 1px solid var(--dash-border);
                 border-radius: var(--r-card); padding: var(--sp-3); margin: var(--sp-2) 0 var(--sp-3); }}
   .dash-phase.err {{ font-size: var(--fs-3); color: var(--dash-ink-2); }}
   .dash-phase .ph-head {{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }}
-  .dash-phase .ph-title {{ font-size: var(--fs-6); font-weight: 750; color: var(--dash-ink); }}
+  .dash-phase .ph-title {{ font-size: var(--fs-6); font-weight: 700; color: var(--dash-ink); }}
   .dash-phase .ph-status {{ font-size: var(--fs-2); font-weight: 700; padding: 1px 9px;
                            border-radius: var(--r-pill); border: 1px solid var(--dash-border);
                            color: var(--dash-ink-2); }}
@@ -1877,8 +1877,8 @@ def build_rules() -> str:
   .dash-phase .ph-track.p3 {{ border-color: var(--dash-accent); }}
   .dash-phase .ph-track.p4 {{ border-color: var(--dash-alert); }}
   .dash-phase .ph-tname {{ font-size: var(--fs-2); color: var(--dash-ink-muted); font-weight: 600; }}
-  .dash-phase .ph-tphase {{ font-size: var(--fs-7); font-weight: 750; color: var(--dash-ink); line-height: 1.3; }}
-  .dash-phase .ph-tphase span {{ font-size: var(--fs-4); font-weight: 650; margin-left: 2px; }}
+  .dash-phase .ph-tphase {{ font-size: var(--fs-7); font-weight: 700; color: var(--dash-ink); line-height: 1.3; }}
+  .dash-phase .ph-tphase span {{ font-size: var(--fs-4); font-weight: 700; margin-left: 2px; }}
   .dash-phase .ph-track.p3 .ph-tphase {{ color: var(--dash-accent); }}
   .dash-phase .ph-track.p4 .ph-tphase {{ color: var(--dash-alert); }}
   .dash-phase .ph-mark {{ display: inline-block; margin-left: 6px; font-size: var(--fs-1);
@@ -1893,7 +1893,7 @@ def build_rules() -> str:
                           padding: 0 6px; margin-right: 6px; border-radius: var(--r-chip);
                           border: 1px solid var(--dash-border); color: var(--dash-ink-muted); }}
   .dash-phase .ph-when {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
-  .dash-phase .ph-old {{ font-size: var(--fs-2); font-weight: 650; color: var(--dash-alert); }}
+  .dash-phase .ph-old {{ font-size: var(--fs-2); font-weight: 700; color: var(--dash-alert); }}
   .dash-phase .ph-foot {{ margin-top: var(--sp-2); font-size: var(--fs-1); color: var(--dash-ink-muted); }}
 
   .dash-phase-cl table {{ width: 100%; border-collapse: collapse; font-size: var(--fs-3); }}
@@ -1906,9 +1906,9 @@ def build_rules() -> str:
   .dash-phase-cl tr.diff td {{ background: color-mix(in srgb, var(--dash-alert) 7%, transparent); }}
   .dash-phase-cl .cl-sub {{ font-size: var(--fs-2); color: var(--dash-ink-muted); margin-top: 2px; }}
   .dash-phase-cl .cl-diff {{ font-size: var(--fs-1); font-weight: 700; color: var(--dash-alert); margin-top: 2px; }}
-  .dash-phase-cl .cl-st {{ white-space: nowrap; font-weight: 650; color: var(--dash-ink-2); }}
+  .dash-phase-cl .cl-st {{ white-space: nowrap; font-weight: 700; color: var(--dash-ink-2); }}
   .dash-phase-cl .cl-st.lit {{ color: var(--dash-accent); }}
-  .dash-phase-cl .cl-st.unknown {{ color: var(--dash-ink-muted); font-weight: 500; }}
+  .dash-phase-cl .cl-st.unknown {{ color: var(--dash-ink-muted); font-weight: 400; }}
   .dash-phase-cl .cl-na {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
   .dash-phase-cl .cl-rule {{ margin-top: var(--sp-2); font-size: var(--fs-2); color: var(--dash-ink-muted); }}
   .dash-phase-cl .cl-up-t {{ margin-top: var(--sp-3); font-size: var(--fs-2); font-weight: 700;
@@ -1920,7 +1920,7 @@ def build_rules() -> str:
   .dash-phase-cl .cl-ev.old {{ color: var(--dash-ink-muted); font-style: italic; }}
   .dash-phase-cl .cl-str {{ margin-left: 4px; letter-spacing: 1px; color: var(--dash-accent);
                             white-space: nowrap; font-style: normal; }}
-  .dash-phase .ph-lit em {{ font-style: normal; color: var(--dash-ink-muted); font-weight: 500; }}
+  .dash-phase .ph-lit em {{ font-style: normal; color: var(--dash-ink-muted); font-weight: 400; }}
   .dash-phase .ph-inv {{ margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--dash-divider);
                          font-size: var(--fs-1); color: var(--dash-ink-2); line-height: 1.35; }}
   .dash-phase .ph-inv span {{ font-weight: 700; color: var(--dash-ink-muted); margin-right: 2px; }}
@@ -1944,23 +1944,23 @@ def build_rules() -> str:
   .dash-bt .cl-sub, .dash-capex .cl-sub, .dash-trackinv .cl-sub {{
       font-size: var(--fs-1); color: var(--dash-ink-muted); margin-top: 1px; }}
   .dash-capex .cl-na, .dash-trackinv .cl-na {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
-  .dash-phase-hist td.chg {{ font-weight: 800; color: var(--dash-accent); }}
-  .dash-phase-hist td.hi-d {{ white-space: nowrap; color: var(--dash-ink-2); font-weight: 650; }}
+  .dash-phase-hist td.chg {{ font-weight: 700; color: var(--dash-accent); }}
+  .dash-phase-hist td.hi-d {{ white-space: nowrap; color: var(--dash-ink-2); font-weight: 700; }}
   .dash-phase-hist tr.hi-note td {{ font-size: var(--fs-1); color: var(--dash-ink-muted);
       border-bottom: 1px solid var(--dash-divider); padding-top: 0; }}
-  .dash-phase-hist .hi-st {{ white-space: nowrap; font-size: var(--fs-2); font-weight: 650; }}
+  .dash-phase-hist .hi-st {{ white-space: nowrap; font-size: var(--fs-2); font-weight: 700; }}
   .dash-phase-hist .hi-st.watch {{ color: var(--dash-accent); }}
   .dash-phase-hist .hi-st.rejudge {{ color: var(--dash-alert); }}
   .dash-bt td.bt-r {{ min-width: 150px; }}
   .dash-bt tr.cur td {{ background: color-mix(in srgb, var(--dash-accent) 6%, transparent); }}
   .dash-bt .bt-pk span {{ display: inline-block; min-width: 18px; font-variant-numeric: tabular-nums; }}
-  .dash-bt .bt-pk span.lead {{ color: var(--dash-accent); font-weight: 750; }}
-  .dash-bt .bt-pk span.lag {{ color: var(--dash-alert); font-weight: 650; }}
+  .dash-bt .bt-pk span.lead {{ color: var(--dash-accent); font-weight: 700; }}
+  .dash-bt .bt-pk span.lag {{ color: var(--dash-alert); font-weight: 700; }}
   .dash-phase-hist td {{ white-space: nowrap; }}
   .dash-phase-hist tr.hi-note td {{ white-space: normal; }}
   .dash-bt td, .dash-capex td {{ white-space: nowrap; }}
   .dash-bt td.bt-r {{ white-space: normal; }}
-  .dash-capex td.cx-n, .dash-trackinv td.cx-n {{ font-weight: 650; white-space: nowrap; }}
+  .dash-capex td.cx-n, .dash-trackinv td.cx-n {{ font-weight: 700; white-space: nowrap; }}
   .dash-capex tr.cx-tot td {{ border-top: 1px solid var(--dash-border); }}
   .dash-capex tr.cx-yoy td {{ font-size: var(--fs-2); }}
   .dash-capex td.up {{ color: var(--dash-up); }}
@@ -1969,7 +1969,7 @@ def build_rules() -> str:
   .dash-customs .bt-head {{ font-size: var(--fs-3); font-weight: 700; color: var(--dash-ink); margin-bottom: 4px; }}
   .dash-customs .cl-rule {{ margin-top: var(--sp-2); font-size: var(--fs-2); color: var(--dash-ink-muted); line-height: 1.5; }}
   .dash-customs .cl-sub {{ font-size: var(--fs-1); color: var(--dash-ink-muted); margin-top: 1px; }}
-  .dash-customs td.cx-n {{ font-weight: 650; white-space: nowrap; }}
+  .dash-customs td.cx-n {{ font-weight: 700; white-space: nowrap; }}
   .dash-customs td.up {{ color: var(--dash-up); }}
   .dash-customs td.dn {{ color: var(--dash-down); }}
   .dash-customs .ti-t {{ font-size: var(--fs-3); font-weight: 700; margin: var(--sp-2) 0 2px; }}
@@ -1991,9 +1991,9 @@ def build_rules() -> str:
   .cc-cell {{ background: var(--dash-surface); border: 1px solid var(--dash-border);
              border-radius: var(--r-inner); padding: 10px 12px; min-width: 0; }}
   .cc-name {{ font-size: var(--fs-3); font-weight: 700; color: var(--dash-ink); }}
-  .cc-n {{ font-size: var(--fs-7); font-weight: 750; color: var(--dash-ink);
+  .cc-n {{ font-size: var(--fs-7); font-weight: 700; color: var(--dash-ink);
           font-variant-numeric: tabular-nums; line-height: 1.2; }}
-  .cc-n span {{ font-size: var(--fs-2); font-weight: 500; color: var(--dash-ink-muted);
+  .cc-n span {{ font-size: var(--fs-2); font-weight: 400; color: var(--dash-ink-muted);
                margin-left: 4px; }}
   .cc-bar {{ height: 4px; background: var(--dash-raised); border-radius: var(--r-chip);
             margin: 4px 0 6px; overflow: hidden; }}
@@ -2025,7 +2025,7 @@ def build_rules() -> str:
              border-top: 3px solid var(--grp-line, var(--dash-accent));
              border-radius: var(--r-card); padding: 12px 14px 12px; min-width: 0; }}
   .pk-top {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }}
-  .pk-top b {{ font-size: var(--fs-5); font-weight: 780; letter-spacing: -0.01em; }}
+  .pk-top b {{ font-size: var(--fs-5); font-weight: 700; letter-spacing: -0.01em; }}
   .pk-n {{ color: var(--dash-ink-muted); font-size: var(--fs-2); font-weight: 700; }}
   .pk-code {{ color: var(--dash-ink-muted); font-size: var(--fs-2); }}
   .pk-tag {{ font-size: var(--fs-1); font-weight: 700; color: var(--dash-ink);
@@ -2033,9 +2033,9 @@ def build_rules() -> str:
             padding: 1px 8px; }}
   .pk-price {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
               margin: 6px 0 8px; }}
-  .pk-px {{ font-size: var(--fs-6); font-weight: 750; font-variant-numeric: tabular-nums;
+  .pk-px {{ font-size: var(--fs-6); font-weight: 700; font-variant-numeric: tabular-nums;
            letter-spacing: -0.02em; }}
-  .pk-gap {{ font-size: var(--fs-3); font-weight: 650; font-variant-numeric: tabular-nums; }}
+  .pk-gap {{ font-size: var(--fs-3); font-weight: 700; font-variant-numeric: tabular-nums; }}
   .pk-gap.up {{ color: var(--dash-up); }} .pk-gap.down {{ color: var(--dash-down); }}
   .pk-gap.flat {{ color: var(--dash-ink-muted); }}
   .pk-chips {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }}
@@ -2044,17 +2044,17 @@ def build_rules() -> str:
   .pk-chart svg {{ display: block; width: 100%; height: 44px; order: 2; }}
   .pk-chart span {{ order: 1; align-self: flex-end; font-size: var(--fs-1);
                    color: var(--dash-ink-muted); line-height: 1.3; margin-bottom: 2px; }}
-  .pk-chip {{ font-size: var(--fs-2); font-weight: 650; border-radius: var(--r-pill);
+  .pk-chip {{ font-size: var(--fs-2); font-weight: 700; border-radius: var(--r-pill);
              padding: 3px 10px; white-space: nowrap; color: var(--dash-ink);
              background: var(--dash-raised); }}
-  .pk-chip small {{ font-weight: 500; opacity: .8; font-size: inherit; }}
+  .pk-chip small {{ font-weight: 400; opacity: .8; font-size: inherit; }}
   .pk-chip.good {{ background: var(--grp-mid, var(--dash-raised)); }}
   .pk-chip.mid {{ background: var(--grp-tint, var(--dash-raised)); }}
   .pk-chip.plain {{ background: transparent; border: 1px solid var(--dash-divider);
                    color: var(--dash-ink-2); }}
   /* 통합 후보 — 등 네 개 (2026-11-13). 초록 = 충족 · 노랑 = 보통 · 빨강 = 주의 · 빈칸 = 없음.
      색만으로 뜻을 싣지 않게 등 옆에 낱말(충족 · 보통 · 주의)을 같이 적습니다. */
-  .ic-score {{ margin-left: auto; font-size: var(--fs-2); font-weight: 750; white-space: nowrap;
+  .ic-score {{ margin-left: auto; font-size: var(--fs-2); font-weight: 700; white-space: nowrap;
               padding: 2px 10px; border-radius: var(--r-pill);
               background: var(--grp-mid, var(--dash-raised)); color: var(--dash-ink); }}
   .ic-lamps {{ display: grid; gap: 4px; margin: 6px 0 10px; }}
@@ -2080,7 +2080,7 @@ def build_rules() -> str:
   /* 품질 깔때기 카드 (11/17) — 후보 카드와 같은 틀. 오른쪽 위 = 후보 관문 결과,
      아래 = 기준 9개 칩(통과는 옅게, ✗ · ? 는 표시를 붙여 눈에 띄게) */
   .fn-st.out {{ background: transparent; border: 1px solid var(--dash-divider);
-               color: var(--dash-ink-2); font-weight: 650; white-space: normal; text-align: right; }}
+               color: var(--dash-ink-2); font-weight: 700; white-space: normal; text-align: right; }}
   .pk-tag.fn-sect {{ background: transparent; border: 1px solid var(--dash-divider);
                     color: var(--dash-ink-2); font-weight: 600; }}
   .fn-card .ic-lamps {{ margin-bottom: 8px; }}
@@ -2117,7 +2117,7 @@ def build_rules() -> str:
                         border-radius: var(--r-card); padding: 8px 12px; }}
   .dash-paper .pp-row.sold {{ opacity: .75; }}
   .dash-paper .pp-top {{ display: flex; gap: 6px; align-items: baseline; }}
-  .dash-paper .pp-r {{ margin-left: auto; font-weight: 750; font-variant-numeric: tabular-nums; }}
+  .dash-paper .pp-r {{ margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }}
   .dash-paper .pp-r.up {{ color: var(--dash-up); }} .dash-paper .pp-r.down {{ color: var(--dash-down); }}
   .dash-paper .pp-sub {{ font-size: var(--fs-2); color: var(--dash-ink-2); margin-top: 2px;
                         font-variant-numeric: tabular-nums; }}
@@ -2191,28 +2191,28 @@ def build_rules() -> str:
   .hc-n {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }}
   .hc-dots {{ display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 4px;
              font-size: var(--fs-2); }}
-  .hc-d {{ display: inline-flex; align-items: center; gap: 5px; font-weight: 650; }}
-  .hc-d em {{ font-style: normal; font-weight: 500; color: var(--dash-ink-2); font-size: var(--fs-1); }}
+  .hc-d {{ display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }}
+  .hc-d em {{ font-style: normal; font-weight: 400; color: var(--dash-ink-2); font-size: var(--fs-1); }}
   .hc-d i {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block;
             border: 1.5px solid var(--dash-ink-muted); }}
   .hc-d.g i {{ background: #5b8c6a; border-color: #5b8c6a; }}
   .hc-d.y i {{ background: #c9a650; border-color: #c9a650; }}
   .hc-d.r i {{ border: 2.5px solid #9a5a4a; }}
-  .hc-f {{ margin-top: 4px; font-size: var(--fs-2); font-weight: 650; color: var(--dash-ink); }}
+  .hc-f {{ margin-top: 4px; font-size: var(--fs-2); font-weight: 700; color: var(--dash-ink); }}
   .hc-v {{ margin-top: 3px; font-size: var(--fs-1); color: var(--dash-ink-muted);
            font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }}
   /* 근거 탭 체크리스트 (11/13) — 9개 기준 줄(.dash-check)과 이름이 겹쳐 둘 다 깨졌던 것 고침 */
   .dash-cklist {{ background: var(--dash-surface); border: 1px solid var(--dash-divider);
                 border-radius: var(--r-card); padding: 12px 14px 4px; margin: 6px 0 12px; }}
-  .dash-cklist .ck-h {{ font-size: var(--fs-5); font-weight: 750; color: var(--dash-ink); }}
+  .dash-cklist .ck-h {{ font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink); }}
   .dash-cklist .ck-s {{ font-size: var(--fs-2); color: var(--dash-ink-muted); margin-top: 2px; }}
   .dash-cklist ul {{ list-style: none; margin: 8px 0 0; padding: 0; }}
   .dash-cklist li.ck {{ padding: 9px 0; border-top: 1px solid var(--dash-divider); margin: 0; }}
   .dash-cklist .ck-top {{ display: flex; align-items: baseline; gap: 8px; }}
   .dash-cklist .ck-m {{ flex: 0 0 1.2em; text-align: center; font-size: var(--fs-3); }}
-  .dash-cklist .ck-l {{ flex: 1 1 auto; min-width: 0; font-size: var(--fs-3); font-weight: 650;
+  .dash-cklist .ck-l {{ flex: 1 1 auto; min-width: 0; font-size: var(--fs-3); font-weight: 700;
                        color: var(--dash-ink); }}
-  .dash-cklist .ck-w {{ flex: 0 0 auto; font-size: var(--fs-1); font-weight: 650;
+  .dash-cklist .ck-w {{ flex: 0 0 auto; font-size: var(--fs-1); font-weight: 700;
                        padding: 1px 7px; border-radius: var(--r-pill); border: 1px solid currentColor; }}
   .dash-cklist .ck-t {{ margin: 3px 0 0 calc(1.2em + 8px); font-size: var(--fs-2);
                        color: var(--dash-ink-2); line-height: 1.5; overflow-wrap: anywhere; }}
@@ -2244,14 +2244,14 @@ def build_rules() -> str:
   .pk-gt .dot {{ position: absolute; top: 50%; width: 12px; height: 12px;
                 margin: -6px 0 0 -6px; border-radius: var(--r-pill);
                 background: var(--dash-ink); border: 2px solid var(--dash-surface); }}
-  .pk-gv {{ font-size: var(--fs-2); font-weight: 650; text-align: right;
+  .pk-gv {{ font-size: var(--fs-2); font-weight: 700; text-align: right;
            font-variant-numeric: tabular-nums; }}
   .pk-legend {{ font-size: var(--fs-2); color: var(--dash-ink-muted); margin: 2px 0 var(--sp-2); }}
   .dash-ctable .ct-mark {{ display: inline-block; width: 1.1em;
                           color: var(--dash-ink-muted); font-weight: 400; }}
   .dash-ctable td.ct-yes {{
     background: color-mix(in srgb, var(--dash-accent) 9%, var(--dash-surface));
-    font-weight: 650; }}
+    font-weight: 700; }}
   .dash-ctable td.ct-yes .ct-mark {{ color: var(--dash-accent); }}
   .dash-ctable td.ct-no {{ color: var(--dash-ink-2); }}
   .dash-ctable td.ct-na {{ color: var(--dash-ink-muted); }}
@@ -2276,7 +2276,7 @@ def build_rules() -> str:
   .dash-cloud-wrap {{ position: relative; }}
   .dash-cloud-wrap .cl-lab {{ position: absolute; right: 6px;
     transform: translateY(-50%); font-size: var(--fs-1); color: var(--dash-ink);
-    font-weight: 650; font-variant-numeric: tabular-nums;
+    font-weight: 700; font-variant-numeric: tabular-nums;
     background: var(--dash-surface); padding: 0 3px; }}
   .cd-legend {{ display: flex; gap: 14px; flex-wrap: wrap; font-size: var(--fs-1);
                color: var(--dash-ink-muted); margin: 5px 0 var(--sp-2); }}
@@ -2313,7 +2313,7 @@ def build_rules() -> str:
   .tl-row:first-child {{ border-top: none; }}
   .tl-row.now {{ border-left-color: var(--dash-alert); }}
   .tl-row .dash-sig-chip {{ justify-self: start; white-space: nowrap; }}
-  .tl-title {{ font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
+  .tl-title {{ font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink);
               line-height: 1.4; }}
   .tl-detail {{ font-size: var(--fs-2); color: var(--dash-ink-2); margin-top: 1px; }}
   .tl-tag {{ font-size: var(--fs-1); color: var(--dash-ink-muted); white-space: nowrap;
@@ -2331,7 +2331,7 @@ def build_rules() -> str:
     font-size: var(--fs-3); color: var(--dash-ink); white-space: normal; }}
   .dash-mt tr.mt-group td span {{ color: var(--dash-ink-muted); font-size: var(--fs-2);
                                  margin-left: 8px; }}
-  .dash-mt td.mt-name b {{ font-weight: 650; }}
+  .dash-mt td.mt-name b {{ font-weight: 700; }}
   .dash-mt td.mt-name span {{ display: block; font-size: var(--fs-1);
                              color: var(--dash-ink-muted); }}
   .dash-mt td.mt-val {{ font-size: var(--fs-5); font-weight: 700; }}
@@ -2340,13 +2340,13 @@ def build_rules() -> str:
   .dash-mt td.mt-obs {{ color: var(--dash-ink-2); font-size: var(--fs-2); }}
   .dash-mt td.mt-obs span {{ display: block; color: var(--dash-ink-muted);
                             font-size: var(--fs-1); }}
-  .dash-mt td.mt-obs span.late {{ color: var(--dash-badge-error); font-weight: 650; }}
+  .dash-mt td.mt-obs span.late {{ color: var(--dash-badge-error); font-weight: 700; }}
   .dash-mt td.mt-obs span.fr {{ color: var(--dash-ink-muted); }}
   /* 반도체 리포트 — 묶음 요약 + 리포트 카드 */
   .dash-digest {{ background: var(--dash-surface); border: 1px solid var(--dash-border);
     border-left: 3px solid var(--dash-accent); border-radius: var(--r-card);
     padding: 11px 14px; margin: 4px 0 10px; }}
-  .dash-digest .dg-head {{ font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink); }}
+  .dash-digest .dg-head {{ font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink); }}
   .dash-digest .dg-line {{ font-size: var(--fs-3); color: var(--dash-ink-2); margin-top: 5px; }}
   .dash-digest .dg-words {{ display: flex; flex-wrap: wrap; gap: 5px 6px;
     align-items: center; margin-top: 8px; }}
@@ -2432,7 +2432,7 @@ def build_rules() -> str:
     color: var(--dash-ink-muted); max-width: 14em; overflow: hidden; text-overflow: ellipsis; }}
   table.dash-sctable .sc-sub {{ display: block; font-size: var(--fs-1); font-weight: 400;
     color: var(--dash-ink-muted); white-space: nowrap; }}
-  table.dash-sctable .sc-rk {{ font-style: normal; font-weight: 500; color: var(--dash-ink-muted);
+  table.dash-sctable .sc-rk {{ font-style: normal; font-weight: 400; color: var(--dash-ink-muted);
     font-variant-numeric: tabular-nums; margin-right: 6px; }}
   table.dash-sctable td.sc-x {{ text-align: left; white-space: nowrap;
     font-variant-numeric: tabular-nums; }}
@@ -2475,7 +2475,7 @@ def build_rules() -> str:
   .dash-more-body {{ padding: 2px 0 6px; }}
   .dash-verdict-tkr {{ font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink);
     margin-bottom: 2px; }}
-  .dash-verdict-tkr span {{ font-size: var(--fs-2); font-weight: 500;
+  .dash-verdict-tkr span {{ font-size: var(--fs-2); font-weight: 400;
     color: var(--dash-ink-muted); margin-left: 7px; }}
   /* 판단 카드 맨 위 — 품질 · 가격 판정과 근거 */
   .dash-vhead {{ display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline;
@@ -2484,7 +2484,7 @@ def build_rules() -> str:
     padding: 0 9px; font-size: var(--fs-2); font-weight: 600; color: var(--dash-ink);
     background: var(--dash-surface); white-space: nowrap; }}
   .dash-vhead .vc.p-light {{ border-color: var(--dash-accent); color: var(--dash-accent); }}
-  .dash-vhead .vc.p-na {{ color: var(--dash-ink-muted); font-weight: 500; }}
+  .dash-vhead .vc.p-na {{ color: var(--dash-ink-muted); font-weight: 400; }}
   .dash-vhead .vc.ve.e-up {{ border-color: var(--dash-up); color: var(--dash-up); }}
   .dash-vhead .vc.ve.e-down {{ border-color: var(--dash-down); color: var(--dash-down); }}
   .dash-vhead .vr {{ flex-basis: 100%; font-size: var(--fs-3); color: var(--dash-ink);
@@ -2517,7 +2517,7 @@ def build_rules() -> str:
   .dash-ctable .ct-sd.mixed, .dash-cpos .ct-sd.mixed {{ border-style: dashed; font-weight: 600;
     color: var(--dash-ink-2); }}
   .dash-ctable .ct-sd.none, .dash-cpos .ct-sd.none {{ border: 0; color: var(--dash-ink-muted); font-weight: 400; }}
-  .dash-ctable .ct-sd i, .dash-cpos .ct-sd i {{ font-style: normal; font-weight: 500; margin-left: 4px;
+  .dash-ctable .ct-sd i, .dash-cpos .ct-sd i {{ font-style: normal; font-weight: 400; margin-left: 4px;
     font-size: var(--fs-1); opacity: .8; }}
   /* 기준표 — 이름 · 통과 조건(숫자) · 출처 */
   .dash-criteria {{ background: var(--dash-surface); border: 1px solid var(--dash-border);
@@ -2527,7 +2527,7 @@ def build_rules() -> str:
     line-height: 1.5; margin: 3px 0 7px; max-width: 92ch; }}
   .dash-criteria table.cr-table {{ width: 100%; border-collapse: collapse;
     font-size: var(--fs-3); font-variant-numeric: tabular-nums; }}
-  .dash-criteria .cr-table th {{ text-align: left; font-size: var(--fs-1); font-weight: 650;
+  .dash-criteria .cr-table th {{ text-align: left; font-size: var(--fs-1); font-weight: 700;
     color: var(--dash-ink-muted); padding: 2px 8px 3px 0;
     border-bottom: 1px solid var(--dash-border); }}
   .dash-criteria .cr-table td {{ padding: 4px 8px 4px 0; vertical-align: top;
@@ -2561,10 +2561,10 @@ def build_rules() -> str:
     border-radius: var(--r-card); padding: 10px 13px; }}
   .dash-rp .rp-who {{ font-size: var(--fs-2); color: var(--dash-ink-muted);
     font-variant-numeric: tabular-nums; }}
-  .dash-rp .rp-pdf {{ margin-left: 6px; font-size: var(--fs-1); font-weight: 650;
+  .dash-rp .rp-pdf {{ margin-left: 6px; font-size: var(--fs-1); font-weight: 700;
     color: var(--dash-accent); text-decoration: none;
     border: 1px solid var(--dash-accent); border-radius: var(--r-chip); padding: 0 5px; }}
-  .dash-rp .rp-title {{ font-size: var(--fs-4); font-weight: 650; line-height: 1.4;
+  .dash-rp .rp-title {{ font-size: var(--fs-4); font-weight: 700; line-height: 1.4;
     margin-top: 3px; }}
   .dash-rp .rp-body {{ font-size: var(--fs-3); color: var(--dash-ink-2); line-height: 1.55;
     margin-top: 5px; }}
@@ -2587,14 +2587,14 @@ def build_rules() -> str:
   .dash-times {{ display: flex; flex-wrap: wrap; align-items: baseline;
     gap: 3px 12px; margin: 0 0 10px; font-size: var(--fs-1);
     color: var(--dash-ink-muted); font-variant-numeric: tabular-nums; }}
-  .dash-times b {{ color: var(--dash-ink-2); font-weight: 650; }}
+  .dash-times b {{ color: var(--dash-ink-2); font-weight: 700; }}
   .dash-times span {{ white-space: nowrap; }}
   .dash-times span.old {{ color: var(--dash-ink-2); font-weight: 600; }}
   .dash-times span.old i {{ font-style: normal; font-weight: 400; }}
   .dash-mt td.mt-val i.mt-live {{ display: block; font-style: normal;
     font-size: var(--fs-2); font-weight: 600; color: var(--dash-accent); }}
   .dash-mt tr.mt-hit td:first-child {{ box-shadow: inset 3px 0 0 var(--dash-accent); }}
-  .mt-flag, .mt-unv {{ font-style: normal; font-size: var(--fs-1); font-weight: 650;
+  .mt-flag, .mt-unv {{ font-style: normal; font-size: var(--fs-1); font-weight: 700;
     margin-left: 7px; padding: 1px 7px; border-radius: var(--r-pill);
     border: 1px solid var(--dash-accent); color: var(--dash-accent); }}
   .mt-unv {{ border-color: var(--dash-border); color: var(--dash-ink-muted); }}
@@ -2615,16 +2615,16 @@ def build_rules() -> str:
              margin-bottom: var(--sp-2); }}
   .db-head b {{ font-size: var(--fs-5); color: var(--dash-ink); }}
   .db-head span {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
-  .db-head .db-live {{ color: var(--dash-accent); font-weight: 650; }}
+  .db-head .db-live {{ color: var(--dash-accent); font-weight: 700; }}
   .db-cells {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
               gap: 0; border: 1px solid var(--dash-divider); border-radius: var(--r-inner);
               margin-bottom: var(--sp-2); overflow: hidden; }}
   .db-cell {{ padding: 8px 12px; border-left: 1px solid var(--dash-divider); }}
   .db-cell:first-child {{ border-left: none; }}
   .db-l {{ font-size: var(--fs-1); color: var(--dash-ink-muted); }}
-  .db-v {{ font-size: var(--fs-5); font-weight: 750; color: var(--dash-ink);
+  .db-v {{ font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink);
           font-variant-numeric: tabular-nums; }}
-  .db-c {{ font-size: var(--fs-3); font-weight: 650; font-variant-numeric: tabular-nums; }}
+  .db-c {{ font-size: var(--fs-3); font-weight: 700; font-variant-numeric: tabular-nums; }}
   .db-c.up {{ color: var(--dash-up); }} .db-c.down {{ color: var(--dash-down); }}
   .db-c.flat {{ color: var(--dash-ink-muted); }}
   .db-line {{ display: grid; grid-template-columns: 78px 1fr; gap: 10px;
@@ -2666,7 +2666,7 @@ def build_rules() -> str:
   .pf-kpi {{ background: var(--dash-surface); border: 1px solid var(--dash-border);
             border-radius: var(--r-inner); padding: 10px 14px; }}
   .pf-l {{ font-size: var(--fs-2); color: var(--dash-ink-muted); }}
-  .pf-v {{ font-size: var(--fs-7); font-weight: 750; color: var(--dash-ink);
+  .pf-v {{ font-size: var(--fs-7); font-weight: 700; color: var(--dash-ink);
           font-variant-numeric: tabular-nums; }}
   .pf-s {{ font-size: var(--fs-2); color: var(--dash-ink-2); font-variant-numeric: tabular-nums; }}
   .pf-v.up, .pf-s.up, .pf-sub.up {{ color: var(--dash-up); }}
@@ -2693,7 +2693,7 @@ def build_rules() -> str:
   .cal-row {{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px;
              padding: 2px 0; font-size: var(--fs-3); }}
   .cal-row.cal-other {{ opacity: .55; }}
-  .cal-row.cal-imp .cal-t, .cal-c.cal-imp .cal-t {{ font-weight: 750; }}
+  .cal-row.cal-imp .cal-t, .cal-c.cal-imp .cal-t {{ font-weight: 700; }}
   .cal-t {{ color: var(--dash-ink); }}
   .cal-t i {{ font-style: normal; font-size: var(--fs-1); color: var(--dash-ink-muted);
              border: 1px solid var(--dash-border); border-radius: var(--r-chip);
@@ -2711,7 +2711,7 @@ def build_rules() -> str:
            align-items: baseline; padding: 5px 0; font-size: var(--fs-3);
            border-top: 1px solid var(--dash-divider); }}
   .cal-c:first-child {{ border-top: none; }}
-  .cal-d {{ font-weight: 750; color: var(--dash-accent); font-variant-numeric: tabular-nums; }}
+  .cal-d {{ font-weight: 700; color: var(--dash-accent); font-variant-numeric: tabular-nums; }}
   @media (max-width: 640px) {{
     .cal-c {{ grid-template-columns: 48px 40px 1fr; }}
     .cal-c .cal-n {{ grid-column: 3; }}
@@ -2728,7 +2728,7 @@ def build_rules() -> str:
     background: var(--dash-surface); border: 1px solid var(--dash-border);
     border-radius: var(--r-inner); padding: 8px 10px;
   }}
-  .fn-n {{ font-size: var(--fs-7); font-weight: 750; line-height: 1.1;
+  .fn-n {{ font-size: var(--fs-7); font-weight: 700; line-height: 1.1;
           font-variant-numeric: tabular-nums; color: var(--dash-ink); }}
   .fn-l {{ font-size: var(--fs-2); color: var(--dash-ink-2); margin-top: 2px; }}
   .fn-note {{ font-size: var(--fs-1); color: var(--dash-ink-muted); margin-top: 4px; }}
@@ -2750,7 +2750,7 @@ def build_rules() -> str:
     padding-bottom: var(--sp-2); margin: var(--sp-5) 0 var(--sp-2);
   }}
   .dash-scr-title {{
-    font-size: var(--fs-6); font-weight: 750; color: var(--dash-ink);
+    font-size: var(--fs-6); font-weight: 700; color: var(--dash-ink);
     flex: 0 0 auto; white-space: nowrap;
   }}
   .dash-scr-rule {{
@@ -2775,7 +2775,7 @@ def build_rules() -> str:
     margin-bottom: 2px; white-space: nowrap;
   }}
   .dash-hit-value {{
-    font-size: var(--fs-5); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink);
     font-variant-numeric: tabular-nums;
   }}
   .dash-hit-why {{ padding: var(--sp-3) 0 0; }}
@@ -2817,7 +2817,7 @@ def build_rules() -> str:
   }}
   .dash-skill-row:last-child {{ border-bottom: none; }}
   .dash-skill-name {{
-    font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink);
     display: flex; flex-direction: column; gap: 2px; min-width: 150px;
   }}
   .dash-skill-desc {{
@@ -2859,7 +2859,7 @@ def build_rules() -> str:
     background: var(--dash-surface); padding: 10px 12px;
   }}
   .dash-tri-title {{
-    font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink); line-height: 1.45;
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink); line-height: 1.45;
   }}
   .dash-tri-meta {{ font-size: var(--fs-1); color: var(--dash-ink-muted); margin-top: 3px; }}
   .dash-tri-tags {{ display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }}
@@ -2919,7 +2919,7 @@ def build_rules() -> str:
   .dash-sector-t {{
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     overflow: hidden; color: var(--dash-ink); text-decoration: none;
-    font-size: var(--fs-3); font-weight: 550; line-height: 1.4;
+    font-size: var(--fs-3); font-weight: 600; line-height: 1.4;
   }}
   /* 스트림릿의 '.st-emotion-cache-… a' (밑줄 · 링크색)보다 앞서야 해서 한 단계 더 구체적으로
      (11/16 실제 앱에서 밑줄이 남아 있던 것) */
@@ -2935,7 +2935,7 @@ def build_rules() -> str:
   }}
   /* 변화량은 본값보다 작게 — 같은 크기면 뭐가 현재값인지 안 보입니다 */
   .dash-exp-value .dash-exp-delta {{
-    font-size: var(--fs-4); font-weight: 650; margin-left: 8px;
+    font-size: var(--fs-4); font-weight: 700; margin-left: 8px;
     color: var(--dash-ink-2);
   }}
 
@@ -2956,7 +2956,7 @@ def build_rules() -> str:
     font-weight: 700; color: var(--dash-ink); display: block;
   }}
   table.dash-heat .heat-code {{
-    font-size: var(--fs-1); color: var(--dash-ink-muted); font-weight: 500;
+    font-size: var(--fs-1); color: var(--dash-ink-muted); font-weight: 400;
   }}
   table.dash-heat .heat-bad {{
     display: inline-block; margin-left: 4px;
@@ -3041,7 +3041,7 @@ def build_rules() -> str:
     font-variant-numeric: tabular-nums;
   }}
   .dash-exp-yoy {{
-    font-size: var(--fs-5); font-weight: 650; color: var(--dash-ink-2);
+    font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink-2);
     font-variant-numeric: tabular-nums;
   }}
   .dash-exp-yoy.up {{ color: var(--dash-up); }}
@@ -3064,7 +3064,7 @@ def build_rules() -> str:
   .dash-ext-row {{
     display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap;
   }}
-  .dash-ext-link {{ font-size: var(--fs-4); font-weight: 650; white-space: nowrap; }}
+  .dash-ext-link {{ font-size: var(--fs-4); font-weight: 700; white-space: nowrap; }}
   .dash-ext-note {{
     font-size: var(--fs-2); color: var(--dash-ink-muted); line-height: 1.5;
   }}
@@ -3108,7 +3108,7 @@ def build_rules() -> str:
     font-size: var(--fs-2); color: var(--dash-ink-muted);
   }}
   .dash-price-metric-val {{
-    font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink-2);
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink-2);
     font-variant-numeric: tabular-nums;
   }}
   @media (max-width: 640px) {{
@@ -3117,11 +3117,11 @@ def build_rules() -> str:
   }}
 
   .dash-macro-group {{
-    font-size: var(--fs-4); font-weight: 650; color: var(--dash-ink);
+    font-size: var(--fs-4); font-weight: 700; color: var(--dash-ink);
     margin: 22px 0 1px; display: flex; align-items: baseline; gap: 9px;
   }}
   .dash-macro-group .sub {{
-    font-size: var(--fs-2); font-weight: 500; color: var(--dash-ink-muted);
+    font-size: var(--fs-2); font-weight: 400; color: var(--dash-ink-muted);
   }}
 
   /* ══ 휴대폰 공통 ═══════════════════════════════════════════════════════ */
@@ -3201,7 +3201,7 @@ def build_stack_rules() -> str:
     table.dash-stk td::before {{
       content: attr(data-l); float: left; max-width: 44%;
       margin-right: 12px; text-align: left;
-      color: var(--dash-ink-muted); font-size: var(--fs-2); font-weight: 500;
+      color: var(--dash-ink-muted); font-size: var(--fs-2); font-weight: 400;
       white-space: normal; line-height: 1.45;
     }}
     /* 카드 제목 — 첫 칸(순위 칸이 있으면 그다음 칸) */
@@ -3219,7 +3219,7 @@ def build_stack_rules() -> str:
       display: inline !important; font-size: var(--fs-2); margin: 0 0 0 7px; }}
     table.dash-stk td .sub + .sub::before {{ content: "· "; }}
     table.dash-stk td:first-child .sub, table.dash-stk td.ht-rank + td .sub {{
-      display: inline; margin-left: 6px; font-weight: 500;
+      display: inline; margin-left: 6px; font-weight: 400;
     }}
     /* 비교용 막대·흐림은 카드에서 빼냅니다 */
     table.dash-stk tr.dv-other td {{ opacity: 1; }}
@@ -3230,7 +3230,7 @@ def build_stack_rules() -> str:
     table.dash-stk.dash-sctable td.mk {{ display: none !important; }}
     table.dash-stk.dash-sctable td.sc-miss {{ display: flow-root !important; }}
     table.dash-stk.dash-sctable .sc-name {{ display: inline; margin-left: 6px;
-      font-size: var(--fs-2); font-weight: 500; }}
+      font-size: var(--fs-2); font-weight: 400; }}
     table.dash-stk.dash-sctable .sc-sub {{ display: inline; margin-left: 7px;
       font-size: var(--fs-2); }}
 
@@ -3262,7 +3262,7 @@ def build_stack_rules() -> str:
       display: inline; margin-left: 6px; white-space: normal; }}
     table.dash-fl.dash-stk td:nth-child(1) {{
       grid-column: 2; grid-row: 2; text-align: right !important;
-      font-size: var(--fs-2) !important; font-weight: 500 !important;
+      font-size: var(--fs-2) !important; font-weight: 400 !important;
       color: var(--dash-ink-muted); padding: 2px 0 0 !important;
     }}
     table.dash-fl.dash-stk td:nth-child(1) .dash-fl-mkt {{
@@ -3346,7 +3346,7 @@ def build_type_rules() -> str:
     .bf-sec h3 { font-size: var(--fs-4); }
     .dash-brief-text { font-size: var(--fs-3); }
     .dash-screen-tkr, .dash-screen-name { font-size: var(--fs-4); }
-    .dash-screen-name { color: var(--dash-ink); font-weight: 650; }
+    .dash-screen-name { color: var(--dash-ink); font-weight: 700; }
     /* 산업 · 반도체 리포트 카드 — 제목이 카드 제목, 날짜는 아래 한 줄 */
     /* ③ 늘 보이는 윗부분 줄이기 (11/13 "계속 보이는 창이 너무 커") — 폰에서 본문이
        화면 첫 장 아래(약 800px)에서 시작했습니다. 제목줄 · 지수 칸 · 내비를 촘촘하게. */
@@ -3458,7 +3458,7 @@ def build_type_rules() -> str:
     table.dash-stk.dash-sctable td .sub, table.dash-stk.dash-sctable td .sc-sub { display: none !important; }
     /* 매크로 지표 표 — 한 지표 카드 175px → 두 칸 요약 (11/13 18:40) */
     table.dash-mt.dash-stk td.mt-name span { display: inline; margin-left: 6px;
-      font-size: var(--fs-1); font-weight: 500; color: var(--dash-ink-muted); }
+      font-size: var(--fs-1); font-weight: 400; color: var(--dash-ink-muted); }
     table.dash-mt.dash-stk td.mt-val, table.dash-mt.dash-stk td.mt-obs { grid-column: auto; }
     table.dash-mt.dash-stk td.mt-val .mt-live { display: inline; margin-left: 4px; }
     /* 재무부 더 최근 종가는 폰에서 한 줄 따로 — 세 숫자가 붙어 읽히던 것 (11/17) */
@@ -3525,7 +3525,7 @@ def build_type_rules() -> str:
     [data-testid="stPopoverBody"]:has(.dash-navmark-m) button p { font-size: var(--fs-nav) !important; }
     table.dash-rt.dash-stk tr { display: flex; flex-direction: column; }
     table.dash-rt.dash-stk td.rt-title {
-      order: -1; text-align: left !important; font-size: var(--fs-4); font-weight: 650;
+      order: -1; text-align: left !important; font-size: var(--fs-4); font-weight: 700;
       line-height: 1.45; padding: 0 0 7px !important; border-top: none !important; }
     table.dash-rt.dash-stk td.rt-title::before { content: none; }
     table.dash-rt.dash-stk td.rt-date {
@@ -3534,7 +3534,7 @@ def build_type_rules() -> str:
       border-top: 1px solid var(--dash-divider) !important; }
     table.dash-rt.dash-stk td.rt-date::before {
       content: attr(data-l); float: left; color: var(--dash-ink-muted);
-      font-size: var(--fs-2); font-weight: 500; }
+      font-size: var(--fs-2); font-weight: 400; }
   }
 """
 
@@ -3735,9 +3735,9 @@ def build_menu_rules() -> str:
     min-height: 36px; padding: 4px 16px !important; }
   div[data-testid="stElementContainer"]:has(.dash-submark)
     + div[data-testid="stElementContainer"] button p {
-    font-size: var(--fs-4) !important; font-weight: 650; }
+    font-size: var(--fs-4) !important; font-weight: 700; }
   /* 메뉴에 화면이 하나뿐이면 알약에 '›' 뒤가 비어 있습니다 */
-  .dash-crumb.solo span { color: var(--dash-ink); font-weight: 650; }
+  .dash-crumb.solo span { color: var(--dash-ink); font-weight: 700; }
 
   /* 메뉴 이름이 길면 두 줄로 — 11/19 실제 앱(800px)에서 '차트 · 스크리너 · …' 로 잘렸습니다 */
   div[data-testid="stColumn"]:has(.dash-navmark) button,
@@ -3754,7 +3754,7 @@ def build_menu_rules() -> str:
     row-gap: 1px; align-items: center; padding: 7px 11px; border-radius: var(--r-inner);
     border: 1px dashed var(--dash-border); color: var(--dash-ink-muted); }
   .dk-word { grid-row: 1 / span 3; align-self: start; margin-top: 1px;
-    font-size: var(--fs-1); font-weight: 750; letter-spacing: .02em;
+    font-size: var(--fs-1); font-weight: 700; letter-spacing: .02em;
     padding: 2px 9px; border-radius: var(--r-pill);
     background: var(--dk-mid, var(--dash-raised)); color: var(--dash-ink); }
   .dk-name { grid-column: 2; font-size: var(--fs-3); font-weight: 700; color: var(--dash-ink-2); }
@@ -3773,7 +3773,7 @@ def build_menu_rules() -> str:
     cursor: pointer; transition: border-color .12s, background .12s; }
   a.dash-srow-link:hover, a.dash-srow-link:focus-visible {
     border-color: var(--dash-accent); background: var(--dash-raised) !important; }
-  a.dash-srow-link .dash-srow-goto { color: var(--dash-accent); font-weight: 650; }
+  a.dash-srow-link .dash-srow-goto { color: var(--dash-accent); font-weight: 700; }
   .dash-srow-detail { display: -webkit-box; -webkit-line-clamp: 2;
     -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -3782,7 +3782,7 @@ def build_menu_rules() -> str:
      격자(auto-fill)는 마지막 줄에 한 장만 남으면 오른쪽이 비었습니다. */
   .dash-tri-h { display: flex; align-items: baseline; gap: 8px;
     font-size: var(--fs-4); margin: var(--sp-3) 0 var(--sp-2); }
-  .dash-tri-h b { font-weight: 750; color: var(--dash-ink); }
+  .dash-tri-h b { font-weight: 700; color: var(--dash-ink); }
   .dash-tri-h span { font-size: var(--fs-1); color: var(--dash-ink-muted); }
   /* 줄 채우기 — 한 줄 장 수는 components._fill_cls 가 정합니다 (w = 넓음 · m = 중간) */
   .dash-fill { display: flex; flex-wrap: wrap; gap: 10px; grid-template-columns: none; }
@@ -3827,7 +3827,7 @@ def build_menu_rules() -> str:
   .dash-tri-card .dash-tri-title { font-size: var(--fs-5); font-weight: 700; line-height: 1.4;
     color: var(--dash-ink); word-break: keep-all; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .dash-tri-card.small .dash-tri-title { font-size: var(--fs-4); font-weight: 650;
+  .dash-tri-card.small .dash-tri-title { font-size: var(--fs-4); font-weight: 700;
     -webkit-line-clamp: 2; }
   /* 스트림릿 링크 규칙(밑줄 · 링크색)보다 구체적으로 — 제목은 글자색, 올리면 밑줄 */
   .dash-tri .dash-tri-card .dash-tri-title a.dash-inline-link {
@@ -3909,9 +3909,9 @@ def build_menu_rules() -> str:
     background: var(--dash-surface); border: 1px solid var(--dash-border);
     border-left: 4px solid var(--grp-line, var(--dash-accent));
     border-radius: var(--r-card); padding: 12px 15px; margin: 0 0 12px; }
-  .dash-stockhead .sh-name { font-size: var(--fs-6); font-weight: 750; color: var(--dash-ink); }
+  .dash-stockhead .sh-name { font-size: var(--fs-6); font-weight: 700; color: var(--dash-ink); }
   .dash-stockhead .sh-code { font-size: var(--fs-2); color: var(--dash-ink-muted); }
-  .dash-stockhead .sh-px { font-size: var(--fs-7); font-weight: 800; color: var(--dash-ink);
+  .dash-stockhead .sh-px { font-size: var(--fs-7); font-weight: 700; color: var(--dash-ink);
     font-variant-numeric: tabular-nums; margin-left: auto; }
   .dash-stockhead .sh-chg { font-size: var(--fs-3); font-weight: 700;
     font-variant-numeric: tabular-nums; }
@@ -3922,17 +3922,17 @@ def build_menu_rules() -> str:
   .dash-stockhead .sh-tags span { border: 1px solid var(--dash-border);
     border-radius: var(--r-pill); padding: 1px 8px; background: var(--dash-raised); }
   .dash-stocktoc { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-  .dash-stocktoc a { font-size: var(--fs-2); font-weight: 650; text-decoration: none !important;
+  .dash-stocktoc a { font-size: var(--fs-2); font-weight: 700; text-decoration: none !important;
     color: var(--dash-ink) !important; background: var(--grp-tint, var(--dash-raised));
     border: 1px solid var(--dash-divider); border-radius: var(--r-pill); padding: 2px 11px; }
   .dash-stocktoc a:hover { border-color: var(--grp-line, var(--dash-accent)); }
   .dash-stocklist { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
-  .dash-stocklist a { font-size: var(--fs-3); font-weight: 650; text-decoration: none !important;
+  .dash-stocklist a { font-size: var(--fs-3); font-weight: 700; text-decoration: none !important;
     color: var(--dash-ink) !important; background: var(--dash-surface);
     border: 1px solid var(--dash-border); border-radius: var(--r-inner); padding: 5px 12px; }
   .dash-stocklist a.on { background: var(--grp-mid, var(--dash-raised));
     border-color: var(--grp-line, var(--dash-accent)); }
-  .dash-stocklist a small { font-weight: 500; color: var(--dash-ink-muted); margin-left: 5px; }
+  .dash-stocklist a small { font-weight: 400; color: var(--dash-ink-muted); margin-left: 5px; }
   table.dash-fil th, table.dash-fil td { text-align: left !important; }
   table.dash-fil td.fl-when { white-space: nowrap; font-variant-numeric: tabular-nums;
     color: var(--dash-ink-2); width: 1%; }
@@ -4017,7 +4017,7 @@ def build_review_rules() -> str:
     table.dash-kv th, table.dash-kv td { display: block; border: 0 !important; padding: 0 !important;
       width: auto; background: transparent !important; }
     table.dash-kv th { grid-column: 1 / -1; color: var(--dash-ink-2); font-size: var(--fs-2); }
-    table.dash-kv td { font-weight: 650; }
+    table.dash-kv td { font-weight: 700; }
     table.dash-kv td.meta { font-weight: 400; color: var(--dash-ink-muted); font-size: var(--fs-2);
       text-align: right; }
   }
@@ -4036,11 +4036,11 @@ def build_review_rules() -> str:
       text-align: left !important; font-size: var(--fs-4); font-weight: 700;
       padding: 0 !important; }
     table.dash-stk.dash-qt td.hd-name span { display: block; margin: 0; font-size: var(--fs-1);
-      font-weight: 500; color: var(--dash-ink-muted); }
+      font-weight: 400; color: var(--dash-ink-muted); }
     table.dash-stk.dash-qt td:nth-child(2) { grid-column: 2 / 4; grid-row: 1;
-      font-size: var(--fs-5); font-weight: 750; color: var(--dash-ink); }
+      font-size: var(--fs-5); font-weight: 700; color: var(--dash-ink); }
     table.dash-stk.dash-qt td:nth-child(3) { grid-column: 2; grid-row: 2; }
-    table.dash-stk.dash-qt td:nth-child(4) { grid-column: 3; grid-row: 2; font-weight: 650; }
+    table.dash-stk.dash-qt td:nth-child(4) { grid-column: 3; grid-row: 2; font-weight: 700; }
     table.dash-stk.dash-qt td.qt-err { grid-column: 2 / 4; grid-row: 2; }
   }
 
@@ -4061,6 +4061,29 @@ def build_review_rules() -> str:
     a.dash-inline-link { display: inline-block; padding: 8px 0; margin: -8px 0; }
   }
 
+  /* ── 12/15 누르는 자리 2차 (사용자 "그렇게 해줘") — 폰 343px 에서 28px 미만 129개 · 8종류.
+     ① 테두리 · 바탕이 보이는 것(목차 알약 · PDF 칩)은 모양을 그대로 두고 ::after 로 눌리는 범위만
+     ② 안 보이는 것(접기 줄 · 링크 글)은 안쪽 여백 + 같은 크기 음수 바깥 여백 — 화면 높이 그대로
+     ③ 두 줄 자르기(overflow: hidden)가 걸린 섹터 제목은 여백 대신 투명 테두리 — 셋째 줄이 비치지 않게
+     작은 것이 이웃의 넓힌 범위에 덮이지 않도록 position: relative + z-index: 1. PC 는 그대로. ── */
+  @media (max-width: 640px) {
+    .dash-stocktoc { row-gap: 14px; }   /* 24px 알약 · 위아래 7px 씩 → 38px, 줄 사이에서 딱 맞닿음 */
+    .dash-stocktoc a { position: relative; }
+    .dash-stocktoc a::after { content: ""; position: absolute; inset: -7px -3px; }
+    .dash-rp .rp-pdf { position: relative; z-index: 1; }
+    .dash-rp .rp-pdf::after { content: ""; position: absolute; inset: -11px -8px; }
+    details.dash-times > summary, .fn-errs summary { position: relative; z-index: 1;
+      padding-top: 11px; padding-bottom: 11px; margin-top: -11px; margin-bottom: -11px; }
+    summary.dash-sig-detail { position: relative; z-index: 1;
+      padding-top: 10px; padding-bottom: 10px; margin-top: -7px; margin-bottom: -10px; }
+    table.dash-fil td.fl-link a { position: relative; z-index: 1; display: inline-block;
+      padding: 11px 6px; margin: -11px -6px; }
+    details.dash-newsrule > summary { position: relative; z-index: 1; }   /* 테두리 알약 · ::after 는 ▾ */
+    details.dash-newsrule > summary::before { content: ""; position: absolute; inset: -8px -2px; }
+    .dash-sector a.dash-sector-t { position: relative; z-index: 1;
+      border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin: -10px 0; }
+  }
+
   /* ── ⑥ 모의 매수 — 묶음마다 답 세 숫자 (누적 · 시장 · 차이) ── */
   .dash-paper .pp-hero { background: var(--dash-surface); border: 1px solid var(--dash-border);
     border-radius: var(--r-card); padding: 10px 13px; margin: 12px 0 4px; }
@@ -4068,7 +4091,7 @@ def build_review_rules() -> str:
   .dash-paper .pp-hero-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px; margin-top: 6px; }
   .dash-paper .pp-hero-g span { display: block; font-size: var(--fs-1); color: var(--dash-ink-muted); }
-  .dash-paper .pp-hero-g b { display: block; font-size: var(--fs-7); font-weight: 750;
+  .dash-paper .pp-hero-g b { display: block; font-size: var(--fs-7); font-weight: 700;
     color: var(--dash-ink); font-variant-numeric: tabular-nums; line-height: 1.25; }
   .dash-paper .pp-hero-g b.up { color: var(--dash-up); }
   .dash-paper .pp-hero-g b.down { color: var(--dash-down); }
@@ -4111,7 +4134,7 @@ def build_review_rules() -> str:
         검정 700, 종목마다 다른 값은 회색 400 이었습니다(후보 화면 글자의 68% 가 회색).
         값 = 검정, 이름표 · 보조 줄 = 흐린 회색. 같은 문제의 모의 매수 금액 줄 · 거래 장부 ·
         차트 위치 값 · 내 종목 차트 상태도 값 쪽을 검정으로. 글자 크기는 그대로. */
-  .ic-l { font-weight: 500; color: var(--dash-ink-muted); }
+  .ic-l { font-weight: 400; color: var(--dash-ink-muted); }
   .ic-note { color: var(--dash-ink); }
   .ic-om, .pk-code { color: var(--dash-ink-muted); }
   .dash-paper .pp-amt, .dash-paper .pp-lg-row .pp-sub { color: var(--dash-ink); }
@@ -4134,6 +4157,14 @@ def build_review_rules() -> str:
     table.dash-stk2 td[data-t]:not(.mk):not(.hd-sigs) { text-align: left !important; }
   }
   .dash-sig-icon { display: none; }
+
+  /* ── 12/15 굵기 3단계 (400 보통 · 600 반굵게 · 700 굵게) — CSS 값은 theme.py 전체에서 바꿈
+     (500→400 · 550→600 · 650 · 750 · 780 · 800→700). 잰 것(폰 343px 글자 양): 400 70% · 700 11% ·
+     650 7% · 600 5% · 750 3% · 500 2% · 900 1% — 10가지. 900 은 굵은 글 안의 <b>(브라우저 기본
+     'bolder' → 900). 그래서 본문의 b · strong 은 700 으로 고정 — :where 로 0 순위라 클래스가 정한
+     굵기(.x b { … })가 있으면 그쪽이 이김. 윈도우 맑은 고딕은 원래 400 · 700 두 굵기만 있어 PC 는
+     거의 그대로, 아이폰은 Medium(500) · ExtraBold(750~800) · Heavy(900) 가 빠짐. */
+  [data-testid="stMain"] :where(b, strong) { font-weight: 700; }
 
   /* ══ 12/08 넓은 화면 아침 브리핑 (사용자 "PC화면 아침 브리핑 가로 남는 칸 정리") ══
      잰 것(1920px): 본문 칸 1,445px 중 브리핑이 980px(.dash-brf 상한 — 11/13, 본문 폭을 넓힌

@@ -271,6 +271,44 @@ check("누르는 자리 2차 — 여백 넓힌 만큼 음수 바깥 여백 (화�
       and "padding-top: 10px; padding-bottom: 10px; margin-top: -7px; margin-bottom: -10px;" in _tap_m
       and "padding: 11px 6px; margin: -11px -6px;" in _tap_m)
 
+print("\n=== 12/16 폰 긴 화면 접기 · 칸 안 스크롤 풀기 ===")
+_pf = ui.ph_fold("표 보기", "<p>x</p>")
+check("ph_fold — 내용 없는 스위치(details) 바로 뒤에 내용 칸 · 내용이 details 안에 있지 않음",
+      _pf == '<details class="dash-phtog"><summary>표 보기</summary></details><div class="dash-phfold"><p>x</p></div>')
+check("ph_fold — 내용이 없으면 아무것도 안 그림", ui.ph_fold("표 보기", "") == "")
+_inv = _src[_src.index("def render_inventory_panel"):_src.index("# 사이클 국면 (2026-11-16)")]
+check("재고 카드 — 숫자 칸 · 작은 선은 접기 밖, 분기 표 · 체크리스트만 접기 안, 경고 · 계산 방식 · 빠진 분기는 밖(순서 그대로)",
+      _inv.index('<div class="kpi">') < _inv.index("render_dio_chart(trend)") < _inv.index("+ ph_fold(")
+      < _inv.index("dash-dioq") < _inv.index("전환 체크리스트 (재고") < _inv.index("+ warn_html")
+      < _inv.index("+ convention_html") < _inv.index("+ missing_html"))
+_app = open("app.py", encoding="utf-8").read()
+check("매크로 — 전체 지표 표를 ph_fold 로 감쌈 (폰만 접힘)",
+      'ui.ph_fold(f"경제지표 전체 표 보기 · {len(readings)}개",\n'
+      "                   ui.render_macro_table(" in _app)
+
+
+def _long_tbl(n, cls="dash-table dash-fl"):
+    rows = "".join(f"<tr><td>종목{i}</td><td>제목 {i}</td><td>12/1{i % 9}</td></tr>" for i in range(n))
+    return (f'<div class="dash-table-wrap"><table class="{cls}"><thead><tr><th>종목</th><th>제목</th>'
+            f"<th>날짜</th></tr></thead><tbody>{rows}</tbody></table></div>")
+
+
+_l35 = ui.stack_tables(_long_tbl(35))
+check("긴 표(35줄) — 표 바로 뒤 · 감싼 칸 안에 '나머지 20개 더 보기 / 접기' 스위치",
+      '</table><details class="dash-stk-more"><summary><span class="sm-c">나머지 20개 더 보기</span>'
+      '<span class="sm-o">접기</span></summary></details></div>' in _l35
+      and _l35.count("<tr>") + _l35.count("<tr ") == 36 and ui.STACK_SHOW == 15)
+check("짧은 표(30줄 이하) · 품질 깔때기 표 — 스위치 없음",
+      "dash-stk-more" not in ui.stack_tables(_long_tbl(30))
+      and "dash-stk-more" not in ui.stack_tables(_long_tbl(40, "dash-table dash-sctable")))
+_ph = _rev[_rev.index("12/16 폰 긴 화면"):_rev.index("12/15 누르는 자리 2차 (사용자")]
+_ph_m = _ph[_ph.index("@media (max-width: 640px)"):]
+check("CSS — 스위치는 PC 에서 숨김(미디어 밖) · 폰에서만 보이고 접음",
+      "details.dash-phtog, details.dash-stk-more { display: none; }" in _ph[:_ph.index("@media")]
+      and "details.dash-phtog:not([open]) + .dash-phfold { display: none; }" in _ph_m
+      and f"tr:nth-child(n+{ui.STACK_SHOW + 1})" in _ph_m
+      and ":has(> details.dash-stk-more) {\n      max-height: none !important; overflow: visible !important;" in _ph_m)
+
 print()
 if FAILS:
     print(f"실패 {len(FAILS)}개: {FAILS}")

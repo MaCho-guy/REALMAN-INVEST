@@ -6088,9 +6088,12 @@ def render_macro_tab(data: dict[str, dict[str, Quote]], fx, use_demo: bool,
     by_group: dict[str, list] = {}
     for reading in readings:
         by_group.setdefault(reading.spec.group, []).append(reading)
+    # 12/16: 폰에서만 접음 — 이 표가 폰 매크로 화면 5,368px 중 1,811px(34%). 위 '지금 볼 것' 이
+    # 요점이라 표는 눌러서 펼칩니다. PC 는 그대로 펼친 채(ui.ph_fold).
     st.markdown(
-        ui.render_macro_table(config.MACRO_GROUPS, by_group, hit_keys,
-                              show_why=show_why),
+        ui.ph_fold(f"경제지표 전체 표 보기 · {len(readings)}개",
+                   ui.render_macro_table(config.MACRO_GROUPS, by_group, hit_keys,
+                                         show_why=show_why)),
         unsafe_allow_html=True,
     )
 

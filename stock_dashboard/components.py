@@ -657,16 +657,21 @@ def render_inventory_panel(trend, checks: list) -> str:
         f'{_esc(latest.fs_div)}</span></div>'
         f'<div class="kpi">{kpi_html}</div>'
         + render_dio_chart(trend)
-        # 12/03: 분기 표는 폰에서도 **표 그대로** (dash-nostack). 카드로 세우면 분기 하나가
-        # 약 135px 이라 분기끼리 위아래로 비교할 수 없었습니다 — 시계열은 표가 맞습니다.
-        + '<div class="dash-table-wrap"><table class="dash-table dash-nostack dash-dioq">'
-        "<thead><tr><th>보고서</th><th>재고자산</th><th>매출원가</th>"
-        "<th>매출액</th><th>기간</th><th>DIO</th></tr></thead>"
-        f"<tbody>{rows}</tbody></table></div>"
-        '<div class="dash-cycle-sub">②→③ 전환 체크리스트 (재고 항목만 자동 판정)</div>'
-        '<div class="dash-table-wrap"><table class="dash-table">'
-        "<thead><tr><th></th><th>항목</th><th>근거</th></tr></thead>"
-        f"<tbody>{check_rows}</tbody></table></div>"
+        # 12/16: 폰에서는 분기 표 · 체크리스트를 접습니다(ph_fold) — 카드 한 장 811~839px 중
+        # 표 둘이 519px. 숫자 칸 · 작은 선 · 경고 · 계산 방식 · 빠진 분기 안내는 그대로 보이고,
+        # PC 는 순서까지 전과 같습니다.
+        + ph_fold(
+            "분기 표 · 전환 체크리스트 보기",
+            # 12/03: 분기 표는 폰에서도 **표 그대로** (dash-nostack). 카드로 세우면 분기 하나가
+            # 약 135px 이라 분기끼리 위아래로 비교할 수 없었습니다 — 시계열은 표가 맞습니다.
+            '<div class="dash-table-wrap"><table class="dash-table dash-nostack dash-dioq">'
+            "<thead><tr><th>보고서</th><th>재고자산</th><th>매출원가</th>"
+            "<th>매출액</th><th>기간</th><th>DIO</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table></div>"
+            '<div class="dash-cycle-sub">②→③ 전환 체크리스트 (재고 항목만 자동 판정)</div>'
+            '<div class="dash-table-wrap"><table class="dash-table">'
+            "<thead><tr><th></th><th>항목</th><th>근거</th></tr></thead>"
+            f"<tbody>{check_rows}</tbody></table></div>")
         + warn_html
         + convention_html
         + missing_html
@@ -1950,6 +1955,22 @@ def render_more(summary: str, inner_html: str, *, cls: str = "") -> str:
         return ""
     return (f'<details class="dash-more {cls}"><summary>{_esc(summary)}</summary>'
             f'<div class="dash-more-body">{inner_html}</div></details>')
+
+
+def ph_fold(summary: str, inner_html: str) -> str:
+    """**폰에서만** 접는 칸 (2026-12-16). PC 는 지금처럼 펼친 채 그대로입니다.
+
+    사용자 "그렇게 진행해" — 폰(375px)에서 매크로 5,368 · 사이클 5,118px 이라 엄지로
+    6~7번 밀어야 끝났습니다. 자세한 표만 접고, 누르면 그대로 펼쳐집니다(지우는 것 없음).
+    방법: 내용 없는 <details> 를 '스위치'로 두고, 그 바로 뒤 칸을 CSS 로 숨깁니다
+    (details.dash-phtog:not([open]) + .dash-phfold). PC 에서는 스위치 줄만 감춥니다 —
+    내용이 details 안에 있지 않아서 PC 브라우저가 무엇이든 항상 보입니다.
+    이름이 render_ 로 시작하지 않으므로 stack_tables 를 두 번 거치지 않습니다.
+    """
+    if not inner_html:
+        return ""
+    return (f'<details class="dash-phtog"><summary>{_esc(summary)}</summary></details>'
+            f'<div class="dash-phfold">{inner_html}</div>')
 
 
 def render_verdict(v, *, prompt: str = "", show_next: bool = True,
@@ -5539,6 +5560,7 @@ _STK_SPAN = re.compile(r"colspan=[\"']?(\d+)")
 #: 11/13 18:34 "품질 깔때기 내용 넘길 때 스크롤 불편" — 안쪽 스크롤 칸이 화면 스크롤과 엉킴.
 #: 카드를 줄인 뒤라 6 → 30 (공시 300건 같은 아주 긴 목록만 칸에 넣음)
 STACK_LONG = 30
+STACK_SHOW = 15     # 12/16 — 긴 표는 폰에서 앞 15줄만, 나머지는 '더 보기' (공시 15줄 ≈ 1,620px · 리포트 ≈ 1,840px)
 
 
 def _stk_label(th_html: str) -> str:
@@ -5611,8 +5633,18 @@ def stack_tables(markup: str) -> str:
             open_tag = open_tag.replace("<table", '<table class="dash-stk"', 1)
         # 줄이 많으면 좁은 화면에서 '칸 안에서 밀어 보기' 로 높이를 묶습니다
         long = f' dash-stk-long" data-n="{n_rows}' if n_rows > STACK_LONG else ""
+        # 12/16: 폰에서 칸 안 스크롤 대신 **앞 STACK_SHOW 줄 + '나머지 n개 더 보기'** — 공시 표가
+        # 600px 칸 안에 11,371px(120줄) · 산업 리포트 4,979px(40줄)라 칸 위를 밀면 칸만 움직이고
+        # 화면이 안 내려갔습니다(11/13 품질 깔때기와 같은 불편). 내용 없는 <details> 가 스위치,
+        # CSS(:has)가 그 뒤 줄을 숨깁니다. PC 에서는 스위치를 감추고 표 칸은 그대로.
+        # 품질 깔때기(dash-sctable)는 11/13 에 이미 칸을 풀고 줄여 놓아 그대로 둡니다.
+        more = ""
+        if long and "dash-sctable" not in open_tag:
+            more = ('<details class="dash-stk-more"><summary>'
+                    f'<span class="sm-c">나머지 {n_rows - STACK_SHOW}개 더 보기</span>'
+                    '<span class="sm-o">접기</span></summary></details>')
         return (f'{m.group("wrap")}{m.group("wrapc")} dash-stkw{long}">'
-                f'{m.group("gap")}{open_tag}{body}</table>')
+                f'{m.group("gap")}{open_tag}{body}</table>{more}')
 
     return _STK_TABLE.sub(one, markup)
 

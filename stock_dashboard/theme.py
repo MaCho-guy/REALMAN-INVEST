@@ -4061,6 +4061,37 @@ def build_review_rules() -> str:
     a.dash-inline-link { display: inline-block; padding: 8px 0; margin: -8px 0; }
   }
 
+  /* ── 12/16 폰 긴 화면 · 칸 안 스크롤 (사용자 "그렇게 진행해") ──
+     실제 앱 375px: 매크로 5,368 · 사이클 5,118px(엄지로 6~7번) · 공시 표는 600px 칸 안에
+     11,371px · 산업 리포트 4,979px. ① 매크로 전체 지표 표 · 재고 카드의 분기 표 · 체크리스트를
+     폰에서만 접음(components.ph_fold — 내용 없는 details 가 스위치, 바로 뒤 칸을 숨김)
+     ② 긴 표(30줄 넘는 stack_tables)는 칸 안 스크롤 대신 앞 15줄 + '나머지 n개 더 보기'
+     (nth-child(n+16) ↔ components.STACK_SHOW = 15). PC 에서는 스위치만 감추고 나머지 그대로. */
+  details.dash-phtog, details.dash-stk-more { display: none; }
+  @media (max-width: 640px) {
+    details.dash-phtog, details.dash-stk-more { display: block; }
+    details.dash-phtog { margin: 6px 0 2px; border-top: 1px solid var(--dash-divider); }
+    details.dash-phtog > summary, details.dash-stk-more > summary {
+      list-style: none; cursor: pointer; min-height: 40px; display: flex; align-items: center;
+      gap: 6px; font-size: var(--fs-3); font-weight: 600; color: var(--dash-ink-2); }
+    details.dash-phtog > summary::-webkit-details-marker,
+    details.dash-stk-more > summary::-webkit-details-marker { display: none; }
+    details.dash-phtog > summary::after, details.dash-stk-more > summary::after { content: "▾"; }
+    details.dash-phtog[open] > summary::after, details.dash-stk-more[open] > summary::after { content: "▴"; }
+    details.dash-phtog[open] > summary { color: var(--dash-ink); }
+    details.dash-phtog:not([open]) + .dash-phfold { display: none; }
+    details.dash-stk-more > summary { justify-content: center; margin: 4px 0 2px;
+      border: 1px solid var(--dash-border); border-radius: var(--r-inner); background: var(--dash-surface); }
+    details.dash-stk-more .sm-o, details.dash-stk-more[open] .sm-c { display: none; }
+    details.dash-stk-more[open] .sm-o { display: inline; }
+    .dash-stkw.dash-stk-long:has(> details.dash-stk-more) {
+      max-height: none !important; overflow: visible !important; padding: 0 !important;
+      border-top: none !important; border-bottom: none !important; }
+    .dash-stkw.dash-stk-long:has(> details.dash-stk-more)::before { display: none !important; }
+    .dash-stkw.dash-stk-long:has(> details.dash-stk-more:not([open])) > table > tbody > tr:nth-child(n+16) {
+      display: none !important; }
+  }
+
   /* ── 12/15 누르는 자리 2차 (사용자 "그렇게 해줘") — 폰 343px 에서 28px 미만 129개 · 8종류.
      ① 테두리 · 바탕이 보이는 것(목차 알약 · PDF 칩)은 모양을 그대로 두고 ::after 로 눌리는 범위만
      ② 안 보이는 것(접기 줄 · 링크 글)은 안쪽 여백 + 같은 크기 음수 바깥 여백 — 화면 높이 그대로

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>애플 기업 해독기</title>
+<style>
+.an{--ink:#0b0b0b;--ink2:#52514e;--mut:#898781;--line:#e1e0d9;--blue:#2a78d6;--blue-d:#184f95;--blue-l:#cde2fb;--red:#d03b3b;--green:#0c8a2e;--amber:#b77a00;color:var(--ink);line-height:1.6;font-family:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo",sans-serif}
+.an *{box-sizing:border-box}
+.an h1{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;margin:0 0 4px}
+.an h2{font-size:1.05rem;font-weight:650;margin:32px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--ink)}
+.an h3{font-size:.9rem;font-weight:650;margin:18px 0 8px}
+.an p{margin:0 0 10px;font-size:.86rem}
+.an ul{margin:0 0 10px;padding-left:18px;font-size:.86rem}
+.an li{margin-bottom:5px}
+.an .sub{color:var(--mut);font-size:.78rem;margin-bottom:14px}
+.an .mode{display:inline-block;font-size:.72rem;font-weight:600;color:var(--blue-d);background:var(--blue-l);border-radius:4px;padding:3px 9px;margin-bottom:12px}
+.an .drill{border-left:4px solid var(--blue);background:#f7fafe;padding:16px 18px;margin:14px 0 8px}
+.an .drill b{font-size:1.08rem;font-weight:650;line-height:1.55}
+.an .big{border:2px solid var(--ink);padding:16px 18px;margin:12px 0}
+.an .big p{font-size:1.02rem;font-weight:600;margin:0 0 8px}
+.an .big p:last-child{margin:0}
+.an .big em{font-style:normal;color:var(--blue-d);font-size:1.25rem}
+.an .verdict{padding:12px 16px;border-radius:6px;font-size:.92rem;font-weight:600;margin:10px 0}
+.an .verdict.g{background:#e8f5ea}.an .verdict.y{background:#fdf4d7}.an .verdict.r{background:#fbe6e6}
+.an .src{font-size:.7rem;color:var(--mut);margin:4px 0 10px}
+.an .src a,.an a{color:var(--blue-d)}
+.an .warn{border-left:4px solid var(--red);background:#fdf3f3;padding:10px 14px;font-size:.84rem;margin:10px 0}
+.an .note{border-left:4px solid var(--amber);background:#fdf8ea;padding:10px 14px;font-size:.84rem;margin:10px 0}
+.an .tag{display:inline-block;font-size:.68rem;font-weight:700;border-radius:3px;padding:1px 6px;margin-right:4px}
+.an .tag.f{background:var(--blue-l);color:var(--blue-d)}.an .tag.i{background:#f1e6c8;color:#6b4a00}
+.an table{border-collapse:collapse;width:100%;font-size:.8rem;margin:6px 0 4px}
+.an th,.an td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;vertical-align:top}
+.an th:first-child,.an td:first-child{text-align:left}
+.an thead th{border-bottom:2px solid var(--ink);font-weight:650;white-space:nowrap}
+.an td.l,.an th.l{text-align:left}
+.an .pos{color:var(--green)}.an .neg{color:var(--red)}
+.an .tw{overflow-x:auto}
+.an .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.an .diff{border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin:8px 0;font-size:.84rem}
+.an .diff .h{font-weight:650;margin-bottom:4px}
+.an .diff q{font-style:italic;color:var(--ink2)}
+.an .tl{border-left:2px solid var(--ink);margin:8px 0 8px 6px;padding-left:14px}
+.an .tl div{position:relative;font-size:.84rem;margin-bottom:9px}
+.an .tl div:before{content:"";position:absolute;left:-19px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.an .tl b{display:inline-block;min-width:74px}
+.an details{border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:8px 0;font-size:.84rem}
+.an summary{cursor:pointer;font-weight:650}
+.an svg{max-width:100%;height:auto;display:block;margin:6px 0}
+.an li a,.an .src a{overflow-wrap:anywhere;word-break:break-all}
+.an svg text{font-family:inherit}
+.an .sm{font-size:.86em;color:var(--ink2)}.an .kick{font-size:.74rem;font-weight:700;color:var(--blue-d);letter-spacing:.02em;margin-bottom:4px}.an .box{border-radius:6px;padding:11px 14px;margin:10px 0;font-size:.88rem}.an .box p:last-child,.an blockquote p:last-child{margin-bottom:0}.an blockquote{margin:10px 0;padding:9px 14px;border-left:3px solid var(--line);background:#fafaf8;font-size:.86rem}.an .lead{font-size:.8rem;color:var(--ink2);margin-bottom:12px}.an code{font-size:.82em;background:#f1f0ec;border-radius:3px;padding:1px 4px}.an ol{margin:0 0 10px;padding-left:20px;font-size:.86rem}.an th.l,.an td.l{text-align:left}.an .figw{overflow-x:auto}@media(max-width:640px){.an .figw svg{min-width:620px}}
+.an .scroll{overflow-x:auto}.an .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.an .kpi>div{border:1px solid var(--line);border-radius:6px;padding:9px 12px}.an .kpi .lbl{font-size:.72rem;color:var(--mut)}.an .kpi .val{font-size:1.08rem;font-weight:650}.an tr.hl td{background:#f7fafe}
+</style></head>
+<body>
+<div class="an">
+<div class="kick">① 기업 해독기</div>
+<h1>Apple Inc. (AAPL)</h1>
+<div class="sub">기업 해독기 · FY2026(2026년 9월 26일 종료) 기준 · 생성 2026-12-18 · CIK 0000320193 · 나스닥 · 9월 결산 · 주가 $328.73 (2026-12-17 종가)</div>
+<div class="mode">📄 10-K FY2022~FY2026 · 8-K 실적 보도자료 12분기 · DEF 14A 2026 · 어닝콜 12분기 원문 기반 · 페이지 출처 명시</div>
+<h2>① 2분 드릴 — 한 문장</h2>
+<div class="drill"><b>애플은 아이폰·맥 같은 기계를 직접 설계해 비싸게 팔고, 그 기계를 쓰는 사람들에게서 앱 장터 수수료·구독료·광고와 제휴 수입을 계속 받아, 한 번 판 기계로 몇 년 동안 돈을 버는 회사입니다.</b></div>
+<p class="src">FY2026 매출 $478.8B 중 아이폰이 53.1%, 서비스가 25.8% 입니다. 서비스는 매출의 4분의 1이지만 총이익의 40.2% 를 냅니다(서비스 총이익률 76.2% 대 제품 39.3%) [10-K FY2026 p.26·p.27].</p>
+<h2>② 돈 버는 구조</h2>
+<div class="figw"><svg viewBox="0 0 700 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="애플의 돈 흐름" style="max-width:840px">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#52514e"/></marker></defs>
+<rect x="10" y="40" width="150" height="70" rx="8" fill="#f1f0ec" stroke="#898781"/><text x="85" y="68" text-anchor="middle" font-size="12" font-weight="650">부품·조립 회사</text><text x="85" y="88" text-anchor="middle" font-size="10" fill="#52514e">구매 약정 $89.7B</text>
+<rect x="270" y="40" width="160" height="70" rx="8" fill="#cde2fb" stroke="#2a78d6"/><text x="350" y="68" text-anchor="middle" font-size="12.5" font-weight="700">애플 (설계·운영체제)</text><text x="350" y="88" text-anchor="middle" font-size="10" fill="#184f95">연구개발 $45.8B</text>
+<rect x="540" y="40" width="150" height="70" rx="8" fill="#f1f0ec" stroke="#898781"/><text x="615" y="64" text-anchor="middle" font-size="12" font-weight="650">사용자</text><text x="615" y="82" text-anchor="middle" font-size="10" fill="#52514e">직접 판매 약 40%</text><text x="615" y="96" text-anchor="middle" font-size="10" fill="#52514e">통신사·리셀러 약 60%</text>
+<line x1="160" y1="75" x2="266" y2="75" stroke="#52514e" stroke-width="1.6" marker-end="url(#ar)"/><text x="213" y="68" text-anchor="middle" font-size="9.5" fill="#52514e">부품·조립</text>
+<line x1="430" y1="62" x2="536" y2="62" stroke="#2a78d6" stroke-width="2" marker-end="url(#ar)"/><text x="483" y="55" text-anchor="middle" font-size="9.5" fill="#184f95">기기</text>
+<line x1="536" y1="92" x2="434" y2="92" stroke="#0c8a2e" stroke-width="2" marker-end="url(#ar)"/><text x="485" y="106" text-anchor="middle" font-size="9.5" fill="#0c8a2e">기기값</text>
+<rect x="110" y="180" width="200" height="80" rx="8" fill="#fff" stroke="#2a78d6" stroke-width="1.5"/><text x="210" y="206" text-anchor="middle" font-size="12" font-weight="650">제품 매출 $355.5B</text><text x="210" y="225" text-anchor="middle" font-size="10" fill="#52514e">총이익률 39.3%</text><text x="210" y="242" text-anchor="middle" font-size="10" fill="#52514e">아이폰이 71%</text>
+<rect x="390" y="180" width="220" height="80" rx="8" fill="#fff" stroke="#0c8a2e" stroke-width="1.5"/><text x="500" y="206" text-anchor="middle" font-size="12" font-weight="650">서비스 매출 $123.3B</text><text x="500" y="225" text-anchor="middle" font-size="10" fill="#52514e">총이익률 76.2%</text><text x="500" y="242" text-anchor="middle" font-size="10" fill="#52514e">앱 장터·광고·클라우드·보증·결제</text>
+<path d="M600,110 C640,140 620,170 590,178" fill="none" stroke="#0c8a2e" stroke-width="1.8" marker-end="url(#ar)"/><text x="660" y="150" text-anchor="middle" font-size="9.5" fill="#0c8a2e">쓰는 동안</text><text x="660" y="162" text-anchor="middle" font-size="9.5" fill="#0c8a2e">계속 결제</text>
+<line x1="320" y1="112" x2="230" y2="176" stroke="#2a78d6" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="350" y="290" text-anchor="middle" font-size="10" fill="#52514e">서비스는 매출의 25.8% 지만 총이익의 40.2% — 기계가 많이 깔릴수록 커지는 구조</text>
+</svg></div>
+<p class="src">출처: 매출·총이익률 [10-K FY2026 p.26·p.27] · 연구개발 [p.27] · 직접/간접 유통 비중 [p.2] · 제조 구매 약정 $89.7B(12개월 안 $82.7B) [p.28]. 서비스 중 광고에는 "제3자 라이선스 계약"이 들어 있고 [p.1], 10-K 는 그 예로 구글(Google LLC)이 애플 기기에 검색을 제공하는 제휴를 적었습니다 [p.17]. 금액은 공시하지 않습니다.</p>
+<h2>③ 매출 구성 — 두 축</h2>
+<h3>제품별 — 5년 (백만 달러)</h3>
+<div class="scroll"><table><thead><tr><th>구분</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>FY2026</th><th>FY26 비중</th><th>5년 전 대비</th></tr></thead>
+<tr><td>iPhone</td><td>205,489</td><td>200,583</td><td>201,183</td><td>209,586</td><td>254,098</td><td>53.1%</td><td class="pos">+23.7%</td></tr>
+<tr><td>Mac</td><td>40,177</td><td>29,357</td><td>29,984</td><td>33,708</td><td>37,929</td><td>7.9%</td><td class="neg">−5.6%</td></tr>
+<tr><td>iPad</td><td>29,292</td><td>28,300</td><td>26,694</td><td>28,023</td><td>27,929</td><td>5.8%</td><td class="neg">−4.7%</td></tr>
+<tr><td>웨어러블·홈·액세서리</td><td>41,241</td><td>39,845</td><td>37,005</td><td>35,686</td><td>35,577</td><td>7.4%</td><td class="neg">−13.7%</td></tr>
+<tr><td>서비스</td><td>78,129</td><td>85,200</td><td>96,169</td><td>109,158</td><td>123,301</td><td>25.8%</td><td class="pos">+57.8%</td></tr>
+<tr class="hl"><td><b>합계</b></td><td><b>394,328</b></td><td><b>383,285</b></td><td><b>391,035</b></td><td><b>416,161</b></td><td><b>478,834</b></td><td>100%</td><td>+21.4%</td></tr></table></div>
+<p class="src">FY2024~FY2026 [10-K FY2026 p.26] · FY2022~FY2023 [10-K FY2024 p.23].</p>
+<h3>총이익률 — 제품 vs 서비스</h3><div class="scroll"><table><thead><tr><th>구분</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>FY2026</th></tr></thead>
+<tr><td>제품 총이익률</td><td>36.3%</td><td>36.5%</td><td>37.2%</td><td>36.8%</td><td>39.3%</td></tr>
+<tr><td>서비스 총이익률</td><td>71.7%</td><td>70.8%</td><td>73.9%</td><td>75.4%</td><td>76.2%</td></tr>
+<tr class="hl"><td>회사 전체</td><td>43.3%</td><td>44.1%</td><td>46.2%</td><td>46.9%</td><td>48.8%</td></tr>
+<tr><td>서비스가 총이익에서 차지하는 비중</td><td>32.8%</td><td>35.7%</td><td>39.3%</td><td>42.2%</td><td>40.2%</td></tr></table></div>
+<p class="src">FY2024~FY2026 [10-K FY2026 p.27] · FY2022~FY2023 [10-K FY2024 p.24]. FY2026 제품 총이익률 상승은 "제품 구성과 관세 환급 때문이며, 메모리를 포함한 높은 원가가 일부 상쇄"했다고 적혀 있습니다 [p.27].</p>
+<h3>지역별 — 어디서 벌고 어디서 까먹나</h3><div class="scroll"><table><thead><tr><th>지역 부문</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>FY2026</th><th>FY26 비중</th><th>FY26 부문 이익률</th></tr></thead>
+<tr><td>미주</td><td>169,658</td><td>162,560</td><td>167,045</td><td>178,353</td><td>198,083</td><td>41.4%</td><td>43.4%</td></tr>
+<tr><td>유럽(인도·중동·아프리카 포함)</td><td>95,118</td><td>94,294</td><td>101,328</td><td>111,032</td><td>127,604</td><td>26.6%</td><td>45.5%</td></tr>
+<tr><td>중화권(홍콩·대만 포함)</td><td>74,200</td><td>72,559</td><td>66,952</td><td>64,377</td><td>82,378</td><td>17.2%</td><td>42.9%</td></tr>
+<tr><td>일본</td><td>25,977</td><td>24,257</td><td>25,052</td><td>28,703</td><td>30,908</td><td>6.5%</td><td>47.4%</td></tr>
+<tr><td>기타 아시아태평양</td><td>29,375</td><td>29,615</td><td>30,658</td><td>33,696</td><td>39,861</td><td>8.3%</td><td>46.1%</td></tr>
+<tr><td>본사(연구개발·일반관리)</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>−$54.4B</td></tr></table></div>
+<p class="src">매출 FY2024~FY2026 [10-K FY2026 p.25] · FY2022~FY2023 [10-K FY2024 p.22] · 부문 영업이익 [10-K FY2026 p.52]. 부문 이익에는 연구개발·일반관리비가 빠져 있어(본사로 집계) 회사 전체 영업이익률(33.0%)보다 높습니다. 나라별로는 미국 $167.7B(35.0%), 중국(홍콩·대만 포함) $82.4B(17.2%) [p.52].</p>
+<div class="note"><b>해외 비중 65%.</b> 미국 밖 매출이 65% 이고, 중화권 한 곳이 17% 입니다. 중화권 매출은 FY2024 −8%, FY2025 −4% 로 줄다가 FY2026 +28% 로 돌아섰습니다 [10-K FY2026 p.25, FY2025·FY2024 비교]. 10-K 는 관세, 미·중 무역 갈등, 중국의 데이터 규제를 위험 요인으로 적었습니다 [p.6·p.17].</div>
+<h2>④ 고객 &amp; 경쟁사</h2>
+<p><b>고객.</b> 개인 소비자, 중소기업, 교육, 대기업, 정부입니다. 매출의 약 60% 는 통신사·리셀러 같은 간접 유통을 거칩니다 [10-K FY2026 p.2]. 10-K 는 매출의 10% 를 넘는 개별 고객을 따로 적지 않았고, 대신 매출채권이 통신사·리셀러에 몰릴 수 있다고 적었습니다 [p.19].</p>
+<p><b>경쟁사.</b> 10-K 는 경쟁사 이름을 적지 않습니다. 대신 "공격적인 가격 인하", "모방", 그리고 FY2026 에 처음 "인공지능 개발·배포 경쟁"을 경쟁 요인으로 적었습니다. 애플은 스마트폰·PC·태블릿·웨어러블 모두에서 "소수 점유율"이라고 스스로 밝힙니다 [p.2·p.3].</p>
+<ul><li><span class="tag i">공시 밖</span><b>안드로이드 스마트폰 제조사(삼성 등)</b> — 가격대가 넓고 저가 제품까지 있음. 애플은 고가 중심.</li><li><span class="tag i">공시 밖</span><b>윈도우 PC 진영</b> — 맥은 PC 시장의 일부. 애플은 자체 칩(애플 실리콘)과 운영체제를 함께 만든다는 점이 다름.</li><li><span class="tag i">공시 밖</span><b>대형 AI·클라우드 회사</b> — 10-K FY2026 은 AI 기능에 필요한 연산 자원을 외부 클라우드에서도 빌린다고 적었습니다 [p.4]. 경쟁자이자 공급자인 셈입니다.</li></ul>
+<p class="src">경쟁사 이름은 10-K 에 없어 일반적으로 알려진 구도로 적었습니다(공시 밖 정보).</p>
+<h2>⑤ 이 업종의 핵심 KPI</h2>
+<h3>KPI 1 — 서비스 비중 (매출 · 총이익)</h3><p class="sm">왜 보나: 기계는 몇 년에 한 번 사지만 서비스는 매달 결제합니다. 서비스 비중이 오를수록 이익이 기계 교체 주기에 덜 흔들립니다.</p>
+<svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="서비스가 차지하는 비중 (%)" style="max-width:840px">
+<text x="8" y="14" font-size="11.5" font-weight="650" fill="#0b0b0b">서비스가 차지하는 비중 (%)</text>
+<text x="692" y="14" text-anchor="end" font-size="9.5" fill="#898781">파랑 = 매출 · 초록 = 총이익</text>
+<line x1="8" y1="205.0" x2="692" y2="205.0" stroke="#898781" stroke-width="1"/>
+<rect x="21.0" y="122.8" width="42.4" height="82.2" rx="2" fill="#2a78d6"/>
+<text x="42.2" y="118.8" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">19.8%</text>
+<text x="42.2" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2022</text>
+<text x="42.2" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">매출</text>
+<rect x="89.4" y="112.8" width="42.4" height="92.2" rx="2" fill="#2a78d6"/>
+<text x="110.6" y="108.8" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">22.2%</text>
+<text x="110.6" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2023</text>
+<text x="110.6" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">매출</text>
+<rect x="157.8" y="102.9" width="42.4" height="102.1" rx="2" fill="#2a78d6"/>
+<text x="179.0" y="98.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">24.6%</text>
+<text x="179.0" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2024</text>
+<text x="179.0" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">매출</text>
+<rect x="226.2" y="96.1" width="42.4" height="108.9" rx="2" fill="#2a78d6"/>
+<text x="247.4" y="92.1" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">26.2%</text>
+<text x="247.4" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2025</text>
+<text x="247.4" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">매출</text>
+<rect x="294.6" y="98.1" width="42.4" height="106.9" rx="2" fill="#2a78d6"/>
+<text x="315.8" y="94.1" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">25.8%</text>
+<text x="315.8" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2026</text>
+<text x="315.8" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">매출</text>
+<rect x="363.0" y="68.8" width="42.4" height="136.2" rx="2" fill="#0c8a2e"/>
+<text x="384.2" y="64.8" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">32.8%</text>
+<text x="384.2" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2022</text>
+<text x="384.2" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">총이익</text>
+<rect x="431.4" y="56.9" width="42.4" height="148.1" rx="2" fill="#0c8a2e"/>
+<text x="452.6" y="52.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">35.7%</text>
+<text x="452.6" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2023</text>
+<text x="452.6" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">총이익</text>
+<rect x="499.8" y="41.8" width="42.4" height="163.2" rx="2" fill="#0c8a2e"/>
+<text x="521.0" y="37.8" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">39.3%</text>
+<text x="521.0" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2024</text>
+<text x="521.0" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">총이익</text>
+<rect x="568.2" y="30.0" width="42.4" height="175.0" rx="2" fill="#0c8a2e"/>
+<text x="589.4" y="26.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">42.2%</text>
+<text x="589.4" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2025</text>
+<text x="589.4" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">총이익</text>
+<rect x="636.6" y="38.1" width="42.4" height="166.9" rx="2" fill="#0c8a2e"/>
+<text x="657.8" y="34.1" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">40.2%</text>
+<text x="657.8" y="224" text-anchor="middle" font-size="9.5" fill="#52514e">FY2026</text>
+<text x="657.8" y="236" text-anchor="middle" font-size="9.5" fill="#52514e">총이익</text>
+</svg>
+<p class="src">계산: 서비스 매출 ÷ 전체 매출, 서비스 총이익 ÷ 전체 총이익 (직접 계산) [10-K FY2026 p.26·p.27, FY2024 p.23·p.24].</p>
+<h3>KPI 2 — 제품 총이익률과 메모리 원가</h3><p class="sm">왜 보나: 기기 원가에서 메모리 같은 부품 값이 오르면 제품 이익률이 바로 깎입니다. FY2026 10-K 는 이 위험을 처음으로 "더 심해질 것"이라고 적었습니다.</p>
+<div class="scroll"><table><thead><tr><th>분기</th><th>Q1 FY2026</th><th>Q2 FY2026</th><th>Q3 FY2026</th><th>Q4 FY2026</th><th>Q1 FY2027 가이던스</th></tr></thead>
+<tr><td>회사 총이익률</td><td>48.2%</td><td>49.3%</td><td>50.1%</td><td>47.9%</td><td>45~46%</td></tr>
+<tr><td>관세 환급 효과</td><td>—</td><td>—</td><td>약 +2%p</td><td>약 +1%p</td><td>—</td></tr></table></div>
+<p class="src">총이익률은 8-K 실적 보도자료의 매출·총이익으로 계산 · 관세 환급 효과는 같은 보도자료 본문 [8-K FQ3-26, FQ4-26]. 가이던스와 "주로 메모리 원가 상승과 Siri AI 관련 비용" 설명은 [콜 Q4 FY26]. CFO 는 관세 환급을 빼면 9월 분기 회사·제품 총이익률이 직전 분기보다 약 1%p 낮았고 그 주된 이유가 메모리 원가라고 말했습니다 [콜 Q4 FY26].</p>
+<h2>⑥ 경영진 &amp; 오너십</h2><ul>
+<li><b>CEO 존 터너스(John Ternus, 50세)</b> — 2026년 9월 1일 취임. 2001년 입사, 2021년부터 하드웨어 엔지니어링 수석부사장. 팀 쿡은 같은 날 이사회 의장(Executive Chair)으로, 아트 레빈슨 의장은 선임 사외이사로 옮겼습니다 [8-K 2026-04-20]. 창업자는 경영에 관여하지 않습니다.</li>
+<li><b>지분.</b> 뱅가드 9.63%, 블랙록 7.10%. 현직 이사·임원 12명 합계 9,079,765주로 0.06% 입니다 [DEF 14A 2026 p.81].</li>
+<li><b>보수.</b> 팀 쿡의 2025 회계연도 총보수 $74.3M(주식 $57.5M 포함). 같은 해 CFO 케반 파레크 $22.5M [DEF 14A 2026 p.53]. 새 CEO 의 보수는 다음 위임장(2027년 1월 예상)에서 확인해야 합니다.</li></ul>
+<h2>⑦ 주주환원</h2><div class="scroll"><table><thead><tr><th>연도</th><th>자사주 매입</th><th>배당</th><th>합계 ÷ FCF</th><th>기말 발행주식수(백만)</th><th>전년 대비</th></tr></thead>
+<tr><td>FY2022</td><td>$89.4B</td><td>$14.8B</td><td>94%</td><td>15,943</td><td class="pos">−2.9%</td></tr>
+<tr><td>FY2023</td><td>$77.5B</td><td>$15.0B</td><td>93%</td><td>15,550</td><td class="pos">−2.5%</td></tr>
+<tr><td>FY2024</td><td>$94.9B</td><td>$15.2B</td><td>101%</td><td>15,117</td><td class="pos">−2.8%</td></tr>
+<tr><td>FY2025</td><td>$90.7B</td><td>$15.4B</td><td>107%</td><td>14,773</td><td class="pos">−2.3%</td></tr>
+<tr><td>FY2026</td><td>$86.4B</td><td>$15.7B</td><td>75%</td><td>14,532</td><td class="pos">−1.6%</td></tr>
+</table></div>
+<p class="src">현금흐름표 [10-K FY2026 p.36, FY2024 p.33] · 발행주식수는 SEC XBRL 집계(각 연도 10-K 재무상태표 값). 5년 합계: 자사주 $439.0B + 배당 $76.2B = FCF 합계 $554.7B 의 93%.</p>
+<div class="box" style="background:#f7fafe"><p><b>번 돈의 대부분을 돌려주고, 주식 수는 실제로 줄었습니다.</b> 5년 동안 발행주식수가 −11.5% 줄었습니다. 주식보상비(FY2026 $13.8B)로 새로 나가는 주식보다 사들이는 주식이 많았다는 뜻입니다 [10-K FY2026 p.36]. 분기 배당은 주당 $0.27(2026년 5월 $0.26 에서 인상)이고, 주가 $328.73 기준 연 수익률은 약 0.33% 입니다. 2026년 4월 $1,000억 매입 프로그램을 새로 발표했고, 9월 말 남은 한도는 약 $1,140억 입니다 [p.22·p.28].</p></div>
+<h2>⑧ 이 회사가 망하는 시나리오 → 리스크 3개</h2><div class="warn"><b>사람들이 새 아이폰을 사야 할 이유를 못 느끼는 시기에, 메모리 값과 앱 장터 규제가 동시에 마진을 깎으면 — 기계 판매와 서비스 수수료가 함께 줄어 이 구조의 두 바퀴가 같이 멈춥니다.</b></div><ol>
+<li><b>부품(메모리) 원가.</b> 10-K 는 메모리·저장장치 원가 상승이 "더 심해질 것"으로 본다고 적었고, 가격 인상이 이를 다 메우지 못하고 수요를 줄일 수 있다고 적었습니다 [10-K FY2026 p.3·p.9]. 다음 분기 총이익률 가이던스는 45~46% 로 FY2026(48.8%)보다 낮습니다 [콜 Q4 FY26].</li>
+<li><b>앱 장터와 제휴 수입에 대한 규제·소송.</b> EU 는 2025년 €5억 벌금을 매겼고, 다른 조사에서 위반이 확정되면 전 세계 매출의 최대 10% 까지 벌금을 매길 수 있습니다 [p.20]. 미국에서는 에픽게임즈 사건으로 2025년 외부 결제 연결에 수수료를 못 받게 됐고, 같은 해 12월 항소법원이 일부 수수료는 받을 수 있다며 1심으로 돌려보냈으며, 2026년 6월 대법원이 애플의 상고를 받아들였습니다 [p.21]. 검색 제휴도 걸려 있습니다. 구글 반독점 판결의 시정조치가 항소 중이고, 미 법무부 안대로 바뀌면 구글이 애플에 검색 대가를 주지 못하게 될 수 있다고 10-K 는 적었습니다. FY2026 에는 "재판 결과와 상관없이 이 계약이 좋은 조건으로 갱신되지 않을 수 있다"는 문장과, 제3자 라이선스가 실적에 크게 기여한다는 문장이 새로 들어갔습니다 [p.17·p.18].</li>
+<li><b>중국과 관세.</b> 매출의 17% 가 중화권이고, 생산도 아시아에 몰려 있습니다. 반도체 관세(232조) 추가 조치 가능성이 남아 있습니다 [p.6·p.24].</li></ol>
+<h2>⑨ 핵심 재무 — 5년</h2><div class="scroll"><table><thead><tr><th>항목 (백만 달러)</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>FY2026</th></tr></thead>
+<tr><td>매출</td><td>394,328</td><td>383,285</td><td>391,035</td><td>416,161</td><td>478,834</td></tr>
+<tr><td>　전년 대비</td><td>—</td><td>−2.8%</td><td>+2.0%</td><td>+6.4%</td><td>+15.1%</td></tr>
+<tr><td>영업이익</td><td>119,437</td><td>114,301</td><td>123,216</td><td>133,050</td><td>158,063</td></tr>
+<tr><td>　영업이익률</td><td>30.3%</td><td>29.8%</td><td>31.5%</td><td>32.0%</td><td>33.0%</td></tr>
+<tr><td>잉여현금흐름(FCF)</td><td>111,443</td><td>99,584</td><td>108,807</td><td>98,767</td><td>136,056</td></tr>
+<tr><td>　전년 대비</td><td>—</td><td>−10.6%</td><td>+9.3%</td><td>−9.2%</td><td>+37.8%</td></tr>
+<tr><td>총차입금 (CP + 사채)</td><td>120,069</td><td>111,088</td><td>106,629</td><td>98,657</td><td>80,111</td></tr>
+<tr><td>순부채 (− 는 순현금)</td><td>-49,040</td><td>-51,011</td><td>-50,021</td><td>-33,763</td><td>-56,824</td></tr>
+</table></div>
+<p class="src">손익 [10-K FY2026 p.32, FY2024 p.29] · 현금흐름 [FY2026 p.36, FY2024 p.33] · 재무상태표 [FY2026 p.34, FY2024 p.31]. FCF = 영업활동현금흐름 − 유형자산 취득지출. 순부채 = 기업어음 + 사채(유동·비유동) − 현금 − 유가증권(유동·비유동). 순부채가 음수라 순부채/EBITDA 배수는 의미가 없습니다.</p>
+<div class="grid2"><svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="매출 ($B)" style="max-width:432px">
+<text x="8" y="14" font-size="11.5" font-weight="650" fill="#0b0b0b">매출 ($B)</text>
+<line x1="8" y1="205.0" x2="352" y2="205.0" stroke="#898781" stroke-width="1"/>
+<rect x="21.0" y="60.9" width="42.7" height="144.1" rx="2" fill="#2a78d6"/>
+<text x="42.4" y="56.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">394</text>
+<text x="42.4" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2022</text>
+<rect x="89.8" y="64.9" width="42.7" height="140.1" rx="2" fill="#2a78d6"/>
+<text x="111.2" y="60.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">383</text>
+<text x="111.2" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2023</text>
+<rect x="158.6" y="62.1" width="42.7" height="142.9" rx="2" fill="#2a78d6"/>
+<text x="180.0" y="58.1" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">391</text>
+<text x="180.0" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2024</text>
+<rect x="227.4" y="52.9" width="42.7" height="152.1" rx="2" fill="#2a78d6"/>
+<text x="248.8" y="48.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">416</text>
+<text x="248.8" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2025</text>
+<rect x="296.2" y="30.0" width="42.7" height="175.0" rx="2" fill="#2a78d6"/>
+<text x="317.6" y="26.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">479</text>
+<text x="317.6" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2026</text>
+</svg><svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="영업이익 ($B)" style="max-width:432px">
+<text x="8" y="14" font-size="11.5" font-weight="650" fill="#0b0b0b">영업이익 ($B)</text>
+<line x1="8" y1="205.0" x2="352" y2="205.0" stroke="#898781" stroke-width="1"/>
+<rect x="21.0" y="72.8" width="42.7" height="132.2" rx="2" fill="#2a78d6"/>
+<text x="42.4" y="68.8" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">119</text>
+<text x="42.4" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2022</text>
+<rect x="89.8" y="78.5" width="42.7" height="126.5" rx="2" fill="#2a78d6"/>
+<text x="111.2" y="74.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">114</text>
+<text x="111.2" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2023</text>
+<rect x="158.6" y="68.6" width="42.7" height="136.4" rx="2" fill="#2a78d6"/>
+<text x="180.0" y="64.6" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">123</text>
+<text x="180.0" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2024</text>
+<rect x="227.4" y="57.7" width="42.7" height="147.3" rx="2" fill="#2a78d6"/>
+<text x="248.8" y="53.7" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">133</text>
+<text x="248.8" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2025</text>
+<rect x="296.2" y="30.0" width="42.7" height="175.0" rx="2" fill="#2a78d6"/>
+<text x="317.6" y="26.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">158</text>
+<text x="317.6" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2026</text>
+</svg><svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FCF ($B)" style="max-width:432px">
+<text x="8" y="14" font-size="11.5" font-weight="650" fill="#0b0b0b">FCF ($B)</text>
+<line x1="8" y1="205.0" x2="352" y2="205.0" stroke="#898781" stroke-width="1"/>
+<rect x="21.0" y="61.7" width="42.7" height="143.3" rx="2" fill="#0c8a2e"/>
+<text x="42.4" y="57.7" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">111</text>
+<text x="42.4" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2022</text>
+<rect x="89.8" y="76.9" width="42.7" height="128.1" rx="2" fill="#0c8a2e"/>
+<text x="111.2" y="72.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">100</text>
+<text x="111.2" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2023</text>
+<rect x="158.6" y="65.0" width="42.7" height="140.0" rx="2" fill="#0c8a2e"/>
+<text x="180.0" y="61.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">109</text>
+<text x="180.0" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2024</text>
+<rect x="227.4" y="78.0" width="42.7" height="127.0" rx="2" fill="#0c8a2e"/>
+<text x="248.8" y="74.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">99</text>
+<text x="248.8" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2025</text>
+<rect x="296.2" y="30.0" width="42.7" height="175.0" rx="2" fill="#0c8a2e"/>
+<text x="317.6" y="26.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">136</text>
+<text x="317.6" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2026</text>
+</svg><svg viewBox="0 0 360 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="총차입금 ($B)" style="max-width:432px">
+<text x="8" y="14" font-size="11.5" font-weight="650" fill="#0b0b0b">총차입금 ($B)</text>
+<line x1="8" y1="205.0" x2="352" y2="205.0" stroke="#898781" stroke-width="1"/>
+<rect x="21.0" y="30.0" width="42.7" height="175.0" rx="2" fill="#52514e"/>
+<text x="42.4" y="26.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">120</text>
+<text x="42.4" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2022</text>
+<rect x="89.8" y="43.1" width="42.7" height="161.9" rx="2" fill="#52514e"/>
+<text x="111.2" y="39.1" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">111</text>
+<text x="111.2" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2023</text>
+<rect x="158.6" y="49.6" width="42.7" height="155.4" rx="2" fill="#52514e"/>
+<text x="180.0" y="45.6" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">107</text>
+<text x="180.0" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2024</text>
+<rect x="227.4" y="61.2" width="42.7" height="143.8" rx="2" fill="#52514e"/>
+<text x="248.8" y="57.2" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">99</text>
+<text x="248.8" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2025</text>
+<rect x="296.2" y="88.2" width="42.7" height="116.8" rx="2" fill="#52514e"/>
+<text x="317.6" y="84.2" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">80</text>
+<text x="317.6" y="204" text-anchor="middle" font-size="9.5" fill="#52514e">FY2026</text>
+</svg></div>
+<div class="note"><b>이익과 현금이 엇갈린 해가 있습니다.</b> FY2025 영업이익은 +8.0% 늘었는데 FCF 는 −9.2% 줄었습니다. 영업활동현금흐름이 $118.3B 에서 $111.5B 로 줄었기 때문인데, 그 세부 이유는 이 카드에서 확인하지 못했습니다(현금흐름표의 운전자본·세금 항목을 봐야 합니다). FY2026 에는 FCF 가 +37.8% 늘어 다시 이익보다 빠르게 늘었습니다.</div>
+<h2>⑩ 내가 아직 모르는 것</h2><ul>
+<li><b>메모리 원가가 FY2027 전체 마진을 얼마나 깎을지.</b> 회사는 다음 분기 가이던스(45~46%)만 냈습니다. 1월 말 FY2027 1분기 실적이 첫 확인 지점입니다.</li>
+<li><b>제3자 라이선스(제휴) 수입의 크기.</b> 10-K 는 구글을 상대방으로 적었지만 금액은 밝히지 않고 "크게 기여한다"고만 적었습니다 [p.17·p.18].</li>
+<li><b>AI 투자의 규모.</b> 연구개발비가 FY2026 에 32% 늘었고 그 이유로 AI 를 포함한 인프라 비용을 꼽았지만 [p.27], 설비투자는 $9.0B 로 오히려 줄었습니다 [p.36]. 데이터센터 용량 약정이 얼마인지는 따로 공시되지 않았습니다(기타 구매 약정 $27.3B 안에 섞여 있음) [p.28].</li>
+<li><b>에픽게임즈 사건의 대법원 결론.</b> 2026년 6월 심리가 받아들여졌습니다 [p.21].</li></ul>
+<h2>📎 사용한 자료</h2><ul><li>10-K FY2022 · FY2023 · FY2024 · FY2025 · FY2026 (FY2026 은 2026-11-03 제출)</li><li>8-K Exhibit 99.1 실적 보도자료 FY2024 1분기 ~ FY2026 4분기 (12건) · 8-K 2026-04-20 (CEO 교체)</li><li>DEF 14A 2026 (2026-01-08 제출, FY2025 보수 · 2026-01-02 기준 지분)</li><li>어닝콜 전사본 FY2024 1분기 ~ FY2026 4분기 (roic.ai, 줄 번호 없음 — [콜 Q4 FY26] 처럼 분기로 표시)</li><li>SEC XBRL 집계(data.sec.gov): 발행주식수, FY2016~FY2021 현금흐름</li><li>문서 밖 입력값: 주가 $328.73 (2026-12-17 종가) 한 가지. 원화 환산은 하지 않았습니다.</li></ul>
+<div class="warn"><b>⚠️ 이 카드는 투자 판단의 근거가 아닙니다.</b> 정보 정리 목적이며 매수·매도·보유 의견이 아닙니다. '공시 밖' 표시가 붙은 내용은 공시에 적힌 사실이 아닙니다. 투자 판단과 결과는 본인 책임입니다.</div>
+</div>
+</body></html>

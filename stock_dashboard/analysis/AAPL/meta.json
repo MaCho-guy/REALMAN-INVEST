@@ -1,7 +1,19 @@
 {
-  "name": "Apple",
-  "generated": "",
-  "mode": "",
-  "sources": [],
-  "note": "분석 미생성 — Claude 스킬로 생성 후 이 파일을 채우십시오."
+  "name": "Apple (AAPL)",
+  "generated": "2026-12-18",
+  "mode": "filing",
+  "sources": [
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl014016-def14a.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000032019326000024/a8-kex991q4202609262026.htm",
+    "https://www.sec.gov/Archives/edgar/data/320193/000114036126015711/ef20071035_8k.htm",
+    "https://www.roic.ai/quote/AAPL/transcripts/2026-year/4-quarter",
+    "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+    "https://stockanalysis.com/stocks/aapl/history/"
+  ],
+  "note": "공시 원문 기반(10-K FY2022~FY2026, 8-K 실적 보도자료 12분기 · CEO 교체 · 사채, DEF 14A 2026, 어닝콜 12분기). 페이지 출처 명시(어닝콜은 분기로만). 원문은 SEC 에서 내장 브라우저로 받아 읽었습니다. 문서 밖 입력값은 주가($328.73, 2026-12-17 종가) 하나입니다. FY2016~FY2021 현금흐름 · 발행주식수는 SEC XBRL 집계. 다음 갱신 시점: FY2027 1분기 실적(2027년 1월 말 예상). 역DCF 계산은 같은 폴더의 reverse_dcf.py."
 }

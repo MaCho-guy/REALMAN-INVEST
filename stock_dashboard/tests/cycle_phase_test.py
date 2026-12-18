@@ -221,7 +221,10 @@ check("깨진 기록 → 사유를 보여줌", "읽지 못했습니다" in ui.re
 cl = ui.render_phase_checklist(ph, today, ck)
 check("체크리스트 — 다른 행 강조", cl.count('class="diff"') == 2)
 check("체크리스트 — 수동 항목 표시", "수동" in cl)
-check("체크리스트 — 다음 데이터 목록", "다음 데이터" in cl and "마이크론 FQ1-27" in cl)
+# 일정 이름을 박아 두면 그 날짜가 지난 뒤 기록을 갱신할 때 깨집니다 — 기록의 다음 일정으로 (12/18).
+nxt_up = ph.upcoming_from(today)
+check("체크리스트 — 다음 데이터 목록 (기록의 다음 일정)",
+      "다음 데이터" in cl and bool(nxt_up) and ui._esc(nxt_up[0].what) in cl, nxt_up[0].what if nxt_up else "일정 없음")
 
 print("── 요약 줄")
 r = sm.row_cycle({}, [], ph, today)

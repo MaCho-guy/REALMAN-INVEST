@@ -55,159 +55,185 @@ font-size:.75rem; background:#f4f4f1; padding:1px 4px; border-radius:3px; }
 .mu .kpi > div { min-width:130px; }
 .mu .kpi .lbl { font-size:.72rem; color:var(--muted); }
 .mu .kpi .val { font-size:1.3rem; font-weight:700; letter-spacing:-.02em; }
+.mu .q { border-left:3px solid var(--line); padding:4px 0 4px 12px; margin:8px 0; font-size:.82rem; }
+.mu .q .en { color:var(--ink2); font-style:italic; }
+.mu .q .ko { margin-top:2px; }
+.mu .tag { display:inline-block; font-size:.68rem; font-weight:650; border-radius:3px; padding:1px 6px; margin-right:4px; }
+.mu .tag.new { background:#e6f4e6; color:#0a6b0a; } .mu .tag.gone { background:#fdeaea; color:#a12222; }
+.mu .tag.chg { background:var(--blue-l); color:var(--blue-d); } .mu .tag.same { background:#f1f0ea; color:var(--ink2); }
+.mu td.l, .mu th.l { text-align:left; } .mu td.c, .mu th.c { text-align:center; }
+.mu .scroll { overflow-x:auto; } .mu .scroll table { min-width:560px; }
+.mu .story p { font-size:.9rem; line-height:1.75; margin-bottom:14px; }
+.mu .fix { border:1px solid var(--blue); background:#f7fafe; }
+.mu .fix .box-t { color:var(--blue-d); }
+.mu table.nw td:first-child, .mu table.nw th { white-space:nowrap; }
+.mu table.gw td:nth-child(-n+7) { white-space:nowrap; }
 </style>
 </head><body>
 <div class="mu">
 <h1>마이크론 — 지난 3년의 스토리</h1>
-<div class="sub">기업 스토리 리더 · FY2024~FY2026 · 생성 2026-11-05</div>
-<div class="mode">📡 웹검색 기반 미니 버전 · 10-K 원문 비교 아님</div>
-<div class="box note"><div class="box-t">먼저 이 분석의 한계를 밝힙니다</div>
-<p style="margin:0">이 스킬의 제대로 된 사용법은 <b>10-K 3개년 PDF 와 어닝콜 트랜스크립트 4~8분기를 나란히 놓고 문장 단위로 비교</b>하는 것입니다. 지금은 그 문서들을 직접 갖고 있지 않아, 공시 요약 서비스와 실적발표 준비발언문·Q&amp;A 트랜스크립트의 공개된 부분을 근거로 했습니다.
-<br><br>따라서 <b>"사라진 문구"는 리스크 요인 단위까지만 확인</b>했고, 문장 단위 삭제·변경은 추적하지 못했습니다. FY2024·FY2025·FY2026 10-K PDF 를 업로드하시면 문장 단위 비교로 정밀도가 크게 올라갑니다.</p></div>
+<div class="sub">기업 스토리 리더 · FY2024 1분기(2023년 12월) ~ FY2026 4분기(2026년 9월) · 생성 2026-11-25 · 갱신 2026-12-11</div>
+<div class="mode">📄 10-K 5개년 · 어닝콜 12분기 · 8-K 원문 비교 · 출처 명시</div>
+<div class="box note"><div class="box-t">먼저 자료의 한계</div>
+<p>받은 어닝콜 12개 중 4개(FY2025 1분기, FY2026 1·3·4분기)는 본 실적 콜이 아니라 <b>애널리스트 후속 콜</b>이어서 CEO 준비 발언과 가이던스가 없습니다. FY2026 1·3·4분기는 회사 IR 준비 발언문 전문으로, FY2025 1분기는 준비 발언문 발췌로 메웠습니다(2026-11-25 보완). 준비 발언문에는 질의응답이 없어 이 네 분기는 긍정·신중 단어 비를 계산하지 않았습니다. 트랜스크립트는 기계 전사본이라 제품명 오기가 있습니다. 줄 번호(L)는 프로젝트에 올린 트랜스크립트 기준입니다.</p></div>
 <h2>📌 한 줄 요약</h2>
-<div class="drill"><b>3년 전 "언제 흑자로 돌아설까"를 묻던 회사가 지금은 "왜 더 못 만드나"를 묻는 회사로 바뀌었고 — 경영진의 자신감은 그대로인데, 시장은 그 말을 6월부터 할인하기 시작했습니다.</b></div>
+<div class="drill"><b>3년 전 "언제 흑자로 돌아서나"를 설명하던 회사가 지금은 "앞으로 5년 치를 미리 계약했다"고 말합니다. 말은 더 강해졌는데, 가장 중요한 제품(HBM)의 숫자는 공개를 멈췄습니다.</b></div>
 <h2>📖 스토리</h2>
-<p><b>3년 전, 이 회사는 생존을 이야기하고 있었습니다.</b> FY2023 에 마이크론은 잉여현금흐름 −61억 달러를 기록했습니다. 돈을 버는 게 아니라 태우고 있었습니다. 회사는 설비투자를 FY2022 121억 달러에서 FY2023 77억 달러로 깎았습니다. FY2024 1분기(2023년 12월) 실적발표에서 CEO 산자이 메흐로트라가 한 말은 "2024년 내내 사업 펀더멘털이 개선될 것으로 예상하며, 2025년 업계 TAM 이 사상 최대를 기록할 전망"이었습니다. <span class="fact">사실</span> 그 분기 마이크론은 주당 95센트 적자였습니다. 즉 당시의 이야기는 <b>회복에 대한 약속</b>이었고, 근거는 미래 시장 규모였습니다.</p>
-<p><b>그런데 FY2026 에 일어난 일은 회복이 아니었습니다.</b> AI 데이터센터가 메모리를 빨아들이기 시작하자, 4개 분기 연속으로 매출이 기록을 갈아치웠습니다. 매출은 FY2025 374억 달러에서 FY2026 1,332억 달러로 3.5배가 됐습니다. 매출총이익률은 39.8%에서 80.7%로, 40%포인트 넘게 올랐습니다. FY2026 2분기 실적발표에서 회사가 한 말이 그 분위기를 가장 정확히 보여줍니다 — <span class="fact">사실</span> 다음 분기 <b>한 분기</b> 매출 가이던스가 FY2024 까지 회사 역사상 <b>모든 연간 매출</b>을 넘어선다는 것이었습니다. 이건 자신감이 아니라 거의 선언입니다.</p>
-<p><b>회사의 대응은 말을 바꾸는 데서 그치지 않았습니다.</b> 메흐로트라는 "AI 의 확산으로 메모리 산업이 구조적으로 전환됐다"고 말했고, 이 주장을 뒷받침하려고 과거 메모리 사이클에 없던 장치를 도입했습니다 — 약 1,000억 달러 규모의 take-or-pay(가져가거나 대금을 내는) 계약과, 고객이 미리 꽂아둔 약 220억 달러의 예치금·신용장입니다. <span class="fact">사실</span> FY2026 10-K 의 잔여 수행의무는 약 1,340억 달러이고, 그중 약 4분의 1 만이 향후 12개월 내 매출로 인식될 예정입니다. 공시 리스크 항목의 성격도 뒤집혔습니다. 과거 메모리 회사의 리스크는 "못 팔면 어쩌나"였는데, FY2026 10-K 에서 가장 크게 고쳐 쓴 항목은 <b>"고객 수요를 맞추지 못할 위험"과 "증설이 늦어지거나 비용이 초과될 위험"</b>입니다.</p>
-<p><b>그래서 지금, 경영진이 보는 미래는 이렇습니다.</b> 2026년 9월 30일 FY26 4분기 실적발표에서 회사는 2027년 전체 생산량의 75% 이상이 이미 계약됐고, HBM 은 2027년 물량 상당 부분이 2026년보다 훨씬 높은 가격에 팔렸다고 밝혔습니다. 메모리 수급은 2027년과 2028년 모두 타이트하게 유지되고, HBM 은 2028년까지 일반 DRAM 보다 빠르게 성장한다는 전망입니다. FY2027 1분기 가이던스는 매출 615억 달러 ± 15억 달러 — 컨센서스 572억 달러를 넘는 숫자입니다. 10월 16일 대만 타이중 HBM 후공정 공장 개소식에서는 2027년 계획 생산능력이 이미 완판이라고 했습니다. <b>공장이 첫 웨이퍼를 뽑기도 전에 그 생산물이 다 팔린 상태입니다.</b></p>
-<p><b><span class="fact interp">해석</span> 제가 보기엔, 이 스토리의 긴장은 회사와 시장 사이에 있습니다.</b> 경영진의 톤은 FY2026 내내 최고조를 유지했고 지금도 그렇습니다. 그런데 두 가지가 조용히 달라졌습니다. 첫째, <b>자사 가이던스와 컨센서스를 상회하는 폭이 쪼그라들었습니다</b> — 2분기 EPS 서프라이즈 +33.2%에서 4분기 +5.0%로. 회사가 더 이상 시장 기대를 크게 앞지르지 못하고 있습니다. 둘째, 주가는 2026년 6월 25일 1,255달러로 사상 최고를 찍은 뒤 11월 초 795~855달러로 <b>약 35% 내려왔습니다</b> — 그 사이 회사는 사상 최대 실적을 두 번 더 발표했는데도요. 2026년 11월 2일에는 경쟁사 키오시아의 보수적 전망만으로 5.8% 빠졌습니다.
-<br><br>메흐로트라 본인이 남긴 한 문장이 이 긴장의 핵심입니다. 그는 <b>메모리 공급이 언제 수요를 따라잡을지에 대해서는 가시성이 없다</b>고 인정했습니다. 회사는 "구조적 전환"을 말하고, 시장은 FY2027 컨센서스 EPS 대비 4.5배라는 가격을 매기고 있습니다. 주가수익비율 4.5배는 "이 이익은 지속되지 않는다"는 뜻입니다. <b>둘 중 하나는 틀렸고, 그게 이 종목의 전부입니다.</b></p>
+<div class="story">
+<p><b>3년 전, 이 회사는 적자 속에서 회복을 약속하고 있었습니다.</b> FY2023 매출은 한 해 만에 절반(−49.5%)이 됐고, 제품을 팔수록 손해여서 매출총이익이 −$1.42B 였습니다 [10-K FY2024 p.59]. 팔리지 않는 재고의 값을 $1.83B 깎아 냈고, 설비투자를 $12.1B 에서 $7.7B 로 줄였으며, 빚은 $6.9B 에서 $13.3B 로 거의 두 배가 됐습니다 [10-K FY2024 p.63, FY2023 p.59]. 2023년 12월 실적 콜에서도 회사는 다음 분기 주당 28센트 적자를 예고했습니다 [콜 Q1 FY24 L96]. 그 자리에서 CEO 가 내놓은 근거는 실적이 아니라 미래였습니다. 생성형 AI 가 이끄는 "다년 성장 국면의 초입"이라는 것이었습니다 [콜 Q1 FY24 L18].</p>
+<p><b>그런데 일어난 일은 회복이 아니라 가격 폭등이었습니다.</b> FY2024 는 출하량이 늘어서 살아났습니다(DRAM 출하량 40%대 중반 증가) [10-K FY2024 p.48]. FY2025 2분기에는 잠깐 흔들렸습니다. 매출이 전분기보다 8% 줄었고 NAND 공장은 감산 중이었습니다 [콜 Q2 FY25 L61·L71]. 회사는 석 달 전에 이미 매출 감소($8.71B → 가이던스 $7.9B)를 예고했습니다 [FQ1-25 준비 발언문 발췌]. 그 뒤가 달랐습니다. FY2026 한 해에 DRAM 값이 약 180%, NAND 값이 약 200% 올랐고 출하량은 20%대 중반만 늘었습니다 [10-K FY2026 p.56]. 매출은 $37.4B 에서 $133.2B 가 됐습니다. 2026년 3월 CEO 는 다음 한 분기 매출 가이던스가 FY2024 까지 회사 역사의 어느 한 해 매출보다 크다고 말했습니다 [콜 Q2 FY26 L15]. 그 분기 실제 매출은 그 가이던스마저 23.7% 넘었습니다.</p>
+<p><b>회사는 말만 바꾼 게 아니라 장사하는 방식을 바꿨습니다.</b> 10-K 사업 설명의 첫 문장은 FY2022 부터 FY2025 까지 4년 동안 글자 하나 바뀌지 않았는데, FY2026 에 처음으로 "AI 를 구동하는" 회사로 고쳐 썼습니다 [10-K FY2025 p.7, FY2026 p.7]. 2025년 12월에는 일반 소비자용 Crucial 사업에서 손을 떼기로 했습니다 [FY2026 p.10]. 그리고 메모리 업계에 없던 계약을 들여왔습니다. 고객이 물량을 안 가져가도 돈을 내야 하는 다년 계약입니다. 2026년 5월 말 약 $5B 였던 계약 잔액은 9월 초 약 $134B, 9월 말 약 $150B 가 됐고 계약은 6월 16건에서 9월 26건으로 늘었습니다 [10-Q Q3 FY26 p.21, 10-K FY2026 p.88, FQ3-26 준비 발언문 L41, FQ4-26 준비 발언문]. 이 계약에는 바닥만 있는 것이 아닙니다. 가장 큰 계약들은 기존 제품의 상한 가격을 2026년 2분기 시장가격으로 정했습니다 [FQ3-26 준비 발언문 L118]. 번 돈으로는 빚을 갚았습니다. 한 해에 $8.8B 를 조기 상환해 차입금이 $5.2B 남았습니다 [FY2026 p.78].</p>
+<p><b>그래서 지금, 경영진이 보는 미래는 "더 모자란다"입니다.</b> 2026년 9월 30일 회사는 FY2027 이 FY2026 보다 좋을 것이고, 2027년과 2028년의 수급은 2026년보다 훨씬 빠듯할 것이며, 공급이 수요를 따라잡는 시점은 보이지 않는다고 말했습니다. 그 근거로 설비투자를 다시 올렸습니다. FY2027 상반기에만 약 $25B, 하반기는 그보다 많습니다(FY2026 은 보조금 차감 후 $27.4B). 다음 분기 매출 가이던스는 $61.5B 입니다 [FQ4-26 준비 발언문, 8-K FQ4-26 보도자료]. 이사회는 12월 9일부터 쓸 자사주 매입 한도를 $35.16B 로 늘렸습니다 [10-K FY2026 p.61].</p>
+<p><span class="fact interp">해석</span><b>제가 보기에 이 이야기의 긴장은 "말의 세기"와 "보여주는 숫자" 사이에 있습니다.</b> 경영진의 표현은 3년 내내 강해졌고 약속은 대부분 지켜졌습니다. 그런데 같은 기간 조용히 달라진 것이 네 가지 있습니다. 첫째, FY2025 까지 분기마다 밝히던 HBM 매출을 FY2026 부터 밝히지 않습니다. CEO 는 2026년 3월 "지금은 HBM 이 아닌 제품의 마진이 더 높다"고 인정했습니다 [콜 Q2 FY26 L224]. 이번 호황의 주역이 HBM 이 아니라 일반 메모리 가격이라는 뜻으로 읽힙니다. 둘째, FY2026 10-K 의 가격 리스크 항목에 "우리와 다른 회사들이 공급을 늘리면 가격이 떨어질 수 있다"는 문장이 처음 들어갔습니다 [10-K FY2026 p.24]. 셋째, 가격 상승이 느려진다는 말이 두 번 연속 나왔습니다. 6월에는 다음 분기 마진 전망에 "가격 상승 속도의 의미 있는 둔화"를 반영했다고 했고 [FQ3-26 준비 발언문 L454], 9월에는 FY2027 남은 기간의 가격 상승이 더 완만할 것이라고 했습니다 [FQ4-26 준비 발언문, 콜 Q4 FY26 L39]. 넷째, 애널리스트들은 세 분기 연속으로 같은 것을 묻습니다. 불황이 오면 이 장기계약이 정말 버텨 주느냐는 질문입니다. 회사의 답은 "취소 조항이 없다"이지만 하한 가격은 공개하지 않았습니다. 이 회사를 판단하는 일은 결국 그 계약이 다음 하락기에 시험받기 전까지는 끝나지 않습니다.</p>
+</div>
 <h2>🔍 근거 1 — 공시 문장의 변화</h2>
-<h3>리스크 요인 구성</h3>
-<table>
-<thead><tr><th>항목</th><th>FY2025 10-K</th><th>FY2026 10-K (2026-10-09 제출)</th></tr></thead>
-<tbody>
-<tr><td>리스크 요인 총 개수</td><td>35건</td><td>36건 (4개 그룹)</td></tr>
-<tr><td>신규 등장</td><td>—</td><td>3건</td></tr>
-<tr><td>삭제</td><td>—</td><td>2건</td></tr>
-<tr><td>대폭 재작성</td><td>—</td><td>13건</td></tr>
-</tbody>
-</table>
-<h3>🔄 가장 크게 고쳐 쓴 문구 — 고객·전방시장 집중</h3>
-<div class="box">
-<p style="margin:0 0 8px"><b>FY2025 10-K / FY26 2분기 10-Q 원문</b><br>
-<span style="font-size:.8rem;color:#52514e">"In 2025, over half of our total revenue came from our top ten customers. Among our end markets, approximately one-half of our total revenue was concentrated in the data center end market."</span><br>
-<span style="font-size:.8rem">→ 2025년에 상위 10개 고객이 매출의 절반 이상을 차지했고, 전방시장 중에서는 데이터센터가 매출의 약 절반이었습니다.</span></p>
-<p style="margin:0"><b>FY2026 10-K</b> — 같은 항목이 <b>87% 재작성</b>되었고, 데이터센터 집중도가 <b>약 절반 → 약 60%</b> 로 올라갔으며, 고객사 증설 지연과 제3자 부품 부족이 완제품 판매를 끊을 수 있다는 내용이 새로 들어갔습니다.</p>
-</div>
-<p class="src"><span class="fact">사실</span> 출처: FY2026 10-K 리스크 요인 (2026-10-09) / FY2026 2분기 10-Q (2026-03). <span class="fact interp">해석</span> 집중도가 올라간 걸 회사가 스스로 더 크게 써놨습니다. 분모가 3.5배 커진 상황에서 집중도 비율이 올라갔다는 건, 성장이 데이터센터 한 곳에서만 나왔다는 뜻입니다.</p>
-<h3>🔄 숫자가 바뀐 문구 — 해외 선적 비중</h3>
-<table>
-<thead><tr><th>문구</th><th>FY2025</th><th>FY2026</th></tr></thead>
-<tbody>
-<tr><td>미국 외 본사 고객 비중</td><td>약 1/3</td><td>약 1/3 (변화 없음)</td></tr>
-<tr><td>미국 외로 선적된 제품 비중</td><td>약 80%</td><td><b>약 70%</b></td></tr>
-</tbody>
-</table>
-<p class="src"><span class="fact">사실</span> 두 수치 모두 10-K/10-Q 리스크 요인에 명시된 표현입니다. <span class="fact interp">해석</span> 고객 본사 분포는 그대로인데 선적지만 미국 쪽으로 10%포인트 옮겨왔습니다. 미국 내 AI 데이터센터 증설이 수요를 끌고 있다는 신호로 읽힐 여지가 있습니다.</p>
-<h3>🆕 새로 등장한 리스크 3건</h3>
-<ul>
-<li><b>노조 조직화와 파업 가능성</b> — 생산이 소수 팹에 집중되어 있어 파업이 고객 납품과 전략계약 이행을 위협할 수 있다는 내용. 2026년 10월 파업 투표가 거론되고 있습니다.</li>
-<li><b>증설 리스크의 성격 변화</b> — 수익 실현 지연, 비용 초과, 인력 부족, 그리고 <b>수요를 맞추지 못할 위험</b>을 강조하는 방향으로 재작성.</li>
-<li><b>생태계 지분투자 리스크</b> — 공급망 내 기업에 대한 투자 손실·환금성 위험. FY2026 에 약 10.5억 달러의 비시장성 지분을 취득했습니다.</li>
-</ul>
-<p class="src"><span class="fact interp">해석</span> 세 건 모두 "못 만들까"에 관한 리스크입니다. 메모리 회사가 수요 걱정이 아니라 공급 걱정을 공시에 새로 쓰는 건 사이클 상단의 특징이기도 하고, 회사가 주장하는 구조적 전환의 증거이기도 합니다. 같은 사실이 양쪽으로 읽힙니다.</p>
+<h3>리스크 요인 요약 목록의 항목 수 (10-K Item 1A "Risk Factor Summary")</h3>
+<div class="scroll"><table>
+<tr><th>항목</th><th>FY2022</th><th>FY2023</th><th>FY2024</th><th>FY2025</th><th>FY2026</th></tr>
+<tr><td>요약 목록 항목 수</td><td>31</td><td>30</td><td>31</td><td>31</td><td>32</td></tr>
+<tr><td>새로 생긴 항목</td><td class="na">—</td><td>0</td><td>1 (AI 의 사용과 진화)</td><td>0</td><td>1 (노동쟁의·노조·파업)</td></tr>
+<tr><td>없어진 항목</td><td class="na">—</td><td>1 (코로나19)</td><td>0</td><td>0</td><td>0</td></tr>
+</table></div>
+<p class="src">출처: 10-K FY2022 p.22, FY2023 p.21, FY2024 p.21, FY2025 p.22, FY2026 p.23. 요약 목록 기준이며, 표현만 고친 항목은 '새로 생김/없어짐'에 넣지 않았습니다.</p>
+<div class="box fix"><div class="box-t">11월 5일 판 정정</div>
+<p>웹 요약에 기대어 "FY2026 10-K 리스크 요인 36건 · 신규 3건 · 삭제 2건 · 대폭 재작성 13건 · 87% 재작성"이라고 적었던 수치는 원문에서 확인되지 않습니다. 원문의 요약 목록은 31개에서 32개로 늘었고, 새 항목은 노동쟁의 1개, 없어진 항목은 0개입니다. "삭제된 2건이 무엇인지 모른다"던 칸은 <b>삭제 자체가 없었던 것</b>으로 정리합니다.</p></div>
+<h3>🆕 새로 등장 — 노동쟁의와 파업 (FY2026)</h3>
+<p><span class="fact">사실</span>FY2026 10-K 에 처음 생긴 항목입니다. 일부 직원이 노조를 만들었거나 가입했고, 조정 절차(실패하면 파업이 가능한 단계)와 성과급 체계 개편 요구가 진행 중이라고 적었습니다. 파업이 나면 장기계약의 납기를 못 맞춰 계약상 책임이 생길 수 있다는 문장도 있습니다 [10-K FY2026 p.38].
+<span class="fact interp">해석</span>회사가 사상 최대 이익을 낸 해에 생긴 리스크입니다. 준비 발언문은 4분기에 "모든 직원의 FY2026 성과급을 올렸다"고 밝혔고, 그 분기 영업비용이 전분기보다 $1.1B 늘었습니다.</p>
+<h3>🔄 바뀐 표현 — 가격 변동 리스크</h3>
+<div class="scroll"><table>
+<tr><th class="l">연도</th><th class="l">같은 항목에 적힌 내용</th><th class="l">출처</th></tr>
+<tr><td class="l">FY2023</td><td class="l">"현재와 최근 기간에" 판매가격이 제조원가보다 낮았다. 2017년 이후 DRAM 연간 가격 변동은 +35% ~ −40%대 후반.</td><td class="l">10-K FY2023 p.22</td></tr>
+<tr><td class="l">FY2025</td><td class="l">"과거 일부 기간에" 원가보다 낮았다. 최근 5년 DRAM 은 +40%대 초반 ~ −40%대 후반.</td><td class="l">10-K FY2025 p.23</td></tr>
+<tr class="hl"><td class="l">FY2026</td><td class="l">최근 5개 회계연도 DRAM·NAND 는 <b>약 +200% ~ 약 −50%</b>. <b>새 문장:</b> 수요가 공급을 앞질러 가격이 올랐지만, 우리와 다른 회사들이 공급을 늘리면 가격이 떨어질 수 있다.</td><td class="l">10-K FY2026 p.24</td></tr>
+</table></div>
+<p><span class="fact interp">해석</span>변동 폭의 위쪽 끝이 +40% 에서 +200% 로 바뀌었습니다. 회사 스스로 이번 상승이 과거 범위를 5배 벗어났다고 적은 셈입니다. 그리고 가격 하락의 원인으로 '자기 회사의 증설'을 처음 명시했습니다.</p>
+<h3>🔄 바뀐 표현 — 고객·시장 집중</h3>
+<div class="scroll"><table>
+<tr><th class="l">연도</th><th class="l">항목 제목과 핵심 내용</th><th class="l">출처</th></tr>
+<tr><td class="l">FY2022~FY2024</td><td class="l">"소수 고객에 매출 집중". 상위 10개 고객이 약 절반. 3년간 문장이 거의 같음.</td><td class="l">10-K FY2022 p.26, FY2023 p.29, FY2024 p.30</td></tr>
+<tr><td class="l">FY2025</td><td class="l">제목에 <b>"최종 시장"</b> 추가. 데이터센터가 매출의 약 절반이라는 문장이 처음 등장.</td><td class="l">10-K FY2025 p.32</td></tr>
+<tr class="hl"><td class="l">FY2026</td><td class="l">데이터센터 <b>약 60%</b>. 고객의 데이터센터 건설 지연, 다른 부품 부족, 전력·물·자본 부족, 지역 반대가 매출에 영향을 줄 수 있다는 내용 추가.</td><td class="l">10-K FY2026 p.33</td></tr>
+</table></div>
+<h3>🔄 바뀐 표현 — 회사가 자신을 소개하는 첫 문장</h3>
+<div class="q"><div class="en">FY2022~FY2025: "an industry leader in innovative memory and storage solutions"</div><div class="ko">→ 혁신적인 메모리·저장장치 분야의 업계 선도 기업 (4년간 동일) [10-K FY2022 p.7, FY2023 p.7, FY2024 p.6, FY2025 p.7]</div></div>
+<div class="q"><div class="en">FY2026: "a global leader in semiconductor memory and storage, powering AI"</div><div class="ko">→ AI 를 구동하는 반도체 메모리·저장장치의 세계적 선도 기업 [10-K FY2026 p.7]</div></div>
+<p><span class="fact">사실</span>FY2025 까지 있던 소비자 브랜드 "Crucial®" 표기가 첫 문단에서 빠졌습니다. 회사는 2025년 12월 그 사업의 철수를 발표했습니다 [10-K FY2026 p.10].</p>
+<h3>🔄 바뀐 표현 — 증설 리스크</h3>
+<p><span class="fact">사실</span>FY2025 는 "생산능력 확장을 시작했다"였고 [10-K FY2025 p.27], FY2026 은 "예상 수요를 맞추기 위해 계속 확장 중"으로 바뀌면서, 공사가 늦어지면 <b>고객 수요를 못 맞추고 경쟁사에 점유율을 뺏길 수 있다</b>는 문장이 붙었습니다 [10-K FY2026 p.29].
+<span class="fact interp">해석</span>과거 메모리 회사의 걱정은 "못 팔면 어쩌나"였는데, 새로 추가된 문장들은 "못 만들면 어쩌나"입니다. 사이클 상단에서 나오는 문장이기도 하고, 회사가 말하는 구조 변화의 증거이기도 합니다. 같은 사실이 양쪽으로 읽힙니다.</p>
 <h3>❌ 사라진 문구</h3>
-<p><span class="fact need">확인 못 함</span> FY2026 10-K 에서 2건이 삭제된 것은 확인했으나, <b>어떤 항목이 삭제됐는지는 공개 요약에서 특정하지 못했습니다.</b> 이 스킬에서 가장 중요한 신호가 "사라진 문구"인데 그걸 못 짚었다는 점을 그대로 적어둡니다. FY2025·FY2026 10-K PDF 를 올려주시면 이 칸을 채울 수 있습니다.</p>
+<p><span class="fact">사실</span>요약 목록에서 없어진 항목은 5년간 코로나19 하나입니다(FY2023). FY2023 의 "현재와 최근 기간에 판매가격이 원가보다 낮다"는 표현은 FY2025 에 "과거 일부 기간"으로 물러났습니다. 본문 전체를 문장 단위로 대조하지는 않았으므로, 요약 목록에 드러나지 않는 삭제가 더 있을 수 있습니다.</p>
 <h2>🔍 근거 2 — 톤 변화</h2>
-<h3>경영진 자신감 점수 (정성 평가)</h3>
-<table>
-<thead><tr><th>분기</th><th>점수</th><th>근거</th></tr></thead>
-<tbody>
-<tr><td>FY26 Q1<br><span style="font-size:.72rem;color:#898781">2025-12-17</span></td><td style="text-align:center">8.0</td><td>기록 실적 + 가이던스 상향 + 배당 인상. 강세 반응.</td></tr>
-<tr class="hl"><td>FY26 Q2<br><span style="font-size:.72rem;color:#898781">2026-03-18</span></td><td style="text-align:center">9.5</td><td>"다음 한 분기 매출 가이던스가 FY2024 까지 모든 연간 매출을 넘어선다". FCF 가 직전 기록을 77% 경신. 자신감 최고조.</td></tr>
-<tr><td>FY26 Q3<br><span style="font-size:.72rem;color:#898781">2026-06-24</span></td><td style="text-align:center">9.0</td><td>모든 지표가 자사 가이던스 상단 초과. 4분기를 500억$로 가이드(컨센서스 436억$). 주가 시간외 +15%.</td></tr>
-<tr><td>FY26 Q4<br><span style="font-size:.72rem;color:#898781">2026-09-30</span></td><td style="text-align:center">8.0</td><td>2027년 75% 완판·2028년까지 타이트 유지 주장은 여전히 강함. 그러나 <b>"공급이 언제 수요를 따라잡을지 가시성 없다"</b>고 인정.</td></tr>
-</tbody>
-</table>
-<div class="box note"><p style="margin:0">이 점수는 정량 지표가 아니라 표현 분석에 기반한 상대적 추이입니다. 트랜스크립트 전문이 아니라 준비발언문과 공개된 Q&amp;A 발췌를 근거로 매겼으므로, 발언 분량·질문 회피 같은 신호는 반영하지 못했습니다.</p></div>
-<h3>그런데 실제로 꺾인 건 톤이 아니라 서프라이즈 폭입니다</h3>
-<svg viewBox="0 0 700 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="분기별 EPS 컨센서스 상회폭 추이">
-<line x1="52" y1="26.9" x2="680" y2="26.9" stroke="#e1e0d9"/>
-<text x="45" y="30.4" text-anchor="end" font-size="10" fill="#898781">35%</text>
-<line x1="52" y1="75.8" x2="680" y2="75.8" stroke="#e1e0d9"/>
-<text x="45" y="79.3" text-anchor="end" font-size="10" fill="#898781">25%</text>
-<line x1="52" y1="124.7" x2="680" y2="124.7" stroke="#e1e0d9"/>
-<text x="45" y="128.2" text-anchor="end" font-size="10" fill="#898781">15%</text>
-<line x1="52" y1="173.6" x2="680" y2="173.6" stroke="#e1e0d9"/>
-<text x="45" y="177.1" text-anchor="end" font-size="10" fill="#898781">5%</text>
-<line x1="52" y1="198.0" x2="680" y2="198.0" stroke="#c3c2b7"/>
-<text x="45" y="201.5" text-anchor="end" font-size="10" fill="#898781">0%</text>
-<polyline points="130.5,97.3 287.5,35.7 444.5,93.4 601.5,173.6" fill="none" stroke="#2a78d6" stroke-width="2.5"/>
-<circle cx="130.5" cy="97.3" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="130.5" y="84.3" text-anchor="middle" font-size="12" font-weight="700" fill="#184f95">+20.6%</text>
-<text x="130.5" y="215.0" text-anchor="middle" font-size="10" fill="#52514e">FY26 Q1</text>
-<circle cx="287.5" cy="35.7" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="287.5" y="22.7" text-anchor="middle" font-size="12" font-weight="700" fill="#184f95">+33.2%</text>
-<text x="287.5" y="215.0" text-anchor="middle" font-size="10" fill="#52514e">FY26 Q2</text>
-<circle cx="444.5" cy="93.4" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="444.5" y="80.4" text-anchor="middle" font-size="12" font-weight="700" fill="#184f95">+21.4%</text>
-<text x="444.5" y="215.0" text-anchor="middle" font-size="10" fill="#52514e">FY26 Q3</text>
-<circle cx="601.5" cy="173.6" r="5.5" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/>
-<text x="601.5" y="160.6" text-anchor="middle" font-size="12" font-weight="700" fill="#184f95">+5.0%</text>
-<text x="601.5" y="215.0" text-anchor="middle" font-size="10" fill="#52514e">FY26 Q4</text>
-<text x="52" y="242" font-size="9.5" fill="#898781">비GAAP EPS 가 컨센서스를 상회한 폭 (%) · 출처: Yahoo Finance 실적 이력</text>
-</svg>
-<p class="src"><span class="fact">사실</span> 비GAAP EPS 가 컨센서스를 상회한 폭: FY26 Q1 +20.6% → Q2 +33.2% → Q3 +21.4% → Q4 +5.0%. 출처: Yahoo Finance 실적 이력 (추정치 3.96/9.16/20.69/31.82, 실제 4.78/12.20/25.11/33.42).</p>
-<p class="src"><span class="fact interp">해석</span> 톤 점수는 거의 그대로인데 서프라이즈 폭은 6분의 1로 줄었습니다. 두 가지 중 하나입니다 — 애널리스트가 드디어 모델을 맞추기 시작했거나, 실적 모멘텀이 정점을 지났거나. 전자라면 주가 조정은 과도하고, 후자라면 아직 시작입니다. <b>FY27 1분기(12월 발표)가 이 둘을 가르는 분기입니다.</b> 가이던스 615억$ ± 15억$ 대비 실제가 어디서 나오는지가 답입니다.</p>
+<svg viewBox="0 0 640 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="분기별 경영진 자신감 점수"><line x1="46" y1="176.0" x2="606" y2="176.0" stroke="#e1e0d9"/><text x="40" y="179.5" text-anchor="end" font-size="9.5" fill="#898781">4</text><line x1="46" y1="124.0" x2="606" y2="124.0" stroke="#e1e0d9"/><text x="40" y="127.5" text-anchor="end" font-size="9.5" fill="#898781">6</text><line x1="46" y1="72.0" x2="606" y2="72.0" stroke="#e1e0d9"/><text x="40" y="75.5" text-anchor="end" font-size="9.5" fill="#898781">8</text><line x1="46" y1="20.0" x2="606" y2="20.0" stroke="#e1e0d9"/><text x="40" y="23.5" text-anchor="end" font-size="9.5" fill="#898781">10</text><polyline points="46.0,137.0 96.9,98.0 147.8,85.0 198.7,72.0 249.6,98.0 300.5,111.0 351.5,72.0 402.4,59.0 453.3,46.0 504.2,33.0 555.1,33.0 606.0,46.0" fill="none" stroke="#2a78d6" stroke-width="2.2"/><circle cx="46.0" cy="137.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="46.0" y="128.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">5.5</text><text x="46.0" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ1-24</text><circle cx="96.9" cy="98.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="96.9" y="89.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">7.0</text><text x="96.9" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ2-24</text><circle cx="147.8" cy="85.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="147.8" y="76.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">7.5</text><text x="147.8" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ3-24</text><circle cx="198.7" cy="72.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="198.7" y="63.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">8.0</text><text x="198.7" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ4-24</text><circle cx="249.6" cy="98.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="249.6" y="89.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">7.0</text><text x="249.6" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ1-25</text><circle cx="300.5" cy="111.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="300.5" y="102.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">6.5</text><text x="300.5" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ2-25</text><circle cx="351.5" cy="72.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="351.5" y="63.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">8.0</text><text x="351.5" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ3-25</text><circle cx="402.4" cy="59.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="402.4" y="50.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">8.5</text><text x="402.4" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ4-25</text><circle cx="453.3" cy="46.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="453.3" y="37.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">9.0</text><text x="453.3" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ1-26</text><circle cx="504.2" cy="33.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="504.2" y="24.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">9.5</text><text x="504.2" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ2-26</text><circle cx="555.1" cy="33.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="555.1" y="24.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">9.5</text><text x="555.1" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ3-26</text><circle cx="606.0" cy="46.0" r="4" fill="#2a78d6" stroke="#fff" stroke-width="1.5"/><text x="606.0" y="37.0" text-anchor="middle" font-size="10.5" font-weight="650" fill="#0b0b0b">9.0</text><text x="606.0" y="196" text-anchor="middle" font-size="9.5" fill="#52514e">FQ4-26</text></svg>
+<div class="scroll"><table class="nw">
+<tr><th>분기</th><th>점수</th><th>긍정÷신중 단어</th><th class="l">근거</th></tr>
+<tr><td>FQ1-24 <span class='na' style='font-size:.7rem'>· 2023-12-20</span></td><td><b>5.5</b></td><td>2.6</td><td class='l'>직전 분기 비GAAP 주당 $0.95 적자, 다음 분기도 적자 가이던스(−$0.28). 다만 "다년 성장 국면의 초입"이라고 말함 [콜 Q1 FY24 L18·L96, 콜 Q2 FY24 L83]</td></tr><tr><td>FQ2-24 <span class='na' style='font-size:.7rem'>· 2024-03-20</span></td><td><b>7.0</b></td><td>3.8</td><td class='l'>예상보다 한 분기 일찍 흑자 전환. HBM3E 첫 매출 [콜 Q2 FY24 L17·L33]</td></tr><tr><td>FQ3-24 <span class='na' style='font-size:.7rem'>· 2024-06-26</span></td><td><b>7.5</b></td><td>7.9</td><td class='l'>세 지표 모두 가이던스 상단 초과. HBM 분기 $100M 이상, 내년 설비투자 대폭 증액 예고 [콜 Q3 FY24 L16·L35·L62]</td></tr><tr><td>FQ4-24 <span class='na' style='font-size:.7rem'>· 2024-09-25</span></td><td><b>8.0</b></td><td>32.5</td><td class='l'>FY2024 매출 60% 이상 증가. 2025년 HBM 시장 전망을 $25B 이상으로 상향 [콜 Q4 FY24 L18·L36]</td></tr><tr><td>FQ1-25 <span class='na' style='font-size:.7rem'>· 2024-12-18</span></td><td><b>7.0</b></td><td>—</td><td class='l'>분기 매출 사상 최대, 데이터센터가 매출의 절반을 처음 넘음. 그러나 다음 분기 매출을 직전 실적($8.71B)보다 낮은 $7.9B 로 예고하고, 소비자 시장 약세와 NAND 웨이퍼 투입 10%대 중반 감축을 밝힘 [FQ1-25 준비 발언문 발췌, 8-K FQ1-25 보도자료]</td></tr><tr><td>FQ2-25 <span class='na' style='font-size:.7rem'>· 2025-03-20</span></td><td><b>6.5</b></td><td>2.7</td><td class='l'>매출 전분기 대비 −8%, 매출총이익률 −160bp, NAND 감산 지속. 동시에 "역사상 가장 좋은 경쟁 위치"라고 말함 [콜 Q2 FY25 L16·L61·L71·L78]</td></tr><tr><td>FQ3-25 <span class='na' style='font-size:.7rem'>· 2025-06-25</span></td><td><b>8.0</b></td><td>16.0</td><td class='l'>분기 매출 사상 최대, 세 지표 모두 가이던스 상단 초과 [콜 Q3 FY25 L16]</td></tr><tr><td>FQ4-25 <span class='na' style='font-size:.7rem'>· 2025-09-23</span></td><td><b>8.5</b></td><td>80.0</td><td class='l'>FY2025 사상 최대 매출. HBM 분기 약 $2B. 다음 분기 가이던스도 사상 최대 [콜 Q4 FY25 L18·L38·L98]</td></tr><tr><td>FQ1-26 <span class='na' style='font-size:.7rem'>· 2025-12-17</span></td><td><b>9.0</b></td><td>—</td><td class='l'>세 지표 모두 가이던스 상단을 크게 넘음. 2026년 HBM 물량·가격 계약 완료, HBM 시장 $100B 도달 시점을 2년 앞당김. "모든 시장에서 고객 수요를 맞추지 못해 실망스럽다"고 말함. 설비투자 $18B → 약 $20B [FQ1-26 준비 발언문 L35·L42·L224·L228]</td></tr><tr><td>FQ2-26 <span class='na' style='font-size:.7rem'>· 2026-03-18</span></td><td><b>9.5</b></td><td>18.0</td><td class='l'>"다음 한 분기 매출 가이던스가 FY2024 까지 모든 연간 매출을 넘는다". 배당 30% 인상, 첫 5년 장기계약 [콜 Q2 FY26 L15·L16·L21]</td></tr><tr><td>FQ3-26 <span class='na' style='font-size:.7rem'>· 2026-06-24</span></td><td><b>9.5</b></td><td>—</td><td class='l'>전략 고객 계약 16건을 발표하며 "사업 모델을 근본적으로 바꿀 것"이라고 말함. 수급은 2027년 이후에도 빠듯하다고 전망. 같은 자리에서 다음 분기 마진 전망에 "가격 상승 속도의 의미 있는 둔화"를 반영했다고 밝힘 [FQ3-26 준비 발언문 L39·L41·L454]</td></tr><tr><td>FQ4-26 <span class='na' style='font-size:.7rem'>· 2026-09-30</span></td><td><b>9.0</b></td><td>—</td><td class='l'>"FY2027 은 더 좋을 것", 수급 균형 시점이 안 보인다고 말함. 다만 남은 FY2027 의 가격 상승은 더 완만할 것이라고 했고, 다음 분기 매출총이익률 가이던스(86.25%)가 직전 분기 실적(87.0%)보다 낮음 [FQ4-26 준비 발언문, 콜 Q4 FY26 L39]</td></tr>
+</table></div>
+<p class="src">점수는 정량 지표가 아니라 표현 분석에 기반한 상대적 추이입니다. '긍정÷신중 단어'는 경영진 발언에서 record·strong·confident 계열과 challenging·headwind·decline 계열 단어 수의 비율을 코드로 센 참고값입니다. 본 실적 콜만 비교했습니다(후속 콜은 질의응답뿐이라 같은 기준으로 볼 수 없습니다).</p>
+<div class="box fix"><div class="box-t">11월 5일 판 정정 — "가시성이 없다"의 뜻</div>
+<p>지난 판은 FY2026 4분기의 "공급이 언제 수요를 따라잡을지 보이지 않는다"를 자신감이 꺾인 신호로 읽어 점수를 내렸습니다. 원문 맥락은 반대입니다. 업계가 클린룸을 늘려도 수급 균형 시점이 안 보일 만큼 <b>모자람이 오래간다</b>는 주장의 일부입니다 [FQ4-26 준비 발언문, 콜 Q4 FY26 L36]. 이번에 점수를 조금 낮춘 근거는 그 문장이 아니라 가격 상승 속도가 완만해질 것이라는 전망과, 직전 분기 실적보다 낮은 매출총이익률 가이던스입니다.</p></div>
+<h3>애널리스트가 반복해서 묻는 질문 (FY2026)</h3>
+<div class="scroll"><table>
+<tr><th class="l">질문</th><th class="l">나온 분기</th><th class="l">회사의 답</th></tr>
+<tr><td class="l"><b>불황이 오면 장기계약이 버텨 주나</b> (취소 조건, 하락기 마진 방어, 가격 상·하한 재설정)</td><td class="l">2분기 L131·L179 · 3분기 L104 · 4분기 L175~L185</td><td class="l">취소 조항 없음, 물량×가격을 낼 의무. 하한 가격은 비공개 [콜 Q3 FY26 L109~L116]</td></tr>
+<tr><td class="l"><b>물량을 어디에 먼저 주나 / PC·스마트폰 수요가 죽지 않나</b></td><td class="l">1분기 L242 · 2분기 L148 · 4분기 L138</td><td class="l">고객별 최소 필요량을 맞추려 노력 중. PC·스마트폰 출하 대수는 두 자릿수 감소 가능 [콜 Q1 FY26 L54, FQ4-26 준비 발언문]</td></tr>
+<tr><td class="l"><b>HBM 점유율과 시장 규모</b></td><td class="l">2분기 L288 · 4분기 L62·L71</td><td class="l">분기별 점유율과 시장 전망을 더는 밝히지 않음 [콜 Q2 FY26 L292, 콜 Q4 FY26 L65]</td></tr>
+<tr><td class="l"><b>마진이 어디까지 가나 / 과거 정점과 뭐가 다른가</b></td><td class="l">FY25 4분기 L167 · 2분기 L115·L297</td><td class="l">구체적 전망은 제시하지 않음</td></tr>
+</table></div>
+<p><span class="fact interp">해석</span>같은 질문이 세 분기 연속 나온다는 것은 듣는 쪽이 답에 만족하지 못했다는 뜻입니다. 가장 자주 반복된 질문이 '장기계약의 하락기 방어력'이라는 점이 이 스토리의 핵심 미확인 사항과 일치합니다.</p>
 <h2>🔍 근거 3 — 가이던스 성적표</h2>
-<table>
-<thead><tr><th>분기</th><th>회사 가이던스 (매출)</th><th>실제 매출</th><th>달성</th><th>EPS 컨센서스</th><th>실제 EPS</th></tr></thead>
-<tbody>
-<tr><td>FY26 Q1</td><td class="na">공개 요약에서 확인 못 함</td><td>136.4억$</td><td>✅</td><td>$3.96</td><td>$4.78</td></tr>
-<tr><td>FY26 Q2</td><td class="na">공개 요약에서 확인 못 함</td><td>238.6억$</td><td>✅</td><td>$9.16</td><td>$12.20</td></tr>
-<tr class="hl"><td>FY26 Q3</td><td>335억$ ± 7.5억$</td><td>414.6억$</td><td>✅ <b>+23.8% 초과</b></td><td>$20.69</td><td>$25.11</td></tr>
-<tr><td>FY26 Q4</td><td>약 500억$ ± 10억$<br>EPS 중간값 $31.00</td><td>542.3억$</td><td>✅ +8.5% 초과</td><td>$31.82</td><td>$33.42</td></tr>
-<tr><td>FY27 Q1</td><td>615억$ ± 15억$<br>비GAAP EPS $38.15 ± $1.00</td><td colspan="3" class="na">2026년 12월 발표 예정 — 컨센서스 572억$</td></tr>
-</tbody>
-</table>
+<svg viewBox="0 0 560 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="실제 매출이 가이던스 중간값을 넘은 폭" style="max-width:672px">
+<text x="8" y="14" font-size="11.5" font-weight="650" fill="#0b0b0b">실제 매출이 가이던스 중간값을 넘은 폭</text>
+<text x="552" y="14" text-anchor="end" font-size="9.5" fill="#898781">%</text>
+<line x1="8" y1="164.0" x2="552" y2="164.0" stroke="#898781" stroke-width="1"/>
+<rect x="16.9" y="117.4" width="31.7" height="46.6" rx="2" fill="#2a78d6"/>
+<text x="32.7" y="113.4" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+9.9%</text>
+<text x="32.7" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ2-24</text>
+<rect x="66.4" y="148.9" width="31.7" height="15.1" rx="2" fill="#2a78d6"/>
+<text x="82.2" y="144.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+3.2%</text>
+<text x="82.2" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ3-24</text>
+<rect x="115.8" y="154.7" width="31.7" height="9.3" rx="2" fill="#2a78d6"/>
+<text x="131.6" y="150.7" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+2.0%</text>
+<text x="131.6" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ4-24</text>
+<rect x="165.3" y="163.5" width="31.7" height="0.8" rx="2" fill="#2a78d6"/>
+<text x="181.1" y="159.5" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+0.1%</text>
+<text x="181.1" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ1-25</text>
+<rect x="214.7" y="154.9" width="31.7" height="9.1" rx="2" fill="#2a78d6"/>
+<text x="230.5" y="150.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+1.9%</text>
+<text x="230.5" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ2-25</text>
+<rect x="264.2" y="137.2" width="31.7" height="26.8" rx="2" fill="#2a78d6"/>
+<text x="280.0" y="133.2" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+5.7%</text>
+<text x="280.0" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ3-25</text>
+<rect x="313.6" y="136.9" width="31.7" height="27.1" rx="2" fill="#2a78d6"/>
+<text x="329.5" y="132.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+5.7%</text>
+<text x="329.5" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ4-25</text>
+<rect x="363.1" y="120.9" width="31.7" height="43.1" rx="2" fill="#2a78d6"/>
+<text x="378.9" y="116.9" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+9.1%</text>
+<text x="378.9" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ1-26</text>
+<rect x="412.5" y="34.0" width="31.7" height="130.0" rx="2" fill="#2a78d6"/>
+<text x="428.4" y="30.0" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+27.6%</text>
+<text x="428.4" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ2-26</text>
+<rect x="462.0" y="52.1" width="31.7" height="111.9" rx="2" fill="#2a78d6"/>
+<text x="477.8" y="48.1" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+23.7%</text>
+<text x="477.8" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ3-26</text>
+<rect x="511.4" y="124.2" width="31.7" height="39.8" rx="2" fill="#2a78d6"/>
+<text x="527.3" y="120.2" text-anchor="middle" font-size="10" font-weight="600" fill="#0b0b0b">+8.5%</text>
+<text x="527.3" y="182" text-anchor="middle" font-size="9.5" fill="#52514e">FQ4-26</text>
+</svg>
+<div class="scroll"><table class="nw gw" style="min-width:860px">
+<tr><th>분기</th><th>매출 가이던스</th><th>실제 매출</th><th>중간값 대비</th><th>매출총이익률 가이던스</th><th>실제</th><th class="c">달성</th><th class="l">출처 (가이던스 / 실제)</th></tr>
+<tr><td>FQ2-24</td><td>$5.3B ±0.2</td><td>$5.82B</td><td class='up'>+9.9%</td><td>13% ±1.5</td><td>20%</td><td class='c'>✅ 상단 초과</td><td class='l'>콜 Q1 FY24 L95 / 콜 Q2 FY24 L71·L77</td></tr><tr><td>FQ3-24</td><td>$6.6B ±0.2</td><td>$6.81B</td><td class='up'>+3.2%</td><td>26.5% ±1.5</td><td>약 28%</td><td class='c'>✅ 상단 초과</td><td class='l'>콜 Q2 FY24 L96 / 콜 Q3 FY24 L69·L75</td></tr><tr><td>FQ4-24</td><td>$7.6B ±0.2</td><td>$7.75B</td><td class='up'>+2.0%</td><td>34.5% ±1</td><td>36.5%</td><td class='c'>✅ 범위 안</td><td class='l'>콜 Q3 FY24 L96 / 콜 Q4 FY24 L71·L80</td></tr><tr><td>FQ1-25</td><td>$8.7B ±0.2</td><td>$8.71B</td><td class='up'>+0.1%</td><td>39.5% ±1</td><td>39.5%</td><td class='c'>✅ 범위 안</td><td class='l'>콜 Q4 FY24 L101 / 10-Q Q1 FY25 p.29 · 콜 Q2 FY25 L78</td></tr><tr><td>FQ2-25</td><td>$7.9B ±0.2</td><td>$8.05B</td><td class='up'>+1.9%</td><td>38.5% ±1</td><td>37.9%</td><td class='c'>✅ 범위 안</td><td class='l'>FQ1-25 준비 발언문 · 8-K FQ1-25 보도자료 / 10-Q Q2 FY25 p.32 · 콜 Q2 FY25 L78</td></tr><tr><td>FQ3-25</td><td>$8.8B ±0.2</td><td>$9.30B</td><td class='up'>+5.7%</td><td>36.5% ±1</td><td>39.0%</td><td class='c'>✅ 상단 초과</td><td class='l'>콜 Q2 FY25 L93 / 콜 Q3 FY25 L66·L73</td></tr><tr><td>FQ4-25</td><td>$10.7B ±0.3</td><td>$11.31B</td><td class='up'>+5.7%</td><td>42% ±1</td><td>45.7%</td><td class='c'>✅ 상단 초과</td><td class='l'>콜 Q3 FY25 L85 / 8-K FQ4-26 보도자료(전년 비교 열)</td></tr><tr><td>FQ1-26</td><td>$12.5B ±0.3</td><td>$13.64B</td><td class='up'>+9.1%</td><td>51.5% ±1</td><td>56.8%</td><td class='c'>✅ 상단 초과</td><td class='l'>콜 Q4 FY25 L98 / 8-K FQ2-26 보도자료</td></tr><tr><td>FQ2-26</td><td>$18.7B ±0.4</td><td>$23.86B</td><td class='up'>+27.6%</td><td>68% ±1</td><td>74.9%</td><td class='c'>✅ 상단 초과</td><td class='l'>FQ1-26 준비 발언문 L425 / 8-K FQ2-26 보도자료</td></tr><tr><td>FQ3-26</td><td>$33.5B ±0.75</td><td>$41.46B</td><td class='up'>+23.7%</td><td>약 81%</td><td>84.9%</td><td class='c'>✅ 상단 초과</td><td class='l'>8-K FQ2-26 보도자료 / 8-K FQ4-26 보도자료</td></tr><tr><td>FQ4-26</td><td>$50.0B ±1.0</td><td>$54.23B</td><td class='up'>+8.5%</td><td>약 86%</td><td>87.0%</td><td class='c'>✅ 상단 초과</td><td class='l'>FQ3-26 준비 발언문 L450 / 8-K FQ4-26 보도자료</td></tr><tr class='hl'><td>FQ1-27</td><td>$61.5B ±1.5</td><td class='na'>미발표</td><td class='na'>—</td><td>약 86.25%</td><td class='na'>—</td><td class='c'>⏳</td><td class='l'>8-K FQ4-26 보도자료 / 2026년 12월 발표 예정</td></tr>
+</table></div>
 <div class="kpi">
-<div><div class="lbl">가이던스 달성률</div><div class="val">4 / 4 (100%)</div></div>
-<div><div class="lbl">가이던스 철회·하향</div><div class="val">0건</div></div>
-<div><div class="lbl">초과 폭 추세</div><div class="val">축소 중</div></div>
+<div><div class="lbl">가이던스 범위 달성</div><div class="val">11 / 11</div></div>
+<div><div class="lbl">그중 상단 초과</div><div class="val">8 / 11</div></div>
+<div><div class="lbl">가이던스 철회·하향</div><div class="val">확인된 것 0건</div></div>
+<div><div class="lbl">직전 실적보다 낮게 예고한 분기</div><div class="val">1 (FQ2-25)</div></div>
 </div>
-<p class="src"><span class="fact">사실</span> 확인된 4개 분기 모두 자사 가이던스와 컨센서스를 상회했고, 가이던스 철회나 하향은 없었습니다. <span class="fact interp">해석</span> 패턴은 명확히 <b>보수적 가이던스 관행</b>입니다. Q3 에서 자사 가이던스를 23.8% 초과한 건 보수적이라는 말로도 설명이 안 되는 수준입니다 — 당시 가격이 가이던스 제시 후에도 계속 올랐다는 뜻입니다. 경영진 신뢰도 자체는 이 기간 훼손된 적이 없습니다. 지금 시장이 의심하는 건 경영진의 정직성이 아니라 <b>사이클의 지속성</b>입니다.</p>
-<h2>⏱ 타임라인 — 3년의 변곡점</h2>
-<table>
-<thead><tr><th>시점</th><th>사건</th></tr></thead>
-<tbody>
-<tr><td>FY2023</td><td>잉여현금흐름 −61억$. 설비투자를 121억$→77억$ 로 축소</td></tr>
-<tr><td>2023-12</td><td>FY24 1분기 주당 95센트 적자. CEO: "2024년 내내 개선, 2025년 TAM 사상 최대 전망"</td></tr>
-<tr><td>FY2024</td><td>매출 251억$, FCF 1.2억$ — 간신히 흑자 전환</td></tr>
-<tr><td>FY2025</td><td>매출 374억$, FCF 16.7억$. 매출총이익률 39.8%</td></tr>
-<tr><td>2026-03</td><td>FY26 2분기 — "한 분기 가이던스가 과거 연간 매출 전체를 넘는다"</td></tr>
-<tr><td><b>2026-06-25</b></td><td><b>주가 사상 최고 1,255$</b> (FY26 3분기 발표 직후)</td></tr>
-<tr><td>2026-09-30</td><td>FY26 4분기 — 매출 542억$, 연간 1,332억$. 2027년 75% 완판 발표. EPS 서프라이즈 +5.0%</td></tr>
-<tr><td>2026-10-06</td><td>독일 뮌헨 법원, 3D NAND 관련 제한 명령 — 회사 항소</td></tr>
-<tr><td>2026-10-09</td><td>FY2026 10-K 제출. 리스크 요인 36건, 13건 대폭 재작성</td></tr>
-<tr><td>2026-10-16</td><td>대만 타이중 HBM 후공정 공장 개소 — 2027년 계획 생산능력 완판 발표</td></tr>
-<tr><td>2026-11-02</td><td>키오시아 보수적 전망에 주가 −5.8%. 6월 고점 대비 약 −34%</td></tr>
-</tbody>
-</table>
+<p><span class="fact">사실</span>가이던스를 확인한 11개 분기 모두 실제 매출이 범위 안이거나 그 위였습니다. 매출총이익률은 11개 분기 중 10개가 가이던스 중간값 이상이었고, FQ2-25(37.9% 대 38.5% ±1)만 중간값 아래(범위 안)였습니다. 매출총이익률은 비GAAP 기준이고, FQ1-25 실제값 39.5% 는 다음 분기 발언(37.9%, 전분기 대비 −160bp)에서 역산했습니다.
+<span class="fact interp">해석</span>보수적으로 말하고 넘기는 패턴입니다. 다만 FY2026 2분기의 27.6%, 3분기의 23.7% 초과는 보수적이라는 말로 설명되지 않습니다. 가이던스를 낸 뒤에도 가격이 계속 올랐다는 뜻이고, 거꾸로 말하면 이 회사의 분기 실적은 경영진도 석 달 앞을 정확히 못 볼 만큼 가격에 좌우됩니다. 초과 폭은 4분기에 8.5% 로 줄었습니다. 가격 상승이 느려졌기 때문인지, 회사가 예측을 따라잡았기 때문인지는 이 숫자만으로 가릴 수 없습니다.</p>
+<div class="box note"><div class="box-t">가이던스 밖의 증거 — 회사 자신의 연간 계획 (2026-12-11 추가)</div>
+<p><span class="fact">사실</span>FY2026 임원 성과급의 기준이 된 연간 영업계획은 2025년 10월에 세워졌습니다. 목표는 조정 순이익 $14.1B(18.8조원), 최고 등급이 $18.3B 였습니다. 실제는 $86.7B(115.6조원)로 목표의 6.1배였습니다. 영업이익률도 목표 30% 대 실제 76% 였습니다. 위임장은 계획을 세울 때 그해 나타날 메모리 수요의 전체 규모를 내다보지 못했다고 적었습니다 [위임장 2026 p.47].
+<span class="fact interp">해석</span>분기 가이던스가 계속 빗나간 것이 일부러 낮게 부른 탓만은 아니라는 근거입니다. 성과급이 걸린 내부 계획도 같은 방향으로 훨씬 크게 빗나갔습니다. 올라가는 폭을 못 본 만큼, 꺾이는 시점에 대한 회사 전망도 같은 정도로 불확실하다고 읽을 여지가 있습니다.</p></div>
+<p class="src">FQ2-25 · FQ2-26 · FQ4-26 가이던스는 2026-11-25 에 회사 실적 보도자료(8-K Exhibit 99.1, 회사 IR 게시본)와 FQ1-25 준비 발언문에서 보완했습니다. FQ2-26 · FQ4-26 은 준비 발언문 전문에서, FQ2-25 는 발췌에서 확인했습니다. FQ2-26 은 중간값을 27.6% 넘어 가장 큰 초과였습니다.</p>
+<h2>⏱ 타임라인</h2>
+<div class="scroll"><table>
+<tr><th class="l">시점</th><th class="l">사건</th><th class="l">출처</th></tr>
+<tr><td class="l">FY2023</td><td class="l">매출 $15.5B(−49.5%), 영업손실 $5.7B, 재고 평가손실 $1.83B</td><td class="l">10-K FY2024 p.59·p.63</td></tr>
+<tr><td class="l">2023-05</td><td class="l">중국 당국, 주요 정보 인프라 사업자의 마이크론 제품 구매 금지</td><td class="l">10-K FY2026 p.12</td></tr>
+<tr><td class="l">2023-12-20</td><td class="l">FY24 1분기 콜 — 적자 지속, "AI 가 이끄는 다년 성장의 초입"</td><td class="l">콜 Q1 FY24 L18</td></tr>
+<tr><td class="l">2024-03-20</td><td class="l">예상보다 한 분기 일찍 흑자 전환. HBM3E 첫 매출</td><td class="l">콜 Q2 FY24 L17·L33</td></tr>
+<tr><td class="l">2024-12</td><td class="l">미국 정부와 최대 $6.1B 직접 보조금 계약</td><td class="l">10-K FY2026 p.60</td></tr>
+<tr><td class="l">2025-03-20</td><td class="l">HBM 분기 매출 $1B 돌파. 회사 매출은 전분기 대비 −8%</td><td class="l">콜 Q2 FY25 L17·L71</td></tr>
+<tr><td class="l">2025-09-23</td><td class="l">FY2025 매출 $37.4B. HBM 분기 약 $2B — 마지막으로 공개된 HBM 금액</td><td class="l">콜 Q4 FY25 L18·L38</td></tr>
+<tr><td class="l">2025-10 ~ 2026-07</td><td class="l">차입금 $8.8B 조기 상환</td><td class="l">10-K FY2026 p.78</td></tr>
+<tr><td class="l">2025-12</td><td class="l">소비자 브랜드 Crucial 사업 철수 발표</td><td class="l">10-K FY2026 p.10</td></tr>
+<tr><td class="l">2026-03</td><td class="l">FY26 2분기 매출 $23.9B. 첫 5년 장기계약, 배당 30% 인상. 대만 퉁뤄 공장 $1.8B 인수</td><td class="l">콜 Q2 FY26 L21·L70, 10-K FY2026 p.61</td></tr>
+<tr><td class="l">2026-06-24</td><td class="l">FY26 3분기 매출 $41.5B. 장기계약 16건, 고객 약정 $22B, 계약 잔액 약 $100B</td><td class="l">FQ3-26 준비 발언문 L41·L312·L318</td></tr>
+<tr><td class="l">2026-09-30</td><td class="l">FY26 4분기 매출 $54.2B, 연간 $133.2B. 장기계약 26건, 계약 잔액 약 $150B</td><td class="l">FQ4-26 준비 발언문</td></tr>
+<tr><td class="l">2026-10-06</td><td class="l">독일 뮌헨 지방법원, YMTC 가 낸 소송에서 일부 3D NAND 제품의 독일 내 판매 중지 등 명령. 회사는 항소</td><td class="l">10-K FY2026 p.82</td></tr>
+<tr><td class="l">2026-10-08</td><td class="l">자사주 매입 한도 $35.16B 로 증액(12월 9일부터)</td><td class="l">10-K FY2026 p.61</td></tr>
+<tr><td class="l">2026-11-24</td><td class="l">FY2026 위임장 제출. 임원 단기 성과급 상한(2.00배) 지급, CEO 총보수 $39.7M. 이사 1명 퇴임 예정, 최고사업책임자는 8월에 고문으로 전환</td><td class="l">위임장 2026 p.34·p.49·p.62, 8-K 2026-11-05</td></tr>
+</table></div>
 <h2>❓ 아직 모르는 것</h2>
-<ol>
-<li><b>삭제된 리스크 요인 2건이 무엇인지.</b> 이 스킬에서 가장 값진 신호인데 특정하지 못했습니다. 10-K 원문 2개년이 필요합니다.</li>
-<li><b>애널리스트가 반복해서 묻는 질문.</b> Q&amp;A 전문이 없어 "같은 질문이 3분기 연속" 패턴을 확인할 수 없었습니다. 2028년 이후 가격과 경쟁사 증설 시점이 반복 질문일 가능성이 높지만 근거는 없습니다.</li>
-<li><b>준비 발언 대 Q&amp;A 분량 비율.</b> 톤 분석의 핵심 신호인데 전문이 없어 측정하지 못했습니다.</li>
-<li><b>FY27 1분기 실제 실적.</b> 2026년 12월 발표. 가이던스 615억$ 대비 결과가 이 스토리의 다음 장을 씁니다.</li>
-</ol>
-<h2>📎 사용한 자료 — 전체</h2>
-<ul style="font-size:.76rem">
-<li>FY2026 4분기·연간 실적 보도자료 (2026-09-30) — 실적, 가이던스, 재무제표</li>
-<li>FY2026 4분기 준비 발언문 (Micron IR) — 매출 구성, 마진, 현금흐름</li>
-<li>FY2026 4분기 Q&amp;A 트랜스크립트 발췌 — 2027 HBM 계약·가격, 공급 가시성 관련 CEO 발언</li>
-<li>FY2026 2분기 준비 발언문 (Micron IR) — "한 분기 가이던스가 과거 연간 매출 초과" 발언</li>
-<li>FY2026 3분기 실적 보도자료 및 관련 보도 (2026-06-24) — 4분기 500억$ 가이던스</li>
-<li>FY2026 10-K (2026-10-09) 리스크 요인 분석 — 36건 구성, 신규·삭제·재작성 내역</li>
-<li>FY2026 2분기·3분기 10-Q 리스크 요인 — 고객 집중도·지역 비중 원문</li>
-<li>FY2025 4분기·연간 실적 보도자료 (2025-09-23) — FY2024·FY2025 비교</li>
-<li>FY2024 1분기 실적 보도 (2023-12) — 당시 CEO 발언 및 적자 규모</li>
-<li>Yahoo Finance 실적 이력 — 분기별 컨센서스 대비 실제 EPS</li>
-<li>2026년 10~11월 보도 — 타이중 공장 개소, 독일 법원 명령, 키오시아 전망 영향</li>
+<ul>
+<li><b>장기계약의 상한 가격이 실적에 닿는 시점.</b> 가장 큰 계약들의 상한이 2026년 2분기 시장가격이라면, 시장가격이 그 위에 있는 동안 계약 물량은 시장가보다 싸게 나갑니다. 그 차이가 얼마인지는 공시되지 않았습니다.</li>
+<li><b>장기계약의 하한 가격과 고객 구성.</b> 공시되지 않았습니다.</li>
+<li><b>리스크 요인 본문의 문장 단위 삭제.</b> 이번에는 요약 목록과 주요 항목 5개만 대조했습니다.</li>
+<li><b>FY2027 1분기 실제 실적.</b> 가이던스 $61.5B ± $1.5B, 매출총이익률 약 86.25% 대비 결과가 다음 장입니다.</li>
 </ul>
-<p class="src">10-K·10-Q 원문 PDF 가 아니라 공개 요약·보도자료·준비발언문 기반입니다. 페이지 번호는 적지 않았습니다.</p>
-<div class="box warn" style="margin-top:28px"><div class="box-t">⚠️ 이 카드는 투자 판단의 근거가 아닙니다</div>
-<p style="margin:0">정보 정리 목적이며 매수·매도·보유 의견이 아닙니다. 자신감 점수는 정성 판단이고, 공시 변화 분석은 원문 비교가 아닌 공개 요약에 근거합니다. 투자 판단과 결과는 본인 책임입니다.</p></div>
+<h2>📎 사용한 자료 — 전체</h2>
+<ul>
+<li>위임장(DEF 14A) FY2026 (2026-11-24 제출) 발췌 · 8-K 2026-11-05</li>
+<li>10-K 5개: FY2022, FY2023, FY2024, FY2025, FY2026 (리스크 요인, 사업 설명, 경영진 논의, 재무제표)</li>
+<li>10-Q: FY2025 1·2분기, FY2026 3분기</li>
+<li>어닝콜 본 콜 8개: FY2024 1~4분기, FY2025 2~4분기, FY2026 2분기</li>
+<li>애널리스트 후속 콜 4개: FY2025 1분기, FY2026 1·3·4분기 (질의응답만 사용)</li>
+<li>준비 발언문 전문 3개 (Micron IR): FY2026 1분기(2025-12-17), 3분기(2026-06-24), 4분기(2026-09-30) · FY2025 1분기 준비 발언문 발췌(2024-12-18)</li>
+<li>8-K Exhibit 99.1 실적 보도자료: FY2026 2분기·4분기 전문</li>
+</ul>
+<div class="box warn"><div class="box-t">⚠️ 이 카드는 투자 판단의 근거가 아닙니다</div>
+<p>정보 정리 목적이며 매수·매도·보유 의견이 아닙니다. 자신감 점수는 정성 판단이고, '해석' 표시가 붙은 문장은 공시에 적힌 사실이 아닙니다. 투자 판단과 결과는 본인 책임입니다.</p></div>
 </div>
 </body></html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UNH 가격 판독기 (역DCF)</title>
+<style>
+.unh *{box-sizing:border-box}
+.unh{color:#111;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',Arial,sans-serif;line-height:1.65;font-size:15px}
+.unh.wrap{max-width:980px;margin:0 auto;padding:0 0 24px}
+.unh h1{font-size:26px;margin:0 0 4px}
+.unh h2{font-size:20px;margin:42px 0 12px;padding-bottom:6px;border-bottom:2px solid #111}
+.unh h3{font-size:16px;margin:22px 0 8px}
+.unh .badge{display:inline-block;background:#eef3fb;color:#1f5fbf;border:1px solid #c9d8f2;border-radius:6px;padding:4px 10px;font-size:13px;margin:6px 0 14px}
+.unh .sum{background:#f7f9fc;border-left:4px solid #1f5fbf;padding:14px 18px;margin:14px 0 8px}
+.unh .sum li{margin:3px 0}
+.unh .hero{font-size:22px;font-weight:700;line-height:1.5;margin:18px 0;padding:18px 20px;border:2px solid #111;border-radius:10px}
+.unh .hero small{display:block;font-size:13px;font-weight:400;color:#6b7280;margin-top:8px}
+.unh table{border-collapse:collapse;width:100%;margin:10px 0 6px;font-size:13.5px}
+.unh th,.unh td{border-bottom:1px solid #e5e7eb;padding:7px 8px;text-align:right;vertical-align:top}
+.unh th{background:#f3f4f6;font-weight:700}
+.unh td:first-child,.unh th:first-child{text-align:left}
+.unh td.l,.unh th.l{text-align:left}
+.unh .neg{color:#d9480f}
+.unh .src{font-size:12px;color:#6b7280;margin:2px 0 10px}
+.unh .note{font-size:13px;color:#374151}
+.unh .warn{border:1px solid #f3c7b0;background:#fff6f1;padding:12px 16px;border-radius:8px;margin:12px 0}
+.unh .fact{display:inline-block;font-size:11px;font-weight:700;background:#111;color:#fff;border-radius:4px;padding:1px 6px;margin-right:4px}
+.unh .interp{display:inline-block;font-size:11px;font-weight:700;background:#1f5fbf;color:#fff;border-radius:4px;padding:1px 6px;margin-right:4px}
+.unh .card{border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin:10px 0}
+.unh .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.unh .grid2{grid-template-columns:1fr}
+}.unh blockquote{margin:8px 0;padding:8px 14px;border-left:3px solid #9dbbe8;background:#fafbfd}
+.unh blockquote .en{font-style:italic;color:#111}
+.unh blockquote .ko{color:#374151;font-size:14px}
+.unh details{border:1px solid #e5e7eb;border-radius:8px;padding:10px 14px;margin:12px 0}
+.unh summary{cursor:pointer;font-weight:700}
+.unh code,.unh pre{font-family:Consolas,monospace;font-size:12.5px}
+.unh pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow-x:auto}
+.unh .foot{margin-top:40px;font-size:12px;color:#6b7280}
+.unh svg text{font-family:'Malgun Gothic','Apple SD Gothic Neo',Arial,sans-serif}
+.unh{overflow-x:auto}
+.unh svg{max-width:100%;height:auto}
+</style></head><body><div class="unh wrap">
+<h1>UnitedHealth Group (UNH) — 가격 판독기 (역DCF)</h1>
+<div class="badge">📄 재무 입력값: 10-K FY2025 · 10-Q Q3 FY2026 (SEC 원문) · 주가: 2026-11-18 종가 $349.91 (문서 밖 시장 데이터) · 작성 2026-11-19</div>
+<div class="sum"><b>핵심 요약</b><ul>
+<li>현재 시가총액 $315.6B(약 420.9조 원)를 정당화하려면 UNH의 잉여현금흐름(FCF)이 향후 10년간 연 약 2.65% 성장하면 됩니다 (할인율 9%, 최근 12개월 FCF 기준).</li>
+<li>이 숫자는 과거 10년 FCF 성장률(연 7.0%)보다 낮고, 2025년 저점 때문에 음수가 된 5년 성장률(연 -4.4%)보다는 높습니다.</li>
+<li>가정에 따라 0.50%~13.22%까지 크게 흔들립니다 — 특히 FCF를 어느 해 기준으로 잡느냐가 결정적입니다.</li></ul></div>
+<div class="hero">지금 UNH 주가는 앞으로 10년간 매년 <span style="color:#d9480f">2.65%</span>의 현금흐름 성장을 가정하고 있습니다.<br><br>지난 5년 실제 성장률은 <span style="color:#1f5fbf">연 -4.4%</span>였습니다. <span style="font-size:16px;font-weight:400">(10년으로 보면 연 7.0%)</span>
+<small>FCF = 영업현금흐름 − 설비투자. 5년 = FY2020→FY2025, 10년 = FY2015→FY2025, 각 연도 10-K 기준 (직접 계산).</small></div>
+<h2>② 판정</h2>
+<table><tr><th class='l'>비교 기준</th><th>과거 실제(Y)</th><th>시장 요구(X)</th><th class='l'>규칙 적용 결과</th></tr>
+<tr><td class='l'>스킬 기본 규칙: 지난 5년 FCF</td><td>-4.4%</td><td>2.65%</td><td class='l'>🔴 X &gt; Y×1.5 → "시장은 과거보다 훨씬 잘할 거라 기대"</td></tr>
+<tr><td class='l'>보조: 지난 10년 FCF</td><td>7.0%</td><td>2.65%</td><td class='l'>🟢 X &lt; Y×0.7(=4.9%) → "시장의 기대가 과거 실적보다 낮음"</td></tr></table>
+<div class="warn"><b>어느 쪽을 믿어야 하나 — 직설적으로:</b> 5년 기준 🔴는 2025년 FCF가 $16.1B로 바닥이었기 때문에 생긴 착시에 가깝습니다. 끝점(FY2025)이 위기의 해라서 5년 성장률이 음수가 됐고, 음수와 비교하면 어떤 양수 기대도 '과도하게' 보입니다. 위기 이전 흐름을 포함한 10년 기준으로 보면 <b>🟢 시장의 기대가 과거 실적보다 낮습니다. 시장이 뭘 걱정하는지 찾아봐야 합니다.</b><br>
+<span class="interp">해석</span> 시장이 걱정하는 후보는 문서에서 확인됩니다: 정부 지급 압박과 감사 [10-Q Q3 FY2026, p.18], 2027년 이익 체력의 불확실성 [어닝콜 3Q26], 다수 기관 조사 [10-Q Q3 FY2026, p.13].</div>
+<p class="note">⚠️ 판정은 "사라/팔아라"가 아닙니다. <b>어디를 더 파봐야 하는지</b>를 알려주는 신호입니다.</p>
+<h2>③ 그래프</h2>
+<svg viewBox="0 0 900 300" width="100%" role="img" aria-label="요구 성장률 vs 과거 실제 성장률 (연평균, %)"><text x="56" y="18" font-size="13" font-weight="700" fill="#111">요구 성장률 vs 과거 실제 성장률 (연평균, %)</text><line x1="56" x2="880" y1="191.5" y2="191.5" stroke="#111"/><rect x="85.7" y="164.1" width="105.5" height="27.4" fill="#d9480f" rx="2"/><text x="138.4" y="158.1" font-size="11.5" font-weight="700" text-anchor="middle" fill="#d9480f">2.65%</text><text x="138.4" y="264" font-size="11" text-anchor="middle" fill="#374151">시장이 요구하는</text><text x="138.4" y="278" font-size="11" text-anchor="middle" fill="#374151">성장률 (X)</text><rect x="250.5" y="191.5" width="105.5" height="45.4" fill="#1f5fbf" rx="2"/><text x="303.2" y="250.9" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1f5fbf">-4.39%</text><text x="303.2" y="264" font-size="11" text-anchor="middle" fill="#374151">지난 5년 실제</text><text x="303.2" y="278" font-size="11" text-anchor="middle" fill="#374151">FCF (2020→25)</text><rect x="415.3" y="119.3" width="105.5" height="72.2" fill="#1f5fbf" rx="2"/><text x="468.0" y="113.3" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1f5fbf">6.98%</text><text x="468.0" y="264" font-size="11" text-anchor="middle" fill="#374151">지난 10년 실제</text><text x="468.0" y="278" font-size="11" text-anchor="middle" fill="#374151">FCF (2015→25)</text><rect x="580.1" y="70.3" width="105.5" height="121.2" fill="#9dbbe8" rx="2"/><text x="632.8" y="64.3" font-size="11.5" font-weight="700" text-anchor="middle" fill="#9dbbe8">11.72%</text><text x="632.8" y="264" font-size="11" text-anchor="middle" fill="#374151">지난 5년 실제</text><text x="632.8" y="278" font-size="11" text-anchor="middle" fill="#374151">매출 (2020→25)</text><rect x="744.9" y="52.2" width="105.5" height="139.3" fill="#9dbbe8" rx="2"/><text x="797.6" y="46.2" font-size="11.5" font-weight="700" text-anchor="middle" fill="#9dbbe8">13.47%</text><text x="797.6" y="264" font-size="11" text-anchor="middle" fill="#374151">위기 전 5년</text><text x="797.6" y="278" font-size="11" text-anchor="middle" fill="#374151">FCF (2018→23)</text></svg>
+<p class="src">애널리스트 컨센서스 성장률은 업로드·수집 문서에 없어 넣지 않았습니다. 연한 막대(매출, 위기 전 5년)는 참고용 비교값입니다.</p>
+<h2>④ 민감도 — 할인율과 FCF 기준을 흔들면</h2>
+<table><tr><th>할인율(WACC)</th><th>FCF 기준: 최근 12개월(TTM) $22.8B ← 기본</th><th>FY2025 $16.1B</th><th>3년 평균(FY23~25) $20.8B</th></tr><tr><td>8%</td><td>0.50%</td><td>5.00%</td><td>1.68%</td></tr><tr><td><b>9% ← 기본 (대형 안정 기업)</b></td><td><b>2.65%</b></td><td>7.30%</td><td>3.87%</td></tr><tr><td>10%</td><td>4.62%</td><td>9.40%</td><td>5.88%</td></tr><tr><td>12%</td><td>8.20%</td><td>13.22%</td><td>9.52%</td></tr></table>
+<p class="src">모델: 10년 성장(g를 역산) + 이후 영구성장 2.5%. 순차입금 $48.5B(약 64.7조 원), 희석주식수 902M 고정. 직접 계산(코드 실행).</p>
+<h2>⑤ 이 숫자가 흔들리는 조건</h2>
+<ul><li>FCF를 최근 12개월($22.8B)이 아니라 <b>FY2025($16.1B)</b> 기준으로 보면, 요구 성장률은 <b>7.30%</b>로 올라갑니다 (할인율 9%).</li>
+<li>할인율을 <b>12%</b>로 보면(더 위험한 회사로 간주) <b>8.20%</b>가 필요합니다.</li>
+<li>11월 18일 하락 직전 종가($389.68)였다면 요구 성장률은 3.9%였습니다 (할인율 9%, 직접 계산) — 하루 만에 시장 기대치가 약 1.3%p 낮아진 셈입니다.</li>
+<li>순차입금에 UNH의 투자자산(채권 등)을 넣지 않았습니다. 다만 그 상당 부분은 규제 대상 보험 자회사에 묶여 있어 지주회사가 자유롭게 쓰지 못할 수 있습니다 [10-K FY2025, Item 1A 마지막 리스크] → 넣으면 요구 성장률이 더 낮아지지만, 얼마나 넣을지는 확인 필요.</li></ul>
+<h2>⚠️ 리스크 — 이 계산이 틀릴 수 있는 이유</h2>
+<ul><li><b>FCF의 출렁임:</b> 최근 5년 FCF 전년 대비 증감률은 -1.2%, +17.7%, +9.7%, -19.4%, -22.4%로 크게 흔들렸습니다 (각 연도 10-K, 직접 계산). 어느 해를 기준으로 잡느냐에 따라 결론이 달라집니다.</li>
+<li><b>2026년 개선의 질:</b> 2Q·3Q26 실적에는 과거 추정의 유리한 조정 $860M·$610M가 포함 [8-K 2026-07-16, 2026-10-13] — 반복되지 않는 항목이 최근 실적을 좋게 보이게 했을 가능성 (현금흐름에 미친 영향은 별도 확인 필요).</li>
+<li><b>정부 의존:</b> 매출의 44%가 CMS 보험료 [10-K FY2025, p.5]. 지급률·감사 정책 변화는 10년 성장률 가정을 통째로 바꿀 수 있습니다.</li></ul>
+<h2>⑥ 계산 과정 (덕후용)</h2>
+<details><summary>입력값 5개와 출처 · FCF 정규화 · 모델 · 코드 (펼치기)</summary>
+<table><tr><th class='l'>입력값</th><th>값</th><th class='l'>출처</th></tr>
+<tr><td class='l'>① 현재 주가</td><td>$349.91 (약 46.7만 원)</td><td class='l'>2026-11-18 NYSE 종가 — Gotrade·The FINANCIAL 보도, roic.ai 시세 화면 (문서 밖, 조회 2026-11-19 KST)</td></tr>
+<tr><td class='l'>② 발행주식수 (희석)</td><td>902M주</td><td class='l'>3Q26 희석 가중평균 주식수 [10-Q Q3 FY2026 EPS 주석]. 참고: 기본 발행주식 896.0M주(2026-10-30) [10-Q Q3 FY2026 표지]</td></tr>
+<tr><td class='l'>③ 최근 FCF</td><td>$22.8B (약 30.4조 원)</td><td class='l'>TTM = FY2025 + 9M26 − 9M25. CFO 19,697+25,087−18,589 = 26,195 / CapEx 3,622+2,421−2,674 = 3,369 ($M) [10-K FY2025 · 10-Q Q3 FY2026 현금흐름표]</td></tr>
+<tr><td class='l'>④ 순차입금</td><td>$48.5B (약 64.7조 원)</td><td class='l'>장기차입금 68,714 + 단기·유동성 차입금 5,617 − 현금성자산 25,845 ($M, 2026-09-30) [10-Q Q3 FY2026 재무상태표]</td></tr>
+<tr><td class='l'>⑤ 할인율</td><td>9% (민감도 8·10·12%)</td><td class='l'>스킬 기본값: S&P500 대형 안정 기업</td></tr></table>
+<h3>FCF 정규화 체크</h3>
+<table><tr><th>기간</th><th>영업현금흐름 $B</th><th>설비투자 $B</th><th>FCF $B</th><th>FCF (원화)</th></tr><tr><td>FY2021</td><td>22.3</td><td>2.5</td><td>19.9</td><td>약 26.5조 원</td></tr><tr><td>FY2022</td><td>26.2</td><td>2.8</td><td>23.4</td><td>약 31.2조 원</td></tr><tr><td>FY2023</td><td>29.1</td><td>3.4</td><td>25.7</td><td>약 34.2조 원</td></tr><tr><td>FY2024</td><td>24.2</td><td>3.5</td><td>20.7</td><td>약 27.6조 원</td></tr><tr><td>FY2025</td><td>19.7</td><td>3.6</td><td>16.1</td><td>약 21.4조 원</td></tr><tr><td>TTM (4Q25~3Q26)</td><td>26.2</td><td>3.4</td><td>22.8</td><td>약 30.4조 원</td></tr></table>
+<p class="note">3년 평균(FY2023~25) = $20.8B. TTM은 평균 대비 <b>+9.6%</b>, FY2025는 <b>-22.8%</b> — 둘 다 ±40% 기준 안이라 정규화 불필요 → 가장 최근인 TTM을 기본값으로 사용. FCF가 음수인 해는 없어 역DCF 적용 가능. 일회성 요인 후보: 2024년 Change Healthcare 관련 의료기관 선지급·대출 $6B 이상 [8-K 2024-04-16] — 현금흐름 영향액은 문서에서 분리 확인 불가.</p>
+<h3>모델 가정</h3>
+<p>1단계 10년 동안 FCF가 매년 g로 성장 → 2단계 영구성장률 2.5% (고든 성장 모형) · 시가총액 = 미래 FCF 현재가치 합 − 순차입금 · 시가총액 $315.6B = $349.91 × 902M</p>
+<pre>P = 349.91          # 주가 (2026-11-18 종가)
+SH = 902.0          # 희석 가중평균 주식수(백만 주, 3Q26)
+ND = 68714 + 5617 - 25845   # 순차입금 $M = 장기차입금 + 단기·유동성 차입금 - 현금성자산 (2026-09-30)
+FCF = 22826         # TTM FCF $M = (19,697 + 25,087 - 18,589) - (3,622 + 2,421 - 2,674)
+TG = 0.025          # 영구성장률
+def equity_value(g, w):
+&#32;&#32;&#32;&#32;pv  = sum(FCF*(1+g)**t/(1+w)**t for t in range(1, 11))
+&#32;&#32;&#32;&#32;tv  = FCF*(1+g)**10*(1+TG)/(w-TG)/(1+w)**10
+&#32;&#32;&#32;&#32;return pv + tv - ND
+# 이분법: equity_value(g, w) = P*SH 가 되는 g를 찾음 (200회 반복)
+# 결과(w=9%): g = 2.65%  · 별도로 scipy.optimize.brentq로 재계산해 동일값 확인</pre></details>
+<h2>⑦ ⚠️ 경고</h2>
+<div class="warn" style="font-size:15px"><b>이 숫자는 판단의 시작이지 답이 아닙니다.</b><ul>
+<li>가정(할인율, 성장 기간, 영구성장률)이 바뀌면 결과가 바뀝니다.</li>
+<li>역DCF는 "시장이 뭘 기대하는가"를 보여줄 뿐, "얼마가 적정한가"를 말하지 않습니다.</li>
+<li>그 기대가 타당한지는 사업 모델과 경쟁 환경을 직접 확인해야 알 수 있습니다.</li>
+<li>투자 판단과 그 결과는 본인 책임입니다.</li></ul></div>
+<h2>추가로 확인하면 좋은 질문</h2>
+<ol><li>2026년 FCF($22.8B TTM)에서 일회성(과거 추정 조정, 운전자본 타이밍)을 빼면 '지속 가능한' FCF는 얼마인가?</li>
+<li>보험 자회사에 묶인 현금·투자자산 중 지주회사로 올라올 수 있는 금액(배당 가능액)은 얼마인가?</li>
+<li>연 2.65%라는 요구 성장률을, 회사가 다시 꺼낸 '장기 EPS 13~16%' 목표 [어닝콜 3Q26]와 나란히 놓으면 어떤 차이가 나는가?</li></ol>
+<p class="src">원화 환산 환율: 1달러 = 1,333.6원 (2026-11-11 서울 외환시장 15:30 종가, 이투데이 보도 기준 · 최신 확인 가능한 종가)</p>
+<p class="foot">이 페이지는 적정주가·목표주가를 제시하지 않으며 매수·매도·보유 의견이 아닙니다.</p>
+</div></body></html>

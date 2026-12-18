@@ -1,7 +1,25 @@
 {
-  "name": "UnitedHealth",
-  "generated": "",
-  "mode": "",
-  "sources": [],
-  "note": "분석 미생성 — Claude 스킬로 생성 후 이 파일을 채우십시오."
+  "name": "UnitedHealth Group (UNH)",
+  "generated": "2026-11-19",
+  "mode": "filing",
+  "sources": [
+    "https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/unh-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/731766/000073176625000063/unh-20241231.htm",
+    "https://www.sec.gov/Archives/edgar/data/731766/000073176624000081/unh-20231231.htm",
+    "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm",
+    "https://www.sec.gov/Archives/edgar/data/731766/000110465926046125/tm261387-6_def14a.htm",
+    "https://www.roic.ai/quote/UNH/transcripts/2026-year/3-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2026-year/2-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2026-year/1-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2025-year/4-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2025-year/3-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2025-year/2-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2025-year/1-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2024-year/4-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2024-year/3-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2024-year/2-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2024-year/1-quarter",
+    "https://www.roic.ai/quote/UNH/transcripts/2023-year/4-quarter"
+  ],
+  "note": "공시 원문 기반(10-K FY2023~FY2025, 10-Q Q3 FY2026, 8-K 실적발표 12건, DEF 14A 2026, 어닝콜 12분기). 페이지 출처 명시. 2026-11-19 에 만든 분석 3종을 그대로 옮겼습니다(글자는 그대로, 모양 규칙만 이 화면 안으로 한정). 주가는 2026-11-18 종가 $349.91, 환율 1달러 = 1,333.6원(2026-11-11) — 그 뒤 실적 · 주가는 반영되지 않았습니다. 8-K 실적발표문 주소와 가격 판독의 10년치 10-K 주소는 목록에 없습니다. 역DCF 계산식은 가격 판독 화면의 접는 칸에 있습니다."
 }

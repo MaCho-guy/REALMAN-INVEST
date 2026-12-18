@@ -1,15 +1,26 @@
 {
   "name": "Micron Technology (MU)",
-  "generated": "2026-11-05",
-  "mode": "web",
+  "generated": "2026-12-11",
+  "mode": "filing",
   "sources": [
-    "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Fiscal-Fourth-Quarter-and-Full-Year-2026-Results/default.aspx",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312524000027/mu-20240829.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312523000054/mu-20230831.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312522000048/mu-20220901.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312525000046/mu-20251127.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000018/a2026q4ex991-pressrelease.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000004/a2026q2ex991-pressrelease.htm",
     "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q4/Q4-FY26-Prepared-Remarks.pdf",
-    "https://investors.micron.com/news/press-release/2025/Micron-Technology-Inc--Reports-Results-for-the-Fourth-Quarter-and-Full-Year-of-Fiscal-2025-09-23-2025/default.aspx",
-    "https://s25.q4cdn.com/621799436/files/doc_events/2026/06/2026-Q3-10-Q-Risk-Factors.pdf",
-    "https://gloom.sh/stocks/mu/risk-factors/2026",
-    "https://finance.yahoo.com/quote/MU/analysis/",
-    "https://stockanalysis.com/stocks/mu/market-cap/"
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312525000038/mu-20251125.htm",
+    "https://www.roic.ai/quote/MU/transcripts/2026-year/4-quarter",
+    "https://micron.gcs-web.com/static-files/21b50828-dd30-429f-9502-b1ebc452c6e3",
+    "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q1/Micron_Q1-2026-Prepared-Remarks.pdf",
+    "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q3/Q3-FY26-Prepared-Remarks.pdf",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000034/mu-20261124.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000110465926123389/tm2629062d1_8k.htm"
   ],
-  "note": "웹검색 기반. 10-K/10-Q PDF 를 업로드하면 페이지 출처까지 명시된 정밀 분석으로 재생성 가능합니다. 역DCF 계산 스크립트는 같은 폴더의 reverse_dcf.py 입니다."
+  "note": "공시 원문 기반(10-K FY2022~FY2026, 10-Q, 8-K, 어닝콜 12분기, 준비 발언문 3개, 위임장 FY2025·FY2026). 페이지·줄 번호 출처 명시. 2026-12-11 에 FY2026 위임장(2026-11-24 제출)을 반영했습니다. 문서 밖 입력값은 주가($629.79, 2026-11-24 종가)와 환율뿐이며 주가는 갱신하지 않았습니다. 다음 갱신 시점: FY2027 1분기 실적(2026-12-17 발표 예정). 역DCF 계산은 같은 폴더의 reverse_dcf.py."
 }

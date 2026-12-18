@@ -1,6 +1,6 @@
 {
   "name": "Micron Technology (MU)",
-  "generated": "2026-12-11",
+  "generated": "2026-12-18",
   "mode": "filing",
   "sources": [
     "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
@@ -20,7 +20,10 @@
     "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q1/Micron_Q1-2026-Prepared-Remarks.pdf",
     "https://s25.q4cdn.com/621799436/files/doc_financials/2026/q3/Q3-FY26-Prepared-Remarks.pdf",
     "https://www.sec.gov/Archives/edgar/data/723125/000072312526000034/mu-20261124.htm",
-    "https://www.sec.gov/Archives/edgar/data/723125/000110465926123389/tm2629062d1_8k.htm"
+    "https://www.sec.gov/Archives/edgar/data/723125/000110465926123389/tm2629062d1_8k.htm",
+    "https://www.sec.gov/Archives/edgar/data/723125/000072312526000042/a2027q1ex991-pressrelease.htm",
+    "https://www.roic.ai/quote/MU/transcripts/2027-year/1-quarter",
+    "https://stockanalysis.com/stocks/mu/history/"
   ],
-  "note": "공시 원문 기반(10-K FY2022~FY2026, 10-Q, 8-K, 어닝콜 12분기, 준비 발언문 3개, 위임장 FY2025·FY2026). 페이지·줄 번호 출처 명시. 2026-12-11 에 FY2026 위임장(2026-11-24 제출)을 반영했습니다. 문서 밖 입력값은 주가($629.79, 2026-11-24 종가)와 환율뿐이며 주가는 갱신하지 않았습니다. 다음 갱신 시점: FY2027 1분기 실적(2026-12-17 발표 예정). 역DCF 계산은 같은 폴더의 reverse_dcf.py."
+  "note": "공시 원문 기반(10-K FY2022~FY2026, 10-Q, 8-K, 어닝콜 13분기, 준비 발언문 3개, 위임장 FY2025·FY2026). 페이지·줄 번호 출처 명시. 2026-12-18 에 FY2027 1분기 실적(2026-12-17 8-K 실적 보도자료 · 본 실적 콜)을 반영했습니다 — 새 분기 콜은 웹 전사본을 브라우저에서 확인해 줄 번호가 없고, FY2027 1분기 10-Q 는 제출 전이라 반영하지 않았습니다. 문서 밖 입력값은 주가($859.81, 2026-12-17 종가 — 실적 발표 전 정규장)와 환율(1,333.6원, 11월 판 그대로)뿐입니다. 다음 갱신 시점: FY2027 1분기 10-Q 제출 또는 2분기 실적. 역DCF 계산은 같은 폴더의 reverse_dcf.py."
 }
